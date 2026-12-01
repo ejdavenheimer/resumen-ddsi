@@ -1,6 +1,7 @@
 /* ============================================================
    P2 · Apunte de FUNDAMENTOS — para entender, no para repasar
-   9 secciones + 18 preguntas de autoevaluación con respuestas
+   APUNTE PRINCIPAL del 2do parcial. Reemplaza al resumen imprimible.
+   Parte A modelado de datos (4 secciones) + Parte B arquitectura (9) + 26 preguntas
    ============================================================ */
 (function () {
   "use strict";
@@ -8,24 +9,24 @@
 
   APP.register({
     id: "p2-fundamentos",
-    title: "📖 Fundamentos (para entender)",
+    title: "📖 Apunte completo (empezá acá)",
     tag: "📖",
     group: "Parcial 2 (práctica)",
-    resumen: "Lo básico explicado desde cero, con analogías de la vida real y 18 preguntas para autoevaluarse",
-    keywords: ["fundamentos", "basico", "entender", "cliente servidor", "ip", "puerto", "dns", "http", "https", "request", "response", "api", "rest", "codigos de estado", "analogia", "escalar", "balanceador", "stateless", "jwt", "cache", "cdn", "cola", "broker", "idempotencia", "circuit breaker", "monolito", "microservicios", "gateway", "spa", "pwa", "seguridad", "hash", "tls", "metricas", "logs", "trazas", "slo", "atributos de calidad", "trade-off", "autoevaluacion"],
+    resumen: "El apunte principal: modelado de datos y arquitectura desde cero, con 26 preguntas de autoevaluación",
+    keywords: ["fundamentos", "basico", "entender", "cliente servidor", "ip", "puerto", "dns", "http", "https", "request", "response", "api", "rest", "codigos de estado", "analogia", "entidad", "clave primaria", "clave foranea", "cardinalidad", "der", "formas normales", "1fn", "2fn", "3fn", "desnormalizacion", "snapshot", "orm", "hibernate", "impedance mismatch", "sql", "nosql", "persistencia", "escalar", "balanceador", "stateless", "jwt", "cache", "cdn", "cola", "broker", "idempotencia", "circuit breaker", "monolito", "microservicios", "gateway", "spa", "pwa", "seguridad", "hash", "tls", "metricas", "logs", "trazas", "slo", "atributos de calidad", "trade-off", "autoevaluacion"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
-          <div class="page-kicker">Apunte de fundamentos</div>
-          <h1>Lo básico, explicado de verdad</h1>
-          <p class="lead">Esto <b>no</b> es un resumen para repasar: es para <b>entender cómo funciona cada cosa</b>. Si ya sabés el tema, salteátelo. Si leíste el resumen técnico y no entendiste nada, empezá por acá.</p>
+          <div class="page-kicker">Apunte completo del 2do parcial</div>
+          <h1>Todo, explicado desde cero</h1>
+          <p class="lead">Este es <b>el apunte</b>: cubre los dos temas del parcial —<b>modelado de datos</b> y <b>arquitectura</b>— explicados desde cero, con analogías de la vida real y, en cada concepto, <b>qué frase del enunciado lo dispara</b>. Reemplaza al resumen imprimible, que queda como consulta rápida.</p>
         </div>
 
         <div class="callout key no-print-modelo">
           <div class="callout-title">🖨️ Para imprimir</div>
-          <p>Este apunte se imprime con el mismo botón de siempre.</p>
-          <button class="btn js-print" type="button">🖨️ Imprimir el apunte de fundamentos</button>
+          <p>Se imprime con cada sección en hoja nueva y el índice adelante.</p>
+          <button class="btn js-print" type="button">Imprimir el apunte completo (A4)</button>
         </div>
 
         <div class="callout key">
@@ -39,9 +40,51 @@
         </div>
 
         <h2 id="indice-fund">Índice</h2>
+        <p class="mini"><b>Parte A — Modelado de datos</b> (50 puntos del parcial) · <b>Parte B — Arquitectura</b>
+        (los otros 50). Se aprueba <b>cada tema por separado</b> con el 60%, así que no se compensan entre sí.</p>
         <div class="indice-fund">
           <div>
-            <h4>1 · Bases</h4>
+            <h4>A1 · Datos: las piezas</h4>
+            <ol>
+              <li>Entidad y atributo</li>
+              <li>Clave primaria</li>
+              <li>Clave foránea</li>
+              <li>Relación, cardinalidad y modalidad</li>
+              <li>Historial</li>
+              <li>Vigencia</li>
+              <li>Cómo armar un DER en 7 pasos</li>
+            </ol>
+          </div>
+          <div>
+            <h4>A2 · Formas normales</h4>
+            <ol>
+              <li>La redundancia y sus anomalías</li>
+              <li>Primera forma normal</li>
+              <li>Segunda forma normal</li>
+              <li>Tercera forma normal</li>
+              <li>Cómo auditar un DER dado</li>
+            </ol>
+          </div>
+          <div>
+            <h4>A3 · Desnormalización</h4>
+            <ol>
+              <li>Qué es desnormalizar</li>
+              <li>Por performance</li>
+              <li>Por consistencia (el snapshot)</li>
+            </ol>
+          </div>
+          <div>
+            <h4>A4 · ORM y NoSQL</h4>
+            <ol>
+              <li>Persistencia (y DAO)</li>
+              <li>ORM</li>
+              <li>Impedance mismatch</li>
+              <li>Herencia en Hibernate</li>
+              <li>SQL vs. NoSQL</li>
+            </ol>
+          </div>
+          <div>
+            <h4>B5 · Bases</h4>
             <ol>
               <li>Cliente y servidor</li>
               <li>Red e IP</li>
@@ -54,7 +97,7 @@
             </ol>
           </div>
           <div>
-            <h4>2 · Escalar</h4>
+            <h4>B6 · Escalar</h4>
             <ol>
               <li>Instancia</li>
               <li>Vertical vs. horizontal</li>
@@ -65,7 +108,7 @@
             </ol>
           </div>
           <div>
-            <h4>3 · Velocidad</h4>
+            <h4>B7 · Velocidad</h4>
             <ol>
               <li>Caché (y TTL)</li>
               <li>CDN</li>
@@ -74,7 +117,7 @@
             </ol>
           </div>
           <div>
-            <h4>4 · Comunicación</h4>
+            <h4>B8 · Comunicación</h4>
             <ol>
               <li>Sincrónico vs. asincrónico</li>
               <li>Cola y broker</li>
@@ -86,7 +129,7 @@
             </ol>
           </div>
           <div>
-            <h4>5 · Estructura</h4>
+            <h4>B9 · Estructura</h4>
             <ol>
               <li>Monolito</li>
               <li>Monolito modular</li>
@@ -95,7 +138,7 @@
             </ol>
           </div>
           <div>
-            <h4>6 · Clientes</h4>
+            <h4>B10 · Clientes</h4>
             <ol>
               <li>Cliente liviano</li>
               <li>Liviano desacoplado</li>
@@ -105,7 +148,7 @@
             </ol>
           </div>
           <div>
-            <h4>7 · Seguridad</h4>
+            <h4>B11 · Seguridad</h4>
             <ol>
               <li>Autenticación vs. autorización</li>
               <li>Hash de contraseñas</li>
@@ -115,18 +158,19 @@
             </ol>
           </div>
           <div>
-            <h4>8 · Observabilidad</h4>
+            <h4>B12 · Observabilidad</h4>
             <ol>
               <li>Métricas (y percentiles)</li>
               <li>Logs</li>
               <li>Trazas distribuidas</li>
               <li>Las cuatro señales doradas</li>
+              <li>Cuando las métricas mejoran y está roto</li>
               <li>Alertas</li>
               <li>SLI/SLO/SLA · RPO/RTO</li>
             </ol>
           </div>
           <div>
-            <h4>9 · Atributos de calidad</h4>
+            <h4>B13 · Atributos de calidad</h4>
             <ol>
               <li>Qué es un atributo de calidad</li>
               <li>Tabla de atributos y tácticas</li>
@@ -136,13 +180,530 @@
           <div>
             <h4>Extra</h4>
             <ol>
-              <li>Preguntas para autoevaluarme (18)</li>
+              <li>Preguntas para autoevaluarme (26)</li>
               <li>Respuestas</li>
             </ol>
           </div>
         </div>
 
-        <h1 class="sec">Sección 1 · Bases</h1>
+        <h1 class="sec">Sección 1 · Datos: las piezas del modelo</h1>
+        <p class="mini"><b>Por qué esta parte va primero:</b> el parcial reparte <b>50 puntos a modelado de datos y
+        50 a arquitectura</b>, y se aprueba <b>cada tema por separado</b> con el 60%. No se compensan. Modelado es la
+        mitad que más se practica dibujando, así que empieza acá.</p>
+
+        <h2>Entidad y atributo</h2>
+        <p><b>Qué es:</b> una <b>entidad</b> es una cosa del mundo real sobre la que necesitás guardar datos; los
+        <b>atributos</b> son esos datos. En la base, la entidad termina siendo una <b>tabla</b> y cada atributo una
+        <b>columna</b>.</p>
+        <p><b>Ejemplo:</b> la ficha de un paciente en un consultorio. El <b>paciente</b> es la entidad: es "una cosa"
+        de la que hay muchas y de la que te importa guardar algo. Lo escrito en la ficha —nombre, documento, fecha de
+        nacimiento— son los atributos. Cada ficha llenada es <b>una fila</b>; el formulario en blanco es la
+        <b>tabla</b>.</p>
+        <p><b>Cómo las encontrás en un enunciado:</b></p>
+        <ol>
+          <li>Subrayás los <b>sustantivos</b>: "cada <b>punto de retiro</b> tiene <b>módulos</b>, cada módulo tiene <b>casilleros</b>".</li>
+          <li>Te preguntás de cada uno: <b>¿hay muchos y necesito distinguirlos?</b> Si sí, es entidad.</li>
+          <li>Lo que describe a esa cosa y <b>no se repite</b> por sí solo, es atributo: nombre, dirección, coordenadas.</li>
+          <li>Si un "atributo" aparece con sus propios datos y se repite entre entidades, <b>era una entidad</b>: "tipo de casillero" con dimensiones y peso máximo no es un texto, es una tabla.</li>
+        </ol>
+        <p class="mini"><b>La señal más útil:</b> cuando el enunciado dice "<b>de un catálogo</b>", "<b>tomado de una
+        lista</b>", "<b>tipo de…</b>" o enumera valores fijos (S, M, L), eso es una <b>entidad catálogo</b>, no un
+        campo de texto. En el parcial 2026 hay tres: tipo de ubicación, tipo de casillero y servicios
+        complementarios.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> en la justificación. "Hago TIPO_CASILLERO entidad porque el
+        enunciado dice que es un catálogo y así las dimensiones no se repiten en cada casillero".</p>
+
+        <h2>Clave primaria (PK)</h2>
+        <p><b>Qué es:</b> el atributo (o el conjunto de atributos) que <b>identifica de forma única</b> cada fila. No
+        se repite nunca y no puede estar vacío.</p>
+        <p><b>Ejemplo:</b> el número de documento. En un curso puede haber dos Juan Pérez, dos personas nacidas el
+        mismo día, hasta dos con el mismo teléfono por error. Pero el documento <b>es uno solo por persona</b>: si te
+        digo el documento, sé exactamente de quién hablo. El nombre no sirve de clave aunque hoy no se repita, porque
+        <b>mañana se puede repetir</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Buscás algo que identifique sin ambigüedad. Si existe en el mundo real, se llama <b>clave natural</b>: documento, CUIT, número de serie.</li>
+          <li>Si no existe, o si es largo, o si <b>puede cambiar</b>, inventás un número que crece solo: es la <b>clave subrogada</b> (<code>id_casillero</code>).</li>
+          <li>El motor crea un <b>índice</b> sobre la clave, así que buscar por ella es rapidísimo.</li>
+          <li>Si hace falta más de un atributo para identificar, es una <b>clave compuesta</b>: en una tabla intermedia, la PK suele ser los dos ids juntos.</li>
+        </ol>
+        <p><b>Pros de la clave subrogada:</b> nunca cambia, así que no hay que propagar el cambio a todas las tablas
+        que la referencian <i>(integridad)</i> · es corta y rápida de comparar <i>(performance)</i>.</p>
+        <p><b>Contras:</b> no dice nada por sí sola, hay que hacer un join para saber de qué se trata → se mitiga
+        dejando igual la clave natural como <b>UNIQUE</b>, que es lo que se espera en el parcial: <code>id_modulo</code>
+        como PK y <code>nro_serie</code> UNIQUE NOT NULL.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> siempre que el enunciado diga "<b>único</b>" — "N° de serie único",
+        "legajo", "CUIT". Marcás UNIQUE y explicás por qué la PK igual es subrogada.</p>
+        <p><b>Ojo, conecta con:</b> el parcial 2026 dice "módulos (<b>N° de serie único</b>…)". Esa palabra está puesta
+        a propósito: espera que marques el UNIQUE.</p>
+
+        <h2>Clave foránea (FK)</h2>
+        <p><b>Qué es:</b> una columna que <b>apunta</b> a la clave primaria de otra tabla. Es cómo se conectan las
+        entidades.</p>
+        <p><b>Ejemplo:</b> el número de aula escrito en el horario de una materia. El horario no repite toda la
+        descripción del aula —metros, proyector, piso—: escribe <b>"aula 12"</b> y listo. Y la escuela te impide
+        escribir "aula 99" si esa aula no existe: eso es la <b>integridad referencial</b>, que el dato apuntado
+        exista de verdad.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>La tabla "del lado de los muchos" guarda el <b>id</b> de la tabla "del lado del uno": <code>CASILLERO.id_modulo</code>.</li>
+          <li>El motor <b>verifica</b> que ese id exista. Si no existe, rechaza la operación.</li>
+          <li>Si la FK es <b>NOT NULL</b>, la relación es obligatoria; si admite NULL, es opcional. Eso es la <b>modalidad</b>.</li>
+          <li>También controla el borrado: no te deja borrar un módulo que tiene casilleros, o los borra en cascada, según lo que definas.</li>
+        </ol>
+        <p class="mini"><b>La regla que se cobra caro:</b> una FK solo funciona <b>dentro de una misma base de
+        datos</b>. Si el sistema tiene varios servicios con <b>una base cada uno</b>, entre ellos <b>no puede haber
+        FK</b>: se guarda el id como un dato común, sin integridad declarada, y la consistencia pasa a ser
+        responsabilidad de la aplicación.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> en cada relación que dibujes, y sobre todo cuando el enunciado diga
+        "<b>cada servicio con su propia base de datos</b>".</p>
+        <p><b>Ojo, conecta con:</b> el parcial 2026 lo pregunta directo: "¿es correcto que las entidades de este
+        servicio tengan claves foráneas hacia CASILLERO, TARIFA y DESTINATARIO?". La respuesta es <b>no</b>, porque son
+        de otros servicios con otras bases.</p>
+
+        <h2>Relación, cardinalidad y modalidad</h2>
+        <p><b>Qué es:</b> la <b>relación</b> es el vínculo entre dos entidades; la <b>cardinalidad</b> dice
+        <b>cuántos</b> de cada lado; la <b>modalidad</b> dice si es <b>obligatorio</b> u opcional.</p>
+        <p><b>Ejemplo:</b> madres e hijos. Una madre puede tener <b>varios</b> hijos (o ninguno): eso es la
+        cardinalidad del lado de la madre. Un hijo tiene <b>exactamente una</b> madre biológica, y la tiene
+        <b>sí o sí</b>: eso es cardinalidad 1 y modalidad obligatoria. Son dos preguntas distintas y hay que
+        contestar las dos, en los dos sentidos.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Te parás en una entidad y preguntás: "<b>una fila de acá, ¿con cuántas de allá se relaciona?</b>" Mínimo y máximo.</li>
+          <li>Repetís parado en la otra. <b>Siempre en los dos sentidos</b>: ahí aparecen los errores.</li>
+          <li>Si de un lado el máximo es "muchos" y del otro "uno", es <b>1:N</b>: la FK va <b>del lado de los muchos</b>.</li>
+          <li>Si de los dos lados es "muchos", es <b>N:M</b> y <b>necesita una tabla intermedia</b> con las dos FK.</li>
+        </ol>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Tipo</th><th>Cómo se resuelve</th><th>Ejemplo del parcial 2026</th></tr></thead>
+          <tbody>
+            <tr><td><b>1:N</b></td><td>FK en el lado "muchos"</td><td>Un módulo tiene muchos casilleros → <code>CASILLERO.id_modulo</code></td></tr>
+            <tr><td><b>N:M</b></td><td><b>Tabla intermedia</b> con las dos FK, PK compuesta</td><td>Un punto ofrece varios servicios y un servicio está en varios puntos → <code>PUNTO_SERVICIO</code></td></tr>
+            <tr><td><b>1:1</b></td><td>FK con UNIQUE en una de las dos</td><td>Raro; suele significar que eran una sola entidad</td></tr>
+            <tr><td><b>Obligatoria (1,N)</b></td><td>FK <b>NOT NULL</b></td><td>"Cada módulo tiene <b>uno o más</b> casilleros"</td></tr>
+            <tr><td><b>Opcional (0,N)</b></td><td>FK <b>nullable</b></td><td>Un punto <b>puede</b> tener tarifas propias</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Las frases del enunciado que fijan la cardinalidad:</b> "uno o más" = (1,N) obligatorio ·
+        "puede tener" = (0,N) opcional · "varios … y cada … en varios" = N:M, va tabla intermedia · "un historial de"
+        = 1:N hacia una entidad nueva.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> en cada línea del DER. Si entregás un DER sin cardinalidades, se
+        descuenta aunque las entidades estén perfectas.</p>
+
+        <h2>Historial: cuando el enunciado pide "a lo largo del tiempo"</h2>
+        <p><b>Qué es:</b> guardar <b>todos</b> los valores que tuvo algo, no solo el actual. Se hace con una entidad
+        aparte con <b>desde</b> y <b>hasta</b>.</p>
+        <p><b>Ejemplo:</b> el legajo laboral. Tu recibo de sueldo dice tu cargo <b>de hoy</b>. Pero el legajo tiene la
+        hoja con todos los cargos que tuviste y entre qué fechas. Si solo guardás el cargo actual, cuando te
+        ascienden <b>se borra para siempre</b> que fuiste junior, y ya no podés responder "¿qué cargo tenía en marzo
+        de 2023?".</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Creás una entidad hija: <code>ESTADO_CASILLERO (id, id_casillero FK, estado, desde, hasta, motivo)</code>.</li>
+          <li>Al cambiar de estado, le ponés <b>hasta</b> a la fila vigente y creás una fila nueva con <b>desde</b> = ahora y <b>hasta</b> = NULL.</li>
+          <li>La fila con <b>hasta en NULL</b> es la vigente. Así se sabe el estado de cualquier fecha pasada.</li>
+          <li>Opcionalmente dejás también el estado actual en la entidad padre, para no buscar el vigente en cada consulta — eso es una desnormalización por performance, y hay que decirlo.</li>
+        </ol>
+        <p><b>Pros:</b> podés responder preguntas sobre el pasado y auditar <i>(trazabilidad)</i> · habilita
+        estadísticas de uso <i>(analítica)</i>.</p>
+        <p><b>Contras:</b> la tabla crece mucho → se mitiga con índices por <code>(id_casillero, desde)</code> y
+        archivado de lo viejo · hay que mantener la coherencia de los períodos.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> las frases disparadoras son "<b>a lo largo del tiempo</b>",
+        "<b>historial de</b>", "<b>debe conocerse el estado que tuvo</b>", "<b>registro de cambios</b>",
+        "<b>auditoría</b>". <b>Casi siempre hay uno</b>: en los 24 parciales y finales de la carpeta, 23 piden algún
+        historial.</p>
+        <p><b>Ojo, conecta con:</b> el parcial 2026 lo pide dos veces en el mismo punto: "historial de
+        mantenimientos" y "debe conocerse el estado que tuvo a lo largo del tiempo". Son dos entidades separadas.</p>
+
+        <h2>Vigencia: precios y datos que cambian con el tiempo</h2>
+        <p><b>Qué es:</b> un dato que vale <b>entre dos fechas</b>, y que se reemplaza por otro sin borrar el
+        anterior.</p>
+        <p><b>Ejemplo:</b> la lista de precios de un kiosco. No se borra la lista vieja: se archiva con la fecha
+        hasta la que rigió. Así, si alguien reclama por un ticket de hace dos meses, podés verificar qué precio
+        <b>regía ese día</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>La entidad lleva <code>vigente_desde</code> y <code>vigente_hasta</code>, donde <b>hasta en NULL</b> significa vigencia abierta.</li>
+          <li>Para un precio nuevo, se <b>cierra</b> la fila anterior (hasta = ayer) y se <b>inserta</b> una nueva.</li>
+          <li>Consultar "el precio de tal fecha" es buscar la fila cuya vigencia la contiene.</li>
+          <li>Si hay valores generales y particulares, el particular <b>prevalece</b>: eso es lógica de la aplicación, no del modelo.</li>
+        </ol>
+        <p class="mini"><b>Cuidado, que es el error de concepto:</b> la vigencia <b>no alcanza</b> para garantizar un
+        comprobante histórico. Si alguien <b>corrige</b> una fila existente en vez de crear una nueva, la vigencia no
+        te salva. Para eso hace falta <b>congelar el valor</b> del lado de la operación — ver la sección 3.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>vigencia desde-hasta</b>", "<b>precios que cambian</b>",
+        "<b>tarifa general y tarifas propias</b>".</p>
+        <p><b>Ojo, conecta con:</b> en el parcial 2026, <code>TARIFA</code> lleva <code>id_punto</code>
+        <b>nullable</b>: cuando es NULL es la tarifa general de la red, cuando tiene valor es la del punto. Una sola
+        entidad resuelve las dos, y hacer dos entidades distintas es error.</p>
+
+        <h2>Cómo armar un DER en 7 pasos</h2>
+        <p><b>Qué es:</b> el método para no quedarte mirando la hoja en blanco los primeros diez minutos.</p>
+        <p><b>Ejemplo:</b> armar un mueble con instrucciones. Nadie empieza atornillando: primero separás las piezas,
+        después el esqueleto, después los cajones, y las manijas al final. Si empezás por las manijas, lo desarmás
+        tres veces.</p>
+        <p><b>Los pasos:</b></p>
+        <ol>
+          <li><b>Subrayá los sustantivos</b> del enunciado y hacé una lista de candidatos a entidad. Dos minutos, sin pensar mucho.</li>
+          <li><b>Descartá</b> los que son atributos (no se repiten, no tienen datos propios) y marcá los <b>catálogos</b> ("de un catálogo", "tipo de", listas de valores).</li>
+          <li><b>Dibujá el esqueleto</b>: la cadena principal de contenedores. En el parcial 2026 es PUNTO_RETIRO → MODULO → CASILLERO. Esa cadena sale del enunciado casi textual.</li>
+          <li><b>Colgá los satélites</b>: horarios, servicios, mantenimientos, tarifas. Y acá aplicás los tres reflejos: <b>"una o más" → entidad aparte</b>, <b>"a lo largo del tiempo" → historial</b>, <b>"de un catálogo" → tabla catálogo</b>.</li>
+          <li><b>Poné PK, FK y tipos.</b> PK subrogada, clave natural como UNIQUE, FK del lado de los muchos, NOT NULL donde sea obligatorio, CHECK en los estados.</li>
+          <li><b>Marcá cardinalidad y modalidad</b> en las dos puntas de cada línea. Releé el enunciado para cada una.</li>
+          <li><b>Escribí supuestos y justificaciones.</b> Una viñeta por decisión, <b>un renglón</b>, y cada una atada a una frase del enunciado.</li>
+        </ol>
+        <p class="mini"><b>Reparto del tiempo si tenés 50 minutos:</b> 5 leer y subrayar · 10 esqueleto · 15 satélites
+        y atributos · 10 claves y cardinalidades · 10 supuestos y justificaciones. <b>Las justificaciones valen
+        puntos propios</b>: un DER perfecto sin justificar pierde más que un DER aceptable bien justificado.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> no lo nombrás, lo <b>usás</b>. Es el guion.</p>
+
+        <h1 class="sec">Sección 2 · Las formas normales</h1>
+        <p class="mini"><b>Para qué sirven:</b> son tres reglas que evitan guardar el mismo dato en dos lugares. Si el
+        dato está dos veces, tarde o temprano <b>queda distinto</b> en cada lugar, y ahí ya no sabés cuál es el
+        verdadero. Normalizar es poner cada dato <b>en un solo lugar</b>.</p>
+
+        <h2>El problema que vienen a resolver: la redundancia</h2>
+        <p><b>Qué es:</b> tener el mismo dato repetido en muchas filas. Suena inofensivo y es la causa de casi todos
+        los errores de datos.</p>
+        <p><b>Ejemplo:</b> una agenda de papel donde anotás, en cada reunión, el nombre y el teléfono del cliente.
+        Veinte reuniones con Pérez = veinte veces el teléfono de Pérez. Pérez cambia de número y vos corregís
+        <b>catorce</b>: quedan seis con el viejo. Ahora la agenda <b>te miente</b> y no hay forma de saber cuál vale.
+        Lo correcto es tener <b>una hoja de clientes</b> con el teléfono una sola vez, y en la reunión anotar
+        <b>"cliente: Pérez"</b>.</p>
+        <p><b>Los tres problemas, con su nombre técnico:</b></p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Anomalía</th><th>Qué pasa</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><b>De modificación</b></td><td>Cambiás en un lugar y no en los otros → datos contradictorios</td><td>El teléfono corregido en 14 de 20 filas</td></tr>
+            <tr><td><b>De inserción</b></td><td>No podés dar de alta algo porque te falta otro dato</td><td>No podés cargar un cliente nuevo hasta que tenga una reunión</td></tr>
+            <tr><td><b>De borrado</b></td><td>Borrás una cosa y <b>perdés sin querer</b> otra</td><td>Borrás la última reunión de Pérez y desaparece su teléfono</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Cuándo lo nombrás en el parcial:</b> al justificar por qué hiciste una entidad aparte. "Separo COMERCIO
+        porque si no, la razón social se repite en cada depósito y una corrección deja filas contradictorias
+        (anomalía de modificación)".</p>
+
+        <h2>Primera forma normal (1FN)</h2>
+        <p><b>Qué es:</b> cada celda guarda <b>un solo valor</b>, y no hay columnas que sean la misma cosa repetida
+        con un número pegado.</p>
+        <p><b>Ejemplo:</b> el casillero de "teléfono" en un formulario de papel. Si escribís
+        <b>"11-5555-1234 / 11-4444-9876"</b> en el mismo renglón, cuando quieras buscar quién tiene el 4444 vas a
+        tener que leer renglón por renglón partiendo textos: el dato <b>no es atómico</b>. Lo correcto son dos
+        renglones de teléfono, o una hoja aparte de teléfonos.</p>
+        <p><b>Las dos formas de violarla:</b></p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Violación</th><th>Cómo se ve</th><th>Cómo se arregla</th></tr></thead>
+          <tbody>
+            <tr><td><b>Valor múltiple en una celda</b></td><td><code>telefonos: "11-5555, 11-4444"</code> · <code>servicios: "24h, vigilancia"</code></td><td>Entidad aparte (1:N) o tabla intermedia (N:M)</td></tr>
+            <tr><td><b>Grupo repetitivo</b> (columnas numeradas)</td><td><code>telefono1, telefono2, telefono3</code> · <code>cobro_intento1_fecha, cobro_intento2_fecha…</code></td><td>Entidad hija con una fila por ocurrencia</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>La duda típica, aclarada:</b> ¿<code>nombre_completo = "Juan Pérez"</code> viola 1FN?
+        <b>Depende de si al negocio le importa separarlos.</b> "Atómico" significa <b>indivisible para este
+        dominio</b>, no indivisible en el universo. Si el sistema necesita ordenar por apellido o saludar por el
+        nombre, entonces son dos datos metidos en uno y conviene separarlos. Si nunca se usan por separado, como el
+        nombre de una calle, es atómico así. <b>Lo mismo con latitud y longitud:</b> son dos atributos distintos y van
+        en dos columnas; meterlos en un texto <code>"-34.6,-58.4"</code> sí es violación, no porque sean "dos datos
+        mezclados" en abstracto, sino porque el sistema necesita usarlos por separado para calcular distancias.</p>
+        <p class="mini"><b>Y el criterio que resuelve la discusión:</b> si alguna vez vas a necesitar <b>buscar,
+        ordenar o filtrar</b> por una parte del valor, esa parte tiene que ser su propia columna.</p>
+        <p><b>Cómo lo detectás en un DER dado:</b> buscá <b>columnas con número al final</b> y columnas en plural
+        (<code>telefonos</code>, <code>servicios</code>). Es lo primero que hay que mirar, porque <b>si no cumple 1FN
+        no cumple ninguna</b>.</p>
+        <p><b>Ojo, conecta con:</b> en el parcial 2026, <code>DEPOSITO</code> tiene
+        <code>cobro_intento1_fecha</code>, <code>cobro_intento2_fecha</code> y <code>cobro_intento3_fecha</code> con
+        sus resultados. Es un grupo repetitivo de libro, puesto a propósito, y la mitad del curso lo pasa por alto
+        porque se queda mirando solo la 3FN.</p>
+
+        <h2>Segunda forma normal (2FN)</h2>
+        <p><b>Qué es:</b> cumple 1FN <b>y además</b>, si la clave está formada por varios atributos, cada dato no
+        clave depende de <b>la clave entera</b> y no de una parte.</p>
+        <p><b>Ejemplo:</b> una planilla de notas con clave <b>(alumno, materia)</b>. La <b>nota</b> depende de los
+        dos: cambiás cualquiera y la nota es otra, perfecto. Pero si también anotás el <b>teléfono del alumno</b>, ese
+        dato depende <b>solo del alumno</b>: no cambia según la materia. Resultado: el teléfono se repite en cada
+        materia que curse y volvés a tener el problema de Pérez. El teléfono tiene que estar en la hoja de alumnos.</p>
+        <p><b>Cómo lo detectás en un DER dado:</b></p>
+        <ol>
+          <li>Mirá <b>solo</b> las tablas con <b>clave compuesta</b>. Si la PK es un id simple, <b>2FN se cumple
+          automáticamente</b> y no hay nada que revisar.</li>
+          <li>Para cada columna no clave, preguntá: "¿necesito <b>las dos</b> partes de la clave para saber su valor?"</li>
+          <li>Si con una sola parte alcanza, hay <b>dependencia parcial</b> → viola 2FN.</li>
+          <li>Se arregla moviendo esa columna a la tabla de la parte de la que depende.</li>
+        </ol>
+        <p class="mini"><b>Por qué casi nunca aparece:</b> como hoy se usan claves subrogadas (<code>id_algo</code>
+        simple), la mayoría de las tablas cumplen 2FN sin esfuerzo. Donde sí hay que mirar es en las
+        <b>tablas intermedias</b> de las relaciones N:M, que son las que tienen clave compuesta.</p>
+        <p><b>Cómo lo decís en el parcial:</b> "cumple 2FN porque la clave es simple, de modo que no puede haber
+        dependencias parciales". Esa sola oración muestra que entendés la regla y no la recitaste.</p>
+
+        <h2>Tercera forma normal (3FN)</h2>
+        <p><b>Qué es:</b> cumple 2FN <b>y además</b> ningún dato no clave depende de <b>otro dato no clave</b>. A eso
+        se le dice <b>dependencia transitiva</b>.</p>
+        <p><b>Ejemplo:</b> una lista de empleados donde anotás <b>legajo, nombre, código de sucursal y dirección de la
+        sucursal</b>. El nombre depende del legajo: bien. Pero la <b>dirección de la sucursal</b> no depende del
+        legajo: depende del <b>código de sucursal</b>, que tampoco es la clave. Entonces la dirección de la sucursal
+        se repite en cada empleado de esa sucursal, y el día que se mudan hay que corregirla en doscientas filas. La
+        cadena es <b>legajo → sucursal → dirección</b>: el dato cuelga de un intermediario.</p>
+        <p><b>Cómo lo detectás en un DER dado (el método que uso en el parcial):</b></p>
+        <ol>
+          <li>Hacé la lista de columnas no clave de la tabla.</li>
+          <li>Para cada par, preguntá: "<b>si conozco A, ¿ya sé B?</b>" Si conociendo <code>cuit</code> ya sabés la <code>razon_social</code>, la respuesta es sí.</li>
+          <li>Si encontrás un sí, y <b>A no es la clave</b>, eso es una dependencia transitiva: <b>viola 3FN</b>.</li>
+          <li>Se arregla sacando A y sus dependientes a una <b>entidad nueva</b>, y dejando en la original <b>solo la FK</b>.</li>
+        </ol>
+        <p class="mini"><b>El patrón que más aparece, de lejos:</b> un conjunto de columnas con <b>el mismo prefijo o
+        sufijo</b>. <code>cuit_remitente</code>, <code>razon_social_remitente</code>, <code>rubro_remitente</code>:
+        tres columnas que hablan de <b>la misma cosa</b> y que claramente dependen entre sí. Siempre que veas tres o
+        cuatro columnas con el mismo apellido, <b>ahí está la entidad que falta</b>.</p>
+        <p><b>Cómo responder cuando NO se cumple (plantilla de dos renglones):</b></p>
+        <div class="callout key">
+          <p>"<b>No.</b> <code>[columna B]</code> depende de <code>[columna A]</code>, que no es clave
+          — <b>dependencia transitiva</b>. Esto genera redundancia y anomalías de modificación. <b>Se corrige</b>
+          creando la entidad <code>[NOMBRE]</code> con <code>[A]</code> como clave y dejando en la tabla original
+          únicamente la FK."</p>
+        </div>
+        <p><b>Cómo responder cuando SÍ se cumple:</b> "<b>Sí.</b> Todos los atributos no clave dependen únicamente de
+        la clave primaria y no hay dependencias entre atributos no clave." Y si querés asegurar el punto, nombrá un
+        par que <b>parezca</b> dependencia y explicá por qué no lo es.</p>
+        <p><b>Ojo, conecta con:</b> en el parcial 2026 la respuesta es <b>no</b>, por <b>dos</b> motivos distintos:
+        la dependencia transitiva del comercio remitente <b>y</b> el grupo repetitivo de los tres intentos de cobro.
+        Dar los dos es lo que separa el 5 sobre 5 del 2,5.</p>
+
+        <h2>Cómo auditar un DER que te dan hecho</h2>
+        <p><b>Qué es:</b> el procedimiento para el punto típico "le damos un DER y usted dice si cumple".</p>
+        <p><b>Ejemplo:</b> revisar un contrato antes de firmarlo. No lo leés de corrido: vas derecho a las cláusulas
+        donde siempre está la trampa — plazos, multas, renovación automática. Con un DER es igual: hay cuatro lugares
+        donde está el error el 90% de las veces.</p>
+        <p><b>El recorrido, en este orden:</b></p>
+        <ol>
+          <li><b>Columnas numeradas</b> (<code>algo1</code>, <code>algo2</code>, <code>algo3</code>) o en plural → grupo repetitivo → <b>viola 1FN</b>. Mirá esto primero: si falla, todo lo demás falla.</li>
+          <li><b>Columnas con el mismo prefijo</b> (<code>cuit_x</code>, <code>razon_social_x</code>, <code>rubro_x</code>) → entidad escondida → <b>viola 3FN</b>.</li>
+          <li><b>Totales y montos calculados</b> (<code>importe_total</code>, <code>cantidad_de</code>) → pueden ser legítimos si son un snapshot o una desnormalización declarada, pero hay que <b>nombrarlos y justificarlos</b>.</li>
+          <li><b>Claves compuestas</b> → revisá dependencias parciales (2FN). Si no hay claves compuestas, decilo y seguí.</li>
+          <li><b>FK que cruzan a otro servicio</b> → inválidas si cada servicio tiene su base.</li>
+        </ol>
+        <p class="mini"><b>Y la regla de oro de la redacción:</b> te piden "Sí o No y justifique en 1 o 2 renglones".
+        Contestá <b>primero</b> la palabra —Sí o No, en mayúsculas si hace falta— y <b>después</b> la justificación.
+        El corrector busca la palabra. Y si hay dos problemas, mencioná los dos aunque sea apretado.</p>
+
+        <h1 class="sec">Sección 3 · Desnormalización</h1>
+
+        <h2>Qué es desnormalizar</h2>
+        <p><b>Qué es:</b> romper una regla de normalización <b>a propósito</b>, duplicando un dato, porque la ventaja
+        que ganás vale más que el riesgo. No es un error: es una <b>decisión</b>, y por eso hay que justificarla.</p>
+        <p><b>Ejemplo:</b> anotar el teléfono del médico en la puerta de la heladera además de tenerlo en la agenda.
+        Está repetido —y sí, el día que cambie vas a tener que corregir en dos lados— pero en una urgencia no querés
+        buscar la agenda. Lo repetís <b>sabiendo</b> lo que arriesgás. Lo que distingue esto de un error es que fue
+        deliberado y que tenés un plan para cuando cambie.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Partís de un modelo <b>normalizado</b>. Siempre: primero normalizás, después decidís qué romper.</li>
+          <li>Detectás un problema concreto y medido: una consulta que hace seis joins y tarda, o un valor histórico que se te cambia solo.</li>
+          <li>Duplicás el dato donde lo necesitás.</li>
+          <li><b>Declarás cómo se mantiene</b>: o se sincroniza (trigger, recálculo, evento) o es inmutable y nunca se toca. Sin esto, es un error.</li>
+        </ol>
+        <p class="mini"><b>La frase que se espera en el parcial:</b> "<b>normalizo por defecto y desnormalizo por
+        excepción, justificando el caso</b>". Nunca propongas desnormalizar sin nombrar el costo.</p>
+
+        <h2>Desnormalización por performance</h2>
+        <p><b>Qué es:</b> duplicar un dato o guardar un total ya calculado para que una consulta frecuente no tenga
+        que recorrer y cruzar tablas cada vez.</p>
+        <p><b>Ejemplo:</b> el cartel con el total en la puerta de un depósito. El total verdadero es contar todas las
+        cajas, pero contarlas cada vez que alguien pregunta es absurdo si preguntan cien veces por día. Entonces hay
+        un pizarrón con el número y <b>se actualiza en cada entrada y salida</b>. El riesgo es obvio: si alguien mueve
+        una caja y no toca el pizarrón, el cartel <b>miente</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Identificás la consulta cara: "mostrar los 800 puntos con la cantidad de casilleros libres" obliga a contar casilleros en cada carga del mapa.</li>
+          <li>Agregás la columna calculada: <code>cantidad_casilleros_libres</code> en PUNTO_RETIRO.</li>
+          <li>Definís <b>cómo se mantiene sincronizada</b>: un disparador al cambiar el estado de un casillero, un evento, o un recálculo periódico.</li>
+          <li>Definís qué hacer si se desincroniza: un proceso de reconciliación que la recalcula de cero.</li>
+        </ol>
+        <p><b>Pros:</b> la consulta deja de cruzar tablas y responde al instante <i>(performance)</i> · baja la carga
+        de la base en los picos <i>(escalabilidad)</i>.</p>
+        <p><b>Contras:</b> <b>la copia se puede desfasar</b> de la realidad <i>(consistencia)</i> → se mitiga con el
+        mecanismo de sincronización declarado y una reconciliación periódica · cada escritura ahora hace más trabajo
+        <i>(performance de escritura)</i> → se acepta porque se lee mucho más de lo que se escribe.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>consulta que se repite mucho</b>", "<b>listado con totales</b>",
+        "<b>reporte que demora</b>", "<b>el tablero tarda</b>". Y <b>antes</b> de desnormalizar, nombrá las opciones
+        más baratas: <b>índice</b>, <b>caché</b> y <b>réplica de lectura</b>. Desnormalizar es el último recurso,
+        porque es el único que te cambia el modelo.</p>
+
+        <h2>Desnormalización por consistencia (el snapshot)</h2>
+        <p><b>Qué es:</b> copiar un dato en el momento de una operación para que <b>quede congelado</b>, aunque el
+        original cambie después. Es lo contrario de la anterior: acá la copia <b>nunca</b> se sincroniza.</p>
+        <p><b>Ejemplo:</b> el ticket del supermercado. Dice "yerba $2.300". Mañana la yerba sale $2.800 y el ticket
+        <b>sigue diciendo $2.300</b>, porque es el comprobante de lo que pagaste <b>ese día</b>. Si el ticket
+        consultara el precio actual, la contabilidad del negocio sería una ficción y no podrías reclamar nada. El
+        ticket <b>no es una ventana al presente: es una foto del pasado</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>En el momento de la operación, leés el valor vigente: precio, nombre, dirección, alícuota.</li>
+          <li>Lo <b>copiás</b> en la fila de la operación, en columnas propias: <code>precio_hora_aplicado</code>, <code>nombre_destinatario_emision</code>.</li>
+          <li>El comprobante se arma <b>leyendo esas columnas</b>, sin volver nunca a la tabla original.</li>
+          <li>La FK al original se conserva solo para <b>trazabilidad</b> (saber cuál se usó), no para calcular.</li>
+        </ol>
+        <p class="mini"><b>La diferencia con la de performance, que es exactamente lo que preguntan:</b></p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>Por performance</th><th>Por consistencia</th></tr></thead>
+          <tbody>
+            <tr><td>Para qué</td><td>Que una consulta sea rápida</td><td>Que un dato histórico sea <b>fiel</b></td></tr>
+            <tr><td>La copia…</td><td><b>Debe</b> mantenerse sincronizada</td><td><b>Jamás</b> debe actualizarse</td></tr>
+            <tr><td>Si se desincroniza</td><td>Es un <b>error</b>, hay que reconciliar</td><td>Es <b>lo correcto</b>: tiene que diferir del actual</td></tr>
+            <tr><td>Ejemplo</td><td>Total de casilleros libres en el punto</td><td>Precio y nombre congelados en la factura</td></tr>
+            <tr><td>Disparador en el enunciado</td><td>"la consulta demora", "alto volumen"</td><td>"<b>tal como se le informó</b>", "<b>auditable años después</b>", "comprobante"</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Pros:</b> el comprobante es fiel y auditable para siempre <i>(integridad histórica, trazabilidad)</i> ·
+        de paso evita un join al emitirlo <i>(performance)</i>, aunque no sea el motivo.</p>
+        <p><b>Contras:</b> ocupa más espacio y el dato "viejo" puede confundir a quien lee la tabla sin contexto →
+        se mitiga nombrando bien las columnas (<code>_aplicado</code>, <code>_emision</code>) y documentando que son
+        inmutables.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> las frases son "<b>tal como se le informó</b>", "<b>debe poder
+        auditarse</b>", "<b>reimprimir el comprobante</b>", "<b>incluso años después</b>", "<b>el precio del momento de
+        la compra</b>".</p>
+        <p><b>Ojo, conecta con:</b> es el punto 3 del parcial 2026, 10 puntos enteros: corrigen una tarifa
+        <b>manteniendo su identificación</b> y el comprobante de un retiro pasado cambia de $400 a $480. La respuesta
+        es agregar el snapshot en DEPOSITO, y la clasificación es <b>por consistencia</b>.</p>
+
+        <h1 class="sec">Sección 4 · Guardar objetos: ORM y NoSQL</h1>
+
+        <h2>Persistencia</h2>
+        <p><b>Qué es:</b> que los datos <b>sobrevivan</b> a que el programa se apague. Mientras el programa corre, los
+        datos están en memoria; apagás y se evaporan. Persistir es pasarlos a algo que queda.</p>
+        <p><b>Ejemplo:</b> lo que tenés en la cabeza versus lo anotado en un cuaderno. Mientras estás despierto
+        recordás la lista de compras; dormís y se te olvida la mitad. El cuaderno es la persistencia: más lento de
+        escribir y de leer, pero <b>sigue ahí mañana</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El programa trabaja con <b>objetos</b> en memoria: un <code>Casillero</code> con sus atributos y sus métodos.</li>
+          <li>Para guardarlo, traduce ese objeto a <b>filas y columnas</b> y manda una sentencia SQL.</li>
+          <li>Para recuperarlo, hace la consulta, recibe filas y <b>reconstruye</b> el objeto.</li>
+          <li>Esa traducción de ida y vuelta es trabajo repetitivo y aburrido, y es lo que automatiza el ORM.</li>
+        </ol>
+        <p class="mini"><b>El término que te puede aparecer:</b> <b>DAO</b> (<i>Data Access Object</i>) es la clase
+        que concentra el acceso a datos de una entidad: <code>CasilleroDAO</code> con <code>buscarPorId</code>,
+        <code>guardar</code>, <code>borrar</code>. Sirve para que el resto del programa <b>no sepa</b> si atrás hay
+        SQL, un archivo o una API: si cambiás el motor, tocás solo el DAO.</p>
+
+        <h2>ORM</h2>
+        <p><b>Qué es:</b> una herramienta que traduce sola entre los <b>objetos</b> de tu programa y las <b>tablas</b>
+        de la base. ORM es <i>object-relational mapping</i>: mapeo entre objetos y relacional. En Java, el más común
+        es <b>Hibernate</b>.</p>
+        <p><b>Ejemplo:</b> un traductor simultáneo en una reunión. Vos hablás en español y el otro en inglés; ninguno
+        de los dos aprende el idioma del otro, el traductor se encarga. Vos seguís pensando en objetos, la base sigue
+        guardando filas, y nadie cambia de forma de pensar. Como todo traductor, es comodísimo, pero <b>si no sabés
+        nada del otro idioma no te das cuenta cuando traduce mal</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Anotás la clase indicando a qué tabla corresponde y qué columna es cada atributo.</li>
+          <li>Escribís <code>repositorio.guardar(casillero)</code> y el ORM <b>genera el INSERT o el UPDATE</b> solo.</li>
+          <li>Al leer, hace el SELECT, recibe las filas y <b>arma los objetos</b> con sus relaciones.</li>
+          <li>Mantiene en memoria qué objetos están "sucios" (modificados) y los graba al cerrar la transacción.</li>
+        </ol>
+        <p><b>Pros:</b> te ahorra montañas de código repetitivo <i>(productividad, mantenibilidad)</i> · como genera
+        <b>consultas con parámetros</b>, te protege de <b>inyección SQL</b> casi gratis <i>(seguridad)</i> · si
+        cambiás de motor, buena parte del código sigue sirviendo <i>(portabilidad)</i>.</p>
+        <p><b>Contras:</b> el <b>problema N+1</b>: pedís una lista de 100 módulos y, al tocar los casilleros de cada
+        uno, el ORM dispara 1 consulta + 100 más sin que lo pidas → se mitiga trayendo las relaciones de una sola vez
+        · oculta lo que pasa abajo, así que es fácil escribir algo lentísimo sin notarlo → se mitiga mirando el SQL
+        generado · en consultas muy complejas conviene escribir SQL a mano.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>persistencia de objetos</b>", "<b>capa de acceso a datos</b>",
+        "<b>mapear la herencia</b>".</p>
+
+        <h2>Impedance mismatch (el desencuentro objeto-relacional)</h2>
+        <p><b>Qué es:</b> el nombre del hecho de que los <b>objetos</b> y las <b>tablas</b> son dos formas de pensar
+        distintas, y por eso la traducción nunca es perfecta. "Impedance mismatch" se traduce más o menos como
+        <b>desadaptación</b>: dos cosas que no encajan del todo.</p>
+        <p><b>Ejemplo:</b> traducir un chiste de un idioma a otro. Las palabras se traducen todas, pero el chiste
+        <b>pierde la gracia</b>, porque dependía de un doble sentido que en el otro idioma no existe. No es culpa del
+        traductor: es que los dos idiomas <b>no tienen las mismas piezas</b>. Con objetos y tablas pasa igual: los
+        objetos tienen herencia e identidad propia; las tablas tienen filas, columnas y claves. No son las mismas
+        piezas.</p>
+        <p><b>Los cuatro desencuentros, que es lo que hay que saber enumerar:</b></p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Choque</th><th>En objetos</th><th>En tablas</th><th>Cómo se resuelve</th></tr></thead>
+          <tbody>
+            <tr><td><b>Identidad</b></td><td>Dos objetos son el mismo si ocupan <b>el mismo lugar en memoria</b></td><td>Dos filas son la misma si tienen <b>la misma clave primaria</b></td><td>El ORM lleva un registro de qué objeto corresponde a qué clave, para no armar dos copias del mismo</td></tr>
+            <tr><td><b>Herencia</b></td><td>Existe: <code>CasilleroRefrigerado</code> <b>es un</b> <code>Casillero</code></td><td><b>No existe</b>: una tabla no hereda de otra</td><td>Tres estrategias de mapeo (abajo)</td></tr>
+            <tr><td><b>Asociaciones</b></td><td>Un objeto <b>apunta</b> a otro, y la flecha puede ir en un solo sentido</td><td>La FK es <b>simétrica</b>: desde cualquiera de las dos se llega a la otra</td><td>Se declara la dirección en el mapeo; las N:M necesitan tabla intermedia que en objetos no existe</td></tr>
+            <tr><td><b>Tipos y estructura</b></td><td>Listas, mapas, objetos adentro de objetos, enumerados</td><td>Valores planos en columnas</td><td>Se aplanan en columnas o se sacan a tablas hijas</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Y el quinto, que suma si lo nombrás:</b> la <b>granularidad</b>. En objetos es natural
+        tener una clase <code>Direccion</code> chiquita dentro de <code>PuntoRetiro</code>; en la base no vale la pena
+        una tabla de dos columnas, así que se <b>embebe</b> como columnas del punto. Esa es la decisión que en el DER
+        del parcial justificás con "dirección embebida porque no se comparte ni se consulta por sí sola".</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando pregunten por ORM, por mapeo de herencia, o por qué el
+        modelo de objetos y el de datos no son idénticos.</p>
+
+        <h2>Herencia en Hibernate: las tres estrategias</h2>
+        <p><b>Qué es:</b> las tres formas de guardar en tablas algo que en objetos es "A <b>es un</b> B".</p>
+        <p><b>Ejemplo:</b> archivar fichas de empleados cuando hay administrativos y técnicos, que comparten datos
+        (nombre, legajo) y tienen datos propios (el técnico tiene especialidad, el administrativo tiene área). Tres
+        maneras de archivar:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Estrategia</th><th>Cómo archivás</th><th>Pros</th><th>Contras</th></tr></thead>
+          <tbody>
+            <tr><td><b>Tabla única</b><br/>(single table)</td><td><b>Un</b> solo cajón con fichas que tienen <b>todos</b> los casilleros, y un campo "tipo". Los que no aplican quedan en blanco.</td><td>Rapidísima: nunca hace join. Simple.</td><td><b>Muchos NULL</b>; no podés poner NOT NULL en los campos propios de un subtipo.</td></tr>
+            <tr><td><b>Tabla por clase concreta</b></td><td><b>Un cajón por tipo</b>, cada ficha completa y autónoma. No hay cajón de "empleado".</td><td>Sin NULL, sin joins para leer un tipo.</td><td>Las <b>columnas comunes se repiten</b> en cada tabla; listar todos los empleados exige unir todas.</td></tr>
+            <tr><td><b>Tabla por subclase</b><br/>(joined)</td><td>Un cajón <b>común</b> con lo compartido y un cajón por tipo con lo propio, unidos por el mismo número de ficha.</td><td>El más <b>normalizado</b>, sin NULL ni repetición.</td><td><b>Join en cada lectura</b>: la más lenta.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Cómo elegir, que es lo que se pregunta:</b> pocos atributos propios y <b>prioridad a la
+        performance</b> → <b>tabla única</b>. Subtipos con muchos atributos propios y <b>prioridad a la integridad</b>
+        (querés NOT NULL de verdad) → <b>tabla por subclase</b>. Subtipos que casi no comparten nada y nunca se
+        consultan juntos → <b>tabla por clase concreta</b>. Siempre con el trade-off dicho: <b>velocidad contra
+        integridad</b>.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando el enunciado tenga jerarquías: "tipos de usuario", "clientes
+        particulares y empresas", "casilleros comunes y refrigerados".</p>
+
+        <h2>SQL vs. NoSQL</h2>
+        <p><b>Qué es:</b> <b>SQL</b> (o relacional) guarda en tablas con esquema fijo y relaciones; <b>NoSQL</b>
+        agrupa varias familias de bases que renuncian a parte de eso a cambio de flexibilidad o escala.</p>
+        <p><b>Ejemplo:</b> un archivo de oficina con <b>carpetas colgantes rotuladas</b> versus un <b>cajón de
+        cajas</b>. El archivo con carpetas obliga a que todo tenga el mismo formato, y por eso podés cruzar
+        información y confiar en que está completa. El cajón de cajas acepta lo que le tires, cada caja con lo suyo:
+        guardás más rápido y cabe cualquier cosa, pero nadie te garantiza que estén todas completas ni es fácil
+        cruzarlas.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>SQL / relacional</th><th>NoSQL</th></tr></thead>
+          <tbody>
+            <tr><td><b>Esquema</b></td><td>Fijo y declarado: el motor rechaza lo que no encaja</td><td>Flexible: cada registro puede tener campos distintos</td></tr>
+            <tr><td><b>Relaciones</b></td><td>FK con integridad garantizada, joins</td><td>Sin FK; se duplica o se resuelve en la aplicación</td></tr>
+            <tr><td><b>Transacciones</b></td><td><b>ACID</b>: o pasa todo o no pasa nada</td><td>Normalmente <b>consistencia eventual</b></td></tr>
+            <tr><td><b>Escala</b></td><td>Más fácil vertical; horizontal es difícil</td><td>Pensada para <b>escalar horizontal</b></td></tr>
+            <tr><td><b>Fuerte en</b></td><td>Dinero, stock, reservas: donde el dato <b>no puede</b> quedar mal</td><td>Volumen enorme, datos sin forma fija, lectura muy rápida</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Las cuatro familias NoSQL y para qué sirve cada una:</b></p>
+        <ul>
+          <li><b>Clave-valor</b> (Redis): una caja por llave, sin estructura. Rapidísima. <b>Caché, sesiones, contadores.</b></li>
+          <li><b>Documentos</b> (MongoDB): guarda documentos tipo JSON con estructura libre. <b>Catálogos con atributos variables, perfiles, contenido.</b></li>
+          <li><b>Columnar</b> (Cassandra): optimizada para escribir muchísimo y leer por rangos. <b>Series de tiempo, eventos, logs, mediciones de sensores.</b></li>
+          <li><b>Grafos</b> (Neo4j): guarda nodos y vínculos. <b>Redes sociales, recomendaciones, caminos.</b></li>
+        </ul>
+        <p><b>Pros de NoSQL:</b> escala horizontal nativa <i>(escalabilidad)</i> · acepta datos de forma cambiante sin
+        migrar el esquema <i>(flexibilidad)</i> · lecturas muy rápidas cuando el dato ya está armado como se consume
+        <i>(performance)</i>.</p>
+        <p><b>Contras:</b> <b>no garantiza consistencia inmediata</b> → se mitiga no usándola para dinero ni stock ·
+        no hay integridad referencial, así que los datos inconsistentes son responsabilidad tuya · las consultas que
+        no previste son caras, porque el modelo se diseña <b>para las consultas</b> y no al revés · duplicación de
+        datos como norma.</p>
+        <p class="mini"><b>La respuesta que casi siempre gana:</b> <b>persistencia políglota</b> — cada dato en el
+        motor que le conviene. En PaqueRed: <b>relacional</b> para puntos, casilleros, tarifas y depósitos (hay
+        dinero y reservas, no puede quedar mal); <b>Redis</b> para la caché de fichas y casilleros libres;
+        <b>columnar o de series de tiempo</b> para los eventos del casillero (apertura, cierre, temperatura), que son
+        millones y solo se leen por rango de fechas.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>volumen muy grande de eventos</b>", "<b>atributos que varían
+        según el tipo</b>", "<b>no se puede perder la consistencia del stock</b>". Y el reflejo: si hay <b>plata,
+        reservas o stock</b>, <b>relacional</b>; si hay <b>eventos, mediciones o caché</b>, hay lugar para NoSQL.</p>
+        <p><b>Ojo, conecta con:</b> en el parcial 2026, <code>EVENTO_CASILLERO</code> (apertura, cierre, temperatura)
+        es exactamente el caso: altísimo volumen, estructura simple, solo se consulta por rango. Es el candidato a
+        salir de la relacional.</p>
+
+        <h1 class="sec">Sección 5 · Bases</h1>
         <p class="mini"><b>Nota sobre el orden:</b> puse <b>puerto</b> justo después de <b>IP</b>, antes que DNS,
         porque la analogía es la misma (dirección y departamento) y así no hay que volver atrás.</p>
 
@@ -402,7 +963,7 @@
         Y en el material de la cátedra está dicho así: si el recurso está protegido por autenticación y el usuario no
         se identificó, en una API se devuelve <b>401</b>; si ya está identificado pero su rol no alcanza, <b>403</b>.</p>
 
-        <h1 class="sec">Sección 2 · Escalar: aguantar más gente</h1>
+        <h1 class="sec">Sección 6 · Escalar: aguantar más gente</h1>
 
         <h2>Instancia</h2>
         <p><b>Qué es:</b> una copia de tu programa corriendo. Si tenés tres copias del mismo sistema andando a la vez,
@@ -555,7 +1116,7 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>Hot Sale</b>", "<b>picos difíciles de predecir</b>", "<b>el resto
         del año el tráfico es normal</b>".</p>
 
-        <h1 class="sec">Sección 3 · Velocidad: que responda rápido</h1>
+        <h1 class="sec">Sección 7 · Velocidad: que responda rápido</h1>
 
         <h2>Caché</h2>
         <p><b>Qué es:</b> guardar a mano una respuesta que te piden seguido, para no ir a buscarla cada vez.</p>
@@ -667,7 +1228,7 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>reportes pesados</b>", "<b>el tablero demora</b>", "<b>consultas
         analíticas sobre muchos datos</b>", y siempre como <b>paso previo</b> a desnormalizar.</p>
 
-        <h1 class="sec">Sección 4 · Comunicación: cómo se hablan las partes</h1>
+        <h1 class="sec">Sección 8 · Comunicación: cómo se hablan las partes</h1>
 
         <h2>Sincrónico vs. asincrónico</h2>
         <p><b>Qué es:</b> si el que pide <b>espera</b> la respuesta para poder seguir (sincrónico) o <b>deja el
@@ -841,7 +1402,7 @@
         clientes necesitan distintos datos</b>", "<b>conexiones lentas</b>". Si el enunciado no dice nada de eso,
         <b>REST es la respuesta por defecto</b> y es la que esperan.</p>
 
-        <h1 class="sec">Sección 5 · Estructura: cómo se parte el sistema</h1>
+        <h1 class="sec">Sección 9 · Estructura: cómo se parte el sistema</h1>
 
         <h2>Monolito</h2>
         <p><b>Qué es:</b> todo el sistema en <b>un solo programa</b>, que se despliega de una sola vez.</p>
@@ -940,7 +1501,7 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> <b>siempre que dibujes más de un servicio</b>. En el diagrama de
         despliegue va entre el balanceador y los servicios, y es donde se valida el JWT.</p>
 
-        <h1 class="sec">Sección 6 · Clientes: qué corre en la máquina del usuario</h1>
+        <h1 class="sec">Sección 10 · Clientes: qué corre en la máquina del usuario</h1>
 
         <h2>Cliente liviano</h2>
         <p><b>Qué es:</b> el navegador <b>no piensa</b>: el servidor arma la página entera y la manda hecha.</p>
@@ -1051,7 +1612,7 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>zonas rurales</b>", "<b>el inspector recorre lugares sin
         cobertura</b>", "<b>el repartidor entra a sótanos</b>".</p>
 
-        <h1 class="sec">Sección 7 · Seguridad: quién es y qué puede hacer</h1>
+        <h1 class="sec">Sección 11 · Seguridad: quién es y qué puede hacer</h1>
 
         <h2>Autenticación vs. autorización</h2>
         <p><b>Qué es:</b> <b>autenticación</b> es probar <b>quién sos</b>; <b>autorización</b> es decidir <b>qué podés
@@ -1172,7 +1733,7 @@
         el <b>registro de auditoría</b> es la parte que casi todos se olvidan: es una tabla con usuario, acción,
         entidad, fecha y dato anterior.</p>
 
-        <h1 class="sec">Sección 8 · Observabilidad: saber qué está pasando</h1>
+        <h1 class="sec">Sección 12 · Observabilidad: saber qué está pasando</h1>
 
         <h2>Métricas</h2>
         <p><b>Qué es:</b> <b>números</b> medidos cada cierto tiempo, para ver cómo viene el sistema.</p>
@@ -1267,6 +1828,34 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> cuando piden "<b>qué métricas monitorearía</b>". Contestás las
         cuatro, <b>con el umbral</b>, y agregás una del negocio.</p>
 
+        <h2>Cuando las métricas mejoran y el sistema está roto</h2>
+        <p><b>Qué es:</b> el caso en que latencia, errores y saturación <b>bajan todos juntos</b> y eso, lejos de ser
+        una buena noticia, es la señal de que <b>dejaron de llegar pedidos</b>.</p>
+        <p><b>Ejemplo:</b> un restaurante donde de golpe los platos salen en 3 minutos, no vuelve ninguno a la cocina
+        y los mozos están descansados. Si solo mirás esos tres números, es el mejor día del año. Pero asomate al
+        salón: <b>está vacío</b>. Se cortó la calle a dos cuadras y nadie puede llegar. La cocina funciona perfecto;
+        el problema está <b>antes de la puerta</b>, y los que no pudieron entrar <b>no figuran en ninguna
+        estadística</b> de la cocina.</p>
+        <p><b>Cómo se razona:</b></p>
+        <ol>
+          <li>Ves que las métricas "mejoran". Antes de festejar, mirá <b>el tráfico</b>.</li>
+          <li>Si el tráfico <b>cayó</b>, la mejora es aritmética: estás midiendo sobre poquísimas operaciones. El p95 baja porque no hay cola, y los errores bajan porque casi no hay pedidos que puedan fallar.</li>
+          <li>Que las cuatro señales se muevan <b>en el mismo sentido y al mismo tiempo</b> es la pista: un sistema que mejora de verdad no deja de recibir trabajo.</li>
+          <li>Si no llegan los pedidos, la falla está <b>aguas arriba</b> del servicio: DNS, balanceador, un certificado vencido, un cambio de red o de firewall, o la app del cliente.</li>
+        </ol>
+        <p><b>Por qué no suena ninguna alarma:</b> porque las alarmas clásicas se configuran sobre <b>umbrales
+        superiores</b> ("latencia &gt; 2 s", "errores &gt; 1%", "CPU &gt; 80%") y acá <b>todo está bajando</b>. Para
+        detectarlo hacen falta otras dos cosas:</p>
+        <ul>
+          <li>Una alarma de <b>umbral inferior</b> o, mejor, de <b>desvío respecto de la línea base</b>: comparar con el mismo día y hora de la semana anterior. Es detección de <b>anomalía</b>, no de umbral.</li>
+          <li><b>Pruebas sintéticas</b>: un robot que cada minuto hace la operación completa desde afuera y alerta si falla. Es lo único que ve lo que el usuario ve, porque el servidor <b>no puede registrar</b> un pedido que nunca le llegó.</li>
+        </ul>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando te den una <b>tabla de métricas</b> y los usuarios se
+        quejen igual. Mirá siempre la columna de <b>tráfico</b> antes que ninguna otra, y fijate si el reclamo
+        empieza a una <b>hora redonda</b> — eso sugiere un cambio programado, no una degradación.</p>
+        <p><b>Ojo, conecta con:</b> es el punto 2.1 del parcial 2026, 8 puntos: el tráfico cae de 380 a 8
+        solicitudes por minuto (98%) mientras la latencia baja de 0,6 s a 0,2 s y los errores llegan a cero.</p>
+
         <h2>Alertas</h2>
         <p><b>Qué es:</b> que el sistema <b>te avise</b> cuando algo se va de rango, sin que nadie esté mirando el
         tablero.</p>
@@ -1314,7 +1903,7 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>disponibilidad del 99,9%</b>", "<b>acuerdo de nivel de
         servicio</b>", "<b>plan de recuperación ante desastres</b>", "<b>copias de respaldo</b>".</p>
 
-        <h1 class="sec">Sección 9 · Atributos de calidad: el idioma del parcial</h1>
+        <h1 class="sec">Sección 13 · Atributos de calidad: el idioma del parcial</h1>
 
         <h2>Qué es un atributo de calidad</h2>
         <p><b>Qué es:</b> una característica de <b>cómo</b> funciona el sistema, no de <b>qué</b> hace. "Registrar un
@@ -1381,61 +1970,85 @@
         arquitectura tendría que empezar con "<b>el costo de esta decisión es…</b>".</p>
 
         <h1 class="sec">Preguntas para autoevaluarme</h1>
-        <p class="mini">Dos por sección. Tapá las respuestas (están en la hoja siguiente) y contestá <b>en voz alta</b>,
+        <p class="mini">Dos por sección, 26 en total. Tapá las respuestas (están en la hoja siguiente) y contestá <b>en voz alta</b>,
         como si fuera oral. Si no podés explicarlo sin leer, todavía no lo sabés. Lo que importa no es acertar la
         palabra: es poder <b>justificar</b>.</p>
 
         <div class="autoeval">
-          <h2>1 · Bases</h2>
+          <h2>1 · Datos: las piezas</h2>
           <ol>
+            <li>El enunciado dice: "cada punto tiene <b>horarios de acceso por día de la semana, con una o más franjas por día</b>". ¿Cuántas entidades salen de esa frase y por qué no alcanza con dos columnas en el punto?</li>
+            <li>Tenés <code>MODULO</code> con un N° de serie único. ¿Qué poner de clave primaria y por qué, y dónde queda el N° de serie?</li>
+          </ol>
+
+          <h2>2 · Formas normales</h2>
+          <ol start="3">
+            <li>Tu compañera dice que 1FN es que no haya dos datos en un campo (como nombre y apellido) y vos pensabas que era no mezclar cosas distintas en una tabla. ¿Quién tiene razón y cuál es el criterio que zanja la discusión?</li>
+            <li>Ves una tabla con <code>cuit_remitente</code>, <code>razon_social_remitente</code> y <code>rubro_remitente</code>. ¿Qué forma normal se viola, cómo se llama el problema y cómo se corrige?</li>
+          </ol>
+
+          <h2>3 · Desnormalización</h2>
+          <ol start="5">
+            <li>¿Cuál es la diferencia entre desnormalizar por performance y por consistencia, en términos de qué pasa con la copia cuando el original cambia?</li>
+            <li>Una factura muestra hoy un precio distinto al que pagó el cliente hace dos meses. ¿Qué falta en el modelo y por qué versionar el precio no alcanza si el área comercial corrige la fila existente?</li>
+          </ol>
+
+          <h2>4 · ORM y NoSQL</h2>
+          <ol start="7">
+            <li>¿Qué es el impedance mismatch? Nombrá dos de los cuatro choques y cómo los resuelve el ORM.</li>
+            <li>El sistema registra millones de eventos de sensores (apertura, cierre, temperatura) y también cobros con tarjeta. ¿Qué motor usarías para cada uno y por qué?</li>
+          </ol>
+
+          <h2>5 · Bases</h2>
+          <ol start="9">
             <li>Si entrás a un sitio y el navegador tarda en empezar a cargar, ¿qué pasos ocurrieron antes de que el servidor reciba tu pedido?</li>
             <li>El servidor te contesta <b>404</b> y en otro caso <b>500</b>. ¿De quién es el problema en cada uno, y por qué no da lo mismo?</li>
           </ol>
 
-          <h2>2 · Escalar</h2>
-          <ol start="3">
+          <h2>6 · Escalar</h2>
+          <ol start="11">
             <li>Te dicen "comprale más memoria al servidor" y vos propones otra cosa. ¿Cuál, y qué <b>dos</b> ventajas tiene que la otra opción no da?</li>
             <li>Pasás de 1 a 3 instancias y los usuarios empiezan a perder la sesión al azar. ¿Por qué pasa y cuáles son las dos formas de arreglarlo?</li>
           </ol>
 
-          <h2>3 · Velocidad</h2>
-          <ol start="5">
+          <h2>7 · Velocidad</h2>
+          <ol start="13">
             <li>El enunciado dice "los videos saturan el ancho de banda del servidor". ¿Qué dos piezas agregás y qué hace cada una?</li>
             <li>Vas a cachear un listado. ¿Qué tres decisiones tenés que tomar y qué resignás al cachear?</li>
           </ol>
 
-          <h2>4 · Comunicación</h2>
-          <ol start="7">
+          <h2>8 · Comunicación</h2>
+          <ol start="15">
             <li>¿Cuándo usás una <b>cola</b> y cuándo <b>pub/sub</b>? Dá un ejemplo de cada uno.</li>
             <li>El broker reentrega un mensaje y al cliente le cobran dos veces. ¿Cómo se llama lo que faltó y cómo se implementa?</li>
           </ol>
 
-          <h2>5 · Estructura</h2>
-          <ol start="9">
+          <h2>9 · Estructura</h2>
+          <ol start="17">
             <li>Equipo de 6 personas, 4 meses, un servicio recibe 8 veces más tráfico que el resto. ¿Qué arquitectura propones y cómo resolvés el tema del tráfico?</li>
             <li>¿Por qué "dos microservicios que comparten la base de datos" es la peor opción de todas?</li>
           </ol>
 
-          <h2>6 · Clientes</h2>
-          <ol start="11">
+          <h2>10 · Clientes</h2>
+          <ol start="19">
             <li>La misma funcionalidad tiene que estar en web y en app móvil. ¿Qué tipo de cliente eliges y por qué?</li>
             <li>Validás el formulario en el navegador. ¿Alcanza? ¿Por qué?</li>
           </ol>
 
-          <h2>7 · Seguridad</h2>
-          <ol start="13">
+          <h2>11 · Seguridad</h2>
+          <ol start="21">
             <li>¿Por qué una contraseña se <b>hashea</b> y un número de documento se puede <b>cifrar</b>? ¿Cuál es la diferencia?</li>
             <li>El sistema maneja historias clínicas. ¿Cuáles son las <b>cuatro</b> patas de tu respuesta de seguridad?</li>
           </ol>
 
-          <h2>8 · Observabilidad</h2>
-          <ol start="15">
+          <h2>12 · Observabilidad</h2>
+          <ol start="23">
             <li>El promedio de respuesta es 180 ms y los usuarios se quejan de que está lento. ¿Qué número mirás y qué concluís?</li>
             <li>Los tres componentes escalan bien y la latencia sigue alta. ¿Cuál es el <b>primer</b> paso y por qué no es agregar servidores?</li>
           </ol>
 
-          <h2>9 · Atributos de calidad</h2>
-          <ol start="17">
+          <h2>13 · Atributos de calidad</h2>
+          <ol start="25">
             <li>¿Qué diferencia hay entre un requisito funcional y un atributo de calidad? ¿Por qué la arquitectura se justifica con los segundos?</li>
             <li>Nombrá tres compromisos (<i>trade-offs</i>) con la forma "si querés X resignás Y".</li>
           </ol>
@@ -1446,56 +2059,80 @@
         <b>sí</b> tiene que estar es la justificación.</p>
 
         <div class="autoeval">
-          <h2>1 · Bases</h2>
+          <h2>1 · Datos: las piezas</h2>
           <ol>
+            <li><b>Una entidad nueva:</b> <code>HORARIO_ACCESO (id, id_punto FK, dia_semana, hora_desde, hora_hasta)</code>. No alcanza con dos columnas en PUNTO_RETIRO porque el enunciado dice "<b>una o más franjas por día</b>": si ponés <code>hora_desde</code> y <code>hora_hasta</code> en el punto, solo podés guardar <b>una</b> franja, y si ponés <code>franja1_desde, franja2_desde…</code> armás un <b>grupo repetitivo</b> que viola 1FN. Cardinalidad <b>(1,N) obligatoria</b> desde el punto. El reflejo general: <b>"uno o más" siempre significa entidad aparte</b>.</li>
+            <li><b>PK subrogada</b> (<code>id_modulo</code>, entero autoincremental) y el N° de serie como <b>UNIQUE NOT NULL</b>. Motivo: el N° de serie es una <b>clave natural</b> y podría cambiar (se reemplaza el equipo, se corrige una carga), y si fuera PK ese cambio habría que <b>propagarlo a todas las tablas</b> que lo referencian. Además es texto largo, más lento de comparar e indexar que un entero. Marcarlo UNIQUE conserva la restricción que el enunciado pide con la palabra "<b>único</b>", que es justamente lo que se evalúa.</li>
+          </ol>
+
+          <h2>2 · Formas normales</h2>
+          <ol start="3">
+            <li><b>Tu compañera está más cerca, pero las dos ideas se arreglan con el mismo criterio.</b> 1FN es sobre <b>el contenido de cada celda</b>: un solo valor, sin listas y sin columnas numeradas. No es sobre "qué entidades van en qué tabla" — eso lo resuelven 2FN y 3FN. Ahora, "<b>atómico</b>" no significa indivisible en abstracto, significa <b>indivisible para este dominio</b>. El criterio que zanja la discusión: <b>si vas a necesitar buscar, ordenar o filtrar por una parte del valor, esa parte tiene que ser su propia columna</b>. Por eso latitud y longitud van en dos columnas (hay que calcular distancias), y por eso nombre y apellido van separados <b>si</b> el sistema ordena por apellido — y pueden ir juntos si nunca se usan por separado.</li>
+            <li>Se viola la <b>tercera forma normal</b>. El problema se llama <b>dependencia transitiva</b>: <code>razon_social</code> y <code>rubro</code> no dependen de la clave de la tabla, dependen de <code>cuit_remitente</code>, que es un atributo <b>no clave</b>. Consecuencia: la razón social se repite en cada fila del mismo comercio y una corrección deja filas contradictorias (<b>anomalía de modificación</b>). Se corrige creando la entidad <code>COMERCIO_REMITENTE</code> (PK el CUIT o un id subrogado, con razón social y rubro) y dejando en la tabla original <b>solo la FK</b>. La pista visual para detectarlo: <b>tres columnas con el mismo apellido</b> casi siempre son una entidad escondida.</li>
+          </ol>
+
+          <h2>3 · Desnormalización</h2>
+          <ol start="5">
+            <li>Es <b>exactamente al revés</b> en las dos. En la de <b>performance</b>, la copia <b>debe mantenerse sincronizada</b> con el original (trigger, evento, recálculo): si el original cambia y la copia no, eso es un <b>error</b> que hay que reconciliar. En la de <b>consistencia</b>, la copia es un <b>snapshot inmutable</b> y <b>jamás</b> debe actualizarse: que difiera del valor actual <b>es lo correcto</b>, porque representa lo que valía en ese momento. Si alguien "sincroniza" un snapshot, rompe justo lo que vino a resolver.</li>
+            <li>Falta <b>congelar el valor aplicado</b> del lado de la operación: la factura guarda una <b>referencia</b> al precio (<code>id_tarifa</code>, <code>id_producto</code>) y lo <b>recalcula</b> al mostrarse, en vez de guardar <code>precio_aplicado</code>. Se agregan en la entidad de la operación las columnas del snapshot (precio unitario aplicado, cargo fijo, cantidad, importe), y el comprobante se arma sin volver a leer la tabla de precios. <b>Versionar no alcanza</b> porque versionar funciona cuando cada cambio <b>crea una fila nueva</b>: si el área comercial <b>corrige la fila existente manteniendo su identificación</b>, la referencia sigue apuntando a la misma fila y lee el valor nuevo. Es desnormalización <b>por consistencia</b>.</li>
+          </ol>
+
+          <h2>4 · ORM y NoSQL</h2>
+          <ol start="7">
+            <li>Es el <b>desencuentro</b> entre el modelo de objetos y el modelo relacional: no tienen las mismas piezas, así que la traducción nunca es perfecta. Dos de los cuatro: (1) <b>Identidad</b> — dos objetos son el mismo si ocupan el mismo lugar en memoria, dos filas si tienen la misma PK; el ORM lleva un registro de qué objeto corresponde a qué clave para no armar dos copias del mismo dato. (2) <b>Herencia</b> — existe en objetos y <b>no existe</b> en tablas; el ORM la mapea con una de tres estrategias (tabla única, tabla por clase concreta o tabla por subclase), eligiendo entre velocidad e integridad. Los otros dos son <b>asociaciones</b> (la flecha del objeto puede ser unidireccional, la FK es simétrica) y <b>tipos y estructura</b> (listas y objetos anidados contra columnas planas).</li>
+            <li><b>Los cobros, en relacional</b>: hay <b>dinero</b>, así que se necesitan transacciones <b>ACID</b> (o pasa todo o no pasa nada), integridad referencial y consistencia inmediata. No es negociable. <b>Los eventos de sensores, en NoSQL columnar o de series de tiempo</b> (Cassandra, por ejemplo): son millones, de estructura simple y fija, se escriben muchísimo, se leen por <b>rango de fechas</b> y no necesitan transacciones ni joins. Esto se llama <b>persistencia políglota</b>: cada dato en el motor que le conviene, en vez de forzar todo a uno solo. El reflejo para el parcial: <b>si hay plata, reservas o stock → relacional; si hay eventos, mediciones o caché → hay lugar para NoSQL</b>.</li>
+          </ol>
+
+          <h2>5 · Bases</h2>
+          <ol start="9">
             <li><b>Resolución de nombre + conexión.</b> Primero el navegador le pregunta al <b>DNS</b> qué IP corresponde a ese nombre (si no lo tiene cacheado). Con la IP, abre una conexión al <b>puerto</b> 443, hace el <b>handshake TLS</b> —certificado y clave de sesión— y recién entonces manda la <b>petición HTTP</b> con método, dirección y cabeceras. Si lo que tarda es esta parte, el problema no es tu código.</li>
             <li><b>404 = el pedido está mal; 500 = el servidor está mal.</b> El 404 es de la familia <b>4xx</b>: culpa del cliente, pidió algo que no existe. El 500 es <b>5xx</b>: el pedido estaba bien y el servidor explotó. No da lo mismo porque el 4xx <b>no</b> se reintenta (va a fallar igual) y el 5xx <b>sí</b>; y porque la métrica de errores que mide confiabilidad cuenta <b>5xx</b>, no 4xx.</li>
           </ol>
 
-          <h2>2 · Escalar</h2>
-          <ol start="3">
+          <h2>6 · Escalar</h2>
+          <ol start="11">
             <li><b>Escalado horizontal</b>: más instancias detrás de un balanceador, en vez de una máquina más grande. Las dos ventajas: (1) <b>no tiene techo</b> —siempre se puede sumar otra, mientras que la máquina más potente del mercado es un límite físico—, y (2) <b>da disponibilidad</b>: el vertical deja un único servidor que si se cae, se cae todo. Condición: el sistema tiene que ser <b>stateless</b>.</li>
             <li>Porque la sesión está guardada <b>en la memoria de una instancia</b> (stateful) y el balanceador te manda a otra, que no la tiene. Se arregla (1) <b>sacando la sesión afuera</b>, a una memoria compartida como Redis, o (2) usando <b>JWT</b>, o sea un token firmado donde los datos viajan con el cliente y el servidor no guarda nada. El parche de <b>sticky sessions</b> funciona pero es malo: si esa instancia muere, perdés la sesión igual.</li>
           </ol>
 
-          <h2>3 · Velocidad</h2>
-          <ol start="5">
+          <h2>7 · Velocidad</h2>
+          <ol start="13">
             <li><b>Object storage + CDN.</b> El object storage saca los archivos de la base y del servidor: en la base queda sólo <b>la dirección</b> del archivo. La CDN los sirve desde el nodo más cercano al usuario, así que <b>los bytes los paga la CDN</b> y el ancho de banda de tu servidor deja de ser el cuello de botella. De paso baja la latencia porque el contenido viaja menos.</li>
             <li>(1) <b>Qué</b> cacheo: lo que se pide mucho y cambia poco, nunca datos personales en una caché compartida. (2) <b>Cuánto dura</b> (TTL): segundos para un listado, días para un archivo. (3) <b>Cómo lo invalido</b> antes de que venza: borrándolo cuando el dato cambia, o versionando el nombre. Lo que resigno es <b>consistencia</b>: durante el TTL puedo estar mostrando un dato viejo, y lo acepto explícitamente.</li>
           </ol>
 
-          <h2>4 · Comunicación</h2>
-          <ol start="7">
+          <h2>8 · Comunicación</h2>
+          <ol start="15">
             <li><b>Cola:</b> el mensaje lo procesa <b>uno</b> de los consumidores — es reparto de trabajo. Ejemplo: generar 5.000 PDFs, con tres consumidores agarrando de la misma cola. <b>Pub/sub:</b> el evento lo reciben <b>todos</b> los suscriptos — es difusión de un hecho. Ejemplo: <code>PedidoConfirmado</code> y, con el mismo evento, Facturación factura, Notificaciones manda el mail y Estadísticas suma uno, sin que el que publicó los conozca.</li>
             <li>Faltó <b>idempotencia</b>. El broker garantiza <b>al menos una</b> entrega, no exactamente una, así que el consumidor tiene que dar <b>el mismo resultado</b> si procesa el mensaje dos veces. Se implementa con una <b>clave única</b> por mensaje que se guarda al procesarlo: si la clave ya está, se descarta y se contesta OK. Se completa con <b>reintentos con espera creciente</b> y una <b>DLQ</b> para lo que falla siempre.</li>
           </ol>
 
-          <h2>5 · Estructura</h2>
-          <ol start="9">
+          <h2>9 · Estructura</h2>
+          <ol start="17">
             <li><b>Monolito modular</b>, con límites por dominio. Con 6 personas y 4 meses, microservicios se comen el plazo en infraestructura (despliegues, trazas, consistencia eventual). El tráfico desparejo se resuelve <b>escalando el monolito horizontalmente</b> con balanceador, más <b>caché</b> para las consultas repetidas y <b>cola</b> para lo que no necesita respuesta inmediata. Y queda dicho: el módulo exigido está aislado, así que <b>se puede extraer como servicio después</b> sin reescribir.</li>
             <li>Porque es un <b>monolito distribuido</b>: tiene la complejidad de la red (latencia, fallas parciales, despliegues coordinados) <b>y</b> el acople del monolito (un cambio de esquema rompe al otro servicio, no se puede desplegar independiente). Perdés las dos ventajas y te quedás con las dos desventajas. La regla es <b>una base por servicio</b>; si uno necesita un dato del otro, <b>se lo pide</b>.</li>
           </ol>
 
-          <h2>6 · Clientes</h2>
-          <ol start="11">
+          <h2>10 · Clientes</h2>
+          <ol start="19">
             <li><b>Cliente liviano desacoplado</b>, o SPA si hay mucha interacción: lo clave es que la lógica de negocio quede en una <b>API REST</b> y que el frontend sólo consuma datos. Así la <b>misma API</b> sirve para web, para la app y para terceros <i>(reutilización, interoperabilidad)</i>, y se puede cambiar un canal sin tocar el otro <i>(modificabilidad)</i>. Si el enunciado pide cámara, GPS o notificaciones, la app va nativa o híbrida, pero contra la misma API.</li>
             <li><b>No alcanza.</b> La validación del navegador es por <b>comodidad</b> del usuario —avisa rápido, evita un viaje al servidor— pero cualquiera puede llamar a la API directo, sin pasar por tu pantalla, o editar el JavaScript desde la consola. Todo lo que importa se <b>revalida en el servidor</b>. Lo mismo vale para los permisos: esconder un botón <b>no es</b> autorización.</li>
           </ol>
 
-          <h2>7 · Seguridad</h2>
-          <ol start="13">
+          <h2>11 · Seguridad</h2>
+          <ol start="21">
             <li>Porque la contraseña <b>no hace falta recuperarla</b>, sólo comparar: el <b>hash</b> es irreversible y por eso, si te roban la base, no se llevan las contraseñas. El documento <b>sí</b> hay que poder leerlo después (mostrarlo, facturar), así que se <b>cifra</b>, que es reversible con la clave. Diferencia en una línea: <b>cifrar es ida y vuelta, hashear es sólo ida</b>. Además la contraseña va con <b>sal</b> y con un algoritmo lento a propósito (bcrypt o Argon2), nunca MD5.</li>
             <li>(1) <b>Cifrado en tránsito</b>: HTTPS/TLS en todo el camino. (2) <b>Cifrado en reposo</b>: la base y los respaldos cifrados, y los adjuntos con direcciones que vencen. (3) <b>Control de acceso por roles</b>, verificado en el servidor en cada pedido, con el principio de <b>mínimo privilegio</b>. (4) <b>Registro de auditoría</b>: una tabla con usuario, acción, entidad, fecha y dato anterior, para saber <b>quién vio o cambió qué</b>. La cuarta es la que casi todos se olvidan y es la que piden las normativas de datos de salud.</li>
           </ol>
 
-          <h2>8 · Observabilidad</h2>
-          <ol start="15">
+          <h2>12 · Observabilidad</h2>
+          <ol start="23">
             <li>El <b>p95</b> y el <b>p99</b>. El promedio esconde la cola de la distribución: puede dar 180 ms con un p95 de 4 segundos, o sea que <b>uno de cada veinte</b> pedidos tarda 4 s — y ése es el usuario que se queja. La frase: "el promedio está bien pero la cola está mal, hay que mirar percentiles". Además hay que separar la latencia de los pedidos que <b>fallaron</b>, porque un error instantáneo baja el promedio y te engaña.</li>
             <li><b>Trazas distribuidas.</b> Si los tres componentes escalan bien, el problema no es capacidad de cómputo: es un <b>tramo</b> específico del recorrido, casi siempre un recurso compartido que no escala con ellos —la base de datos, una consulta sin índice, una llamada sincrónica a un tercero—. Agregar servidores no sirve porque <b>multiplica la presión sobre ese mismo cuello de botella</b>. Primero se mide dónde se va el tiempo (traza con identificador único propagado en las cabeceras), y recién después se decide si es índice, caché, réplica de lectura o pasar la llamada a asincrónica.</li>
           </ol>
 
-          <h2>9 · Atributos de calidad</h2>
-          <ol start="17">
+          <h2>13 · Atributos de calidad</h2>
+          <ol start="25">
             <li>El <b>requisito funcional</b> es <b>qué</b> hace el sistema ("registrar un envío"); el <b>atributo de calidad</b> es <b>cómo</b> lo hace ("en menos de 2 s con 500 usuarios simultáneos"). La arquitectura se justifica con los segundos porque <b>cualquier</b> arquitectura cumple los funcionales —hasta un solo archivo gigante registra un envío—, así que lo único que distingue una decisión de otra es el atributo que favorece y el que resigna.</li>
             <li>(1) Si querés <b>performance</b> con caché, resignás <b>consistencia</b>: durante el TTL mostrás datos viejos. (2) Si querés <b>escalabilidad</b> granular con microservicios, resignás <b>simplicidad</b> y pagás costo operativo: red, trazas, consistencia eventual. (3) Si querés <b>disponibilidad</b> con redundancia, resignás <b>costo</b>: cada nueve extra multiplica el gasto. (Y de yapa: si querés <b>salir rápido</b> con un monolito, resignás escalabilidad granular más adelante.)</li>
           </ol>
@@ -1503,9 +2140,10 @@
 
         <div class="callout key no-print-modelo">
           <div class="callout-title">Lo que sigue</div>
-          <p>Si estas 18 las contestás sin mirar, el <b>resumen imprimible</b> ya se te va a leer distinto: ahí está lo
-          mismo pero en formato de consulta rápida, con los parciales viejos respondidos.</p>
-          <button class="btn" data-go="p2-imprimible" type="button">Ir al resumen imprimible →</button>
+          <p>Si estas 26 las contestás sin mirar, lo que sigue es <b>aplicarlo</b>: resolvé el parcial real de 2026
+          en papel, con el reloj, antes de ver la solución. Esa es la parte que de verdad entrena.</p>
+          <button class="btn" data-go="p2-parcial-2026" type="button">Ir al parcial real resuelto</button>
+          <button class="btn" data-go="p2-imprimible" type="button">Resumen imprimible (consulta rápida)</button>
         </div>
       `;
     },

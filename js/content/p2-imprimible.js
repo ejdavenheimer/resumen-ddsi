@@ -19,6 +19,13 @@
           <h1>Resumen imprimible — 2º Parcial (A4)</h1>
           <p class="lead">Modelado de datos, persistencia y arquitectura, condensados. Descargalo en PDF y llevalo impreso.</p>
         </div>
+        <div class="callout key no-print">
+          <div class="callout-title">Leé primero el apunte completo</div>
+          <p>Este imprimible es de <b>consulta rápida</b>: sirve para buscar algo durante el examen, no para aprender
+          de cero. Si querés entender un tema, está explicado con ejemplos y analogías en el <b>apunte completo</b>,
+          que es el material principal.</p>
+          <button class="btn" data-go="p2-fundamentos" type="button">Ir al apunte completo</button>
+        </div>
         <div class="callout key resumen-print-btn">
           <div class="callout-title">📥 Cómo guardarlo como PDF (paso a paso)</div>
           <ol style="margin:.3rem 0 .6rem">

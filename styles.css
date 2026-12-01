@@ -949,6 +949,15 @@ details.qa > *:not(summary) { font-size: .95rem; }
   z-index: 100; transition: width .1s; width: 0;
 }
 
+/* ---- Apunte de fundamentos: índice y autoevaluación ---- */
+.indice-fund { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; margin: 18px 0; }
+.indice-fund > div { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; background: var(--panel); }
+.indice-fund h4 { margin: 0 0 6px; font-size: .95rem; }
+.indice-fund ol { margin: 0 0 0 18px; padding: 0; font-size: .88rem; color: var(--texto-2); }
+.indice-fund li { margin: 2px 0; }
+.autoeval ol { margin-left: 20px; }
+.autoeval li { margin: 8px 0; }
+
 /* ===================== IMPRESIÓN ===================== */
 @media print {
   .sidebar, .topbar, .backdrop, .progress-top, .pager,
@@ -998,4 +1007,16 @@ details.qa > *:not(summary) { font-size: .95rem; }
   .modelo-print .code-pre { font-size: 7.4pt; line-height: 1.25; }
   .modelo-print .rubrica { font-size: 8pt; }
   .modelo-print .enunciado { break-inside: auto; }
+  /* Apunte de fundamentos: cada sección arranca en hoja nueva */
+  .modelo-print h1.sec { page-break-before: always; break-before: always;
+                         page-break-after: avoid; break-after: avoid;
+                         border-bottom: 2.5pt solid #000; padding-bottom: 1.5mm; margin-top: 0; }
+  .modelo-print .indice-fund { font-size: 7.9pt; grid-template-columns: 1fr 1fr 1fr;
+                               gap: 2.5mm 4mm; margin: 2mm 0 0; break-inside: avoid; }
+  .modelo-print .indice-fund > div { padding: 1.5mm 2mm; border-radius: 0; }
+  .modelo-print .indice-fund h4 { font-size: 8.4pt; margin: 0 0 .8mm; }
+  .modelo-print .indice-fund ol { margin: 0 0 0 4mm; padding: 0; }
+  .modelo-print .indice-fund li { margin: .2mm 0; }
+  .modelo-print h2#indice-fund { margin-top: 3mm; }
+  .modelo-print .autoeval li { margin: 1.4mm 0; }
 }

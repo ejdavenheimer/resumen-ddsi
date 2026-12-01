@@ -1,6 +1,6 @@
 /* ============================================================
    P2 · Apunte de FUNDAMENTOS — para entender, no para repasar
-   Sección 1: Bases
+   9 secciones + 18 preguntas de autoevaluación con respuestas
    ============================================================ */
 (function () {
   "use strict";
@@ -11,8 +11,8 @@
     title: "📖 Fundamentos (para entender)",
     tag: "📖",
     group: "Parcial 2 (práctica)",
-    resumen: "Lo básico explicado desde cero, con analogías de la vida real",
-    keywords: ["fundamentos", "basico", "entender", "cliente servidor", "ip", "puerto", "dns", "http", "https", "request", "response", "api", "rest", "codigos de estado", "analogia"],
+    resumen: "Lo básico explicado desde cero, con analogías de la vida real y 18 preguntas para autoevaluarse",
+    keywords: ["fundamentos", "basico", "entender", "cliente servidor", "ip", "puerto", "dns", "http", "https", "request", "response", "api", "rest", "codigos de estado", "analogia", "escalar", "balanceador", "stateless", "jwt", "cache", "cdn", "cola", "broker", "idempotencia", "circuit breaker", "monolito", "microservicios", "gateway", "spa", "pwa", "seguridad", "hash", "tls", "metricas", "logs", "trazas", "slo", "atributos de calidad", "trade-off", "autoevaluacion"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
@@ -28,19 +28,126 @@
           <button class="btn js-print" type="button">🖨️ Imprimir el apunte de fundamentos</button>
         </div>
 
-        <div class="callout warn">
-          <div class="callout-title">⚠️ Borrador — sección 1 de 9</div>
-          <p>Está sólo la <b>sección 1 (Bases)</b>, para revisar el nivel antes de escribir el resto. Faltan:
-          escalar · velocidad · comunicación · estructura · clientes · seguridad · observabilidad · atributos de
-          calidad · y las preguntas de autoevaluación.</p>
+        <div class="callout key">
+          <div class="callout-title">Cómo usar este apunte</div>
+          <p>Cada concepto tiene siempre las mismas seis partes: <b>qué es</b> en una frase ·
+          <b>ejemplo</b> de la vida real · <b>cómo funciona</b> paso a paso · <b>pros y contras</b> con el atributo de
+          calidad entre paréntesis · <b>cuándo lo nombrás en el parcial</b>, o sea qué frase del enunciado lo dispara.
+          Lo más valioso para el examen es esa última parte: es la que traduce <b>enunciado → respuesta</b>.</p>
+          <p class="mini">Las secciones están en orden de dependencia: cada una usa lo de la anterior. Si vas directo a
+          la 4 sin leer la 1, algunas palabras no van a cerrar.</p>
         </div>
 
-        <h1>Sección 1 · Bases</h1>
+        <h2 id="indice-fund">Índice</h2>
+        <div class="indice-fund">
+          <div>
+            <h4>1 · Bases</h4>
+            <ol>
+              <li>Cliente y servidor</li>
+              <li>Red e IP</li>
+              <li>Puerto</li>
+              <li>DNS</li>
+              <li>HTTP y HTTPS</li>
+              <li>Request y response</li>
+              <li>API y REST</li>
+              <li>Códigos de estado</li>
+            </ol>
+          </div>
+          <div>
+            <h4>2 · Escalar</h4>
+            <ol>
+              <li>Instancia</li>
+              <li>Vertical vs. horizontal</li>
+              <li>Balanceador de carga</li>
+              <li>Stateless vs. stateful</li>
+              <li>Sesión vs. JWT</li>
+              <li>Autoescalado</li>
+            </ol>
+          </div>
+          <div>
+            <h4>3 · Velocidad</h4>
+            <ol>
+              <li>Caché (y TTL)</li>
+              <li>CDN</li>
+              <li>Object storage</li>
+              <li>Réplica de lectura</li>
+            </ol>
+          </div>
+          <div>
+            <h4>4 · Comunicación</h4>
+            <ol>
+              <li>Sincrónico vs. asincrónico</li>
+              <li>Cola y broker</li>
+              <li>Pub/sub</li>
+              <li>Reintentos, idempotencia y DLQ</li>
+              <li>Timeout y circuit breaker</li>
+              <li>Webhook y WebSocket</li>
+              <li>GraphQL vs. REST</li>
+            </ol>
+          </div>
+          <div>
+            <h4>5 · Estructura</h4>
+            <ol>
+              <li>Monolito</li>
+              <li>Monolito modular</li>
+              <li>Microservicios</li>
+              <li>API Gateway</li>
+            </ol>
+          </div>
+          <div>
+            <h4>6 · Clientes</h4>
+            <ol>
+              <li>Cliente liviano</li>
+              <li>Liviano desacoplado</li>
+              <li>Cliente pesado y SPA</li>
+              <li>Nativa, híbrida y PWA</li>
+              <li>Trabajo sin conexión</li>
+            </ol>
+          </div>
+          <div>
+            <h4>7 · Seguridad</h4>
+            <ol>
+              <li>Autenticación vs. autorización</li>
+              <li>Hash de contraseñas</li>
+              <li>HTTPS y TLS</li>
+              <li>Firma digital</li>
+              <li>Las tres propiedades y los riesgos</li>
+            </ol>
+          </div>
+          <div>
+            <h4>8 · Observabilidad</h4>
+            <ol>
+              <li>Métricas (y percentiles)</li>
+              <li>Logs</li>
+              <li>Trazas distribuidas</li>
+              <li>Las cuatro señales doradas</li>
+              <li>Alertas</li>
+              <li>SLI/SLO/SLA · RPO/RTO</li>
+            </ol>
+          </div>
+          <div>
+            <h4>9 · Atributos de calidad</h4>
+            <ol>
+              <li>Qué es un atributo de calidad</li>
+              <li>Tabla de atributos y tácticas</li>
+              <li>Los seis compromisos</li>
+            </ol>
+          </div>
+          <div>
+            <h4>Extra</h4>
+            <ol>
+              <li>Preguntas para autoevaluarme (18)</li>
+              <li>Respuestas</li>
+            </ol>
+          </div>
+        </div>
+
+        <h1 class="sec">Sección 1 · Bases</h1>
         <p class="mini"><b>Nota sobre el orden:</b> puse <b>puerto</b> justo después de <b>IP</b>, antes que DNS,
         porque la analogía es la misma (dirección y departamento) y así no hay que volver atrás.</p>
 
         <h2>Cliente y servidor</h2>
-        <p><b>Qué es:</b> uno pide y el otro responde.</p>
+        <p><b>Qué es:</b> uno pide y el otro responde. Se llama <b>arquitectura cliente-servidor</b>.</p>
         <p><b>Ejemplo:</b> un restaurante. Vos sos el <b>cliente</b>: pedís milanesa. La <b>cocina</b> es el servidor:
         recibe el pedido, lo prepara y te lo manda. Vos no entrás a la cocina ni sabés cómo la hacen; sólo pedís y
         recibís. El <b>mozo</b> es la red: lleva el pedido y trae el plato.</p>
@@ -52,6 +159,7 @@
           <li>El servidor <b>devuelve</b> una respuesta.</li>
           <li>El cliente <b>muestra</b> esa respuesta en pantalla.</li>
         </ol>
+        <p class="mini"><b>El término:</b> a cada ida y vuelta se le dice <b>petición</b> (<i>request</i>) y <b>respuesta</b> (<i>response</i>), y al conjunto, una <b>transacción HTTP</b>.</p>
         <p><b>Pros:</b></p>
         <ul>
           <li>El cliente no necesita tener los datos ni la lógica: puede ser un celular barato <i>(usabilidad)</i>.</li>
@@ -131,7 +239,8 @@
         <ol>
           <li>Escribís un nombre en el navegador.</li>
           <li>El navegador le pregunta al DNS: "¿cuál es la IP de este nombre?".</li>
-          <li>El DNS responde la IP, <b>y dice por cuánto tiempo vale esa respuesta</b> (eso se llama TTL, o sea, cuánto dura antes de volver a preguntar).</li>
+          <li>Ese pedido lo atiende un <b>resolver</b> (el DNS del proveedor de internet o uno público como el 8.8.8.8), que si no sabe la respuesta <b>le pregunta a otros</b> hasta llegar al servidor que manda sobre ese dominio.</li>
+          <li>El DNS responde la IP —lo que devuelve se llama <b>registro A</b>— <b>y dice por cuánto tiempo vale esa respuesta</b>: eso es el <b>TTL</b> (<i>time to live</i>), o sea, cuánto dura antes de volver a preguntar.</li>
           <li>El navegador <b>se guarda</b> esa respuesta y recién ahí manda el pedido a esa IP.</li>
         </ol>
         <p><b>Pros:</b></p>
@@ -161,7 +270,7 @@
         <p><b>Cómo funciona:</b></p>
         <ol>
           <li>El cliente abre la conexión con el servidor.</li>
-          <li>En HTTPS, primero <b>se ponen de acuerdo en una clave secreta</b> y el servidor muestra un certificado que prueba que es quien dice ser.</li>
+          <li>En HTTPS, primero hay un <b>handshake TLS</b>: se ponen de acuerdo en una <b>clave de sesión</b> y el servidor muestra un <b>certificado</b>, firmado por una autoridad conocida, que prueba que es quien dice ser.</li>
           <li>El cliente manda el pedido escrito en ese idioma.</li>
           <li>El servidor responde, y la conversación se cierra (o se reutiliza para los siguientes pedidos).</li>
         </ol>
@@ -196,8 +305,12 @@
           <li>El servidor lo lee, hace el trabajo y arma la respuesta.</li>
           <li>La respuesta vuelve con <b>un número que dice cómo salió</b> (el cartelito) y, normalmente, los datos.</li>
         </ol>
-        <p>A los "datos extra" se les dice <b>cabeceras</b>: son como los renglones del sobre (de quién viene, en qué
-        idioma, si tiene credencial). Y al contenido se le dice <b>cuerpo</b>.</p>
+        <p>A los “datos extra” se les dice <b>cabeceras</b> (<i>headers</i>): son como los renglones del sobre — de quién
+        viene, en qué formato, si trae credencial. Al contenido se le dice <b>cuerpo</b> (<i>body</i>, o
+        <i>payload</i>). Y al verbo + la dirección juntos, <b>endpoint</b>.</p>
+        <p class="mini"><b>Dato que importa:</b> HTTP es <b>stateless</b>, o sea <b>sin estado</b>: el servidor
+        <b>no se acuerda</b> de la petición anterior. Cada una llega como si fuera la primera. Eso explica casi todo
+        lo de la sección 2.</p>
         <p><b>Pros:</b></p>
         <ul>
           <li>Cada pedido <b>se explica solo</b>: el servidor no necesita acordarse de nada anterior <i>(escalabilidad)</i>.</li>
@@ -224,7 +337,8 @@
           <li>Se identifica <b>de qué cosas</b> habla el sistema: envíos, casilleros, usuarios. A cada cosa se le da una dirección: <code>/envios</code>.</li>
           <li>Para actuar sobre ellas se usan <b>cuatro verbos fijos</b>: <b>GET</b> (ver), <b>POST</b> (crear), <b>PUT</b> (reemplazar), <b>DELETE</b> (borrar).</li>
           <li>Si querés uno en particular, va en la dirección: <code>/envios/1042</code>.</li>
-          <li>Los datos viajan en un formato de texto llamado <b>JSON</b>, que es una lista de "campo: valor" que cualquier lenguaje entiende.</li>
+          <li>Los datos viajan en <b>JSON</b>, un formato de texto con pares “campo: valor” que cualquier lenguaje entiende.</li>
+          <li>A cada cosa se le dice <b>recurso</b>, y la convención es nombrarlos con <b>sustantivos en plural</b>, nunca con verbos: <code>/envios</code> está bien, <code>/crearEnvio</code> está mal (el verbo ya lo pone el método).</li>
         </ol>
         <p><b>Pros:</b></p>
         <ul>
@@ -287,6 +401,1112 @@
         <p><b>Ojo, conecta con:</b> el <b>401 contra 403</b> es la pregunta de teoría más repetida de toda la materia.
         Y en el material de la cátedra está dicho así: si el recurso está protegido por autenticación y el usuario no
         se identificó, en una API se devuelve <b>401</b>; si ya está identificado pero su rol no alcanza, <b>403</b>.</p>
+
+        <h1 class="sec">Sección 2 · Escalar: aguantar más gente</h1>
+
+        <h2>Instancia</h2>
+        <p><b>Qué es:</b> una copia de tu programa corriendo. Si tenés tres copias del mismo sistema andando a la vez,
+        tenés <b>tres instancias</b>.</p>
+        <p><b>Ejemplo:</b> una panadería con una sola caja. La caja es la instancia. Si se arma cola, abrís una segunda
+        caja: <b>misma panadería, mismo precio, mismo todo</b>, pero ahora atienden dos. No cambiaste el negocio,
+        duplicaste el mostrador.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Empaquetás tu programa con todo lo que necesita para correr (eso suele ser un <b>contenedor</b>, tipo Docker).</li>
+          <li>Levantás ese paquete <b>N veces</b>, en la misma máquina o en varias.</li>
+          <li>Cada copia es <b>idéntica</b> y <b>no sabe</b> que existen las otras.</li>
+          <li>Alguien reparte el trabajo entre ellas: el balanceador, que viene abajo.</li>
+        </ol>
+        <p><b>Pros:</b> podés sumar capacidad sin tocar el código <i>(escalabilidad)</i> · si una se rompe, las otras
+        siguen atendiendo <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> sólo funciona si las instancias son <b>intercambiables</b> — si una se guardó algo que las
+        otras no tienen, se rompe → se mitiga sacando ese "algo" afuera (ver <b>stateless</b>).</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando escribís "<b>xN</b>" o dibujás cajas apiladas en el diagrama
+        de despliegue.</p>
+
+        <h2>Escalado vertical vs. horizontal</h2>
+        <p><b>Qué es:</b> dos formas de aguantar más carga — <b>vertical</b> es agrandar la máquina, <b>horizontal</b>
+        es poner más máquinas.</p>
+        <p><b>Ejemplo:</b> la panadería otra vez. <b>Vertical</b>: contratás al empleado más rápido del país y le
+        comprás una caja registradora carísima. Anda mejor… hasta que no existe nadie más rápido. <b>Horizontal</b>:
+        abrís cinco cajas con empleados normales. Siempre podés abrir una sexta — y si una se enferma, las otras
+        cuatro siguen.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Vertical:</b> le agregás al servidor más memoria, más disco, más procesador. Hay que <b>apagarlo</b> para hacerlo.</li>
+          <li><b>Horizontal:</b> levantás más instancias y ponés un balanceador adelante.</li>
+          <li>En horizontal, cada instancia atiende una parte del tráfico.</li>
+        </ol>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>Vertical</th><th>Horizontal</th></tr></thead>
+          <tbody>
+            <tr><td>Qué hacés</td><td>Agrandás <b>la</b> máquina</td><td>Ponés <b>más</b> máquinas</td></tr>
+            <tr><td>Límite</td><td><b>Tiene techo físico</b>: no existe una máquina infinita</td><td>Sin techo: siempre podés sumar otra</td></tr>
+            <tr><td>Qué resuelve</td><td>Performance, <b>pero NO disponibilidad</b>: sigue siendo una sola máquina que se puede caer</td><td><b>Performance Y disponibilidad</b></td></tr>
+            <tr><td>Qué necesita</td><td>Nada especial</td><td><b>Balanceador</b> + que el sistema sea <b>stateless</b></td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Pros del horizontal:</b> no tiene techo <i>(escalabilidad)</i> · elimina el <b>punto único de falla</b>,
+        o sea el componente que si se rompe deja todo muerto <i>(disponibilidad)</i> · podés apagar instancias cuando
+        baja la demanda <i>(costo)</i>.</p>
+        <p><b>Contras:</b> necesitás repartir el tráfico y que las instancias no guarden nada propio → se mitiga con
+        balanceador + sesión afuera · lo que <b>no</b> se arregla solo es la base de datos, que sigue siendo una sola y
+        termina siendo el cuello de botella → se mitiga con caché y réplicas (sección 3).</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>picos de tráfico</b>", "<b>el tráfico se multiplica por diez</b>",
+        "<b>miles de usuarios simultáneos</b>", "<b>comprar hardware más caro sería un salto de costo enorme</b>".</p>
+        <p><b>Ojo, conecta con:</b> un final plantea un proceso nocturno que <b>a veces supera las 24 horas</b> y aclara
+        que comprar una máquina más potente es carísimo: la respuesta es <b>horizontal</b>, partiendo el trabajo y
+        procesándolo en paralelo.</p>
+
+        <h2>Balanceador de carga</h2>
+        <p><b>Qué es:</b> el que recibe todos los pedidos y los reparte entre las instancias.</p>
+        <p><b>Ejemplo:</b> el acomodador del supermercado que dice "caja 3, por favor". Los clientes no eligen la caja:
+        él mira cuáles están libres y los manda. Si una cajera se va al baño, <b>deja de mandarle gente</b> y los demás
+        ni se enteran.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Todo el tráfico entra <b>por el balanceador</b>, no directo a las instancias.</li>
+          <li>Elige a cuál mandarlo con alguna regla: por turnos (<b>round robin</b>), al que tiene menos conexiones abiertas, o al que responde más rápido.</li>
+          <li>Cada tanto le pregunta a cada instancia "¿estás viva?" — eso es un <b>health check</b> — y a la que no contesta <b>la saca de la rotación</b>.</li>
+          <li>Cuando la instancia se recupera y vuelve a contestar, la reincorpora.</li>
+        </ol>
+        <p class="mini"><b>Un detalle que preguntan:</b> hay balanceadores de <b>capa 4</b>, que reparten mirando sólo
+        IP y puerto (rápidos pero "ciegos"), y de <b>capa 7</b>, que entienden HTTP y pueden decidir según la dirección
+        o las cabeceras — por ejemplo mandar <code>/admin</code> a un grupo de servidores y el resto a otro.</p>
+        <p><b>Pros:</b> reparte la carga <i>(performance)</i> · saca de circulación lo que está caído
+        <i>(disponibilidad)</i> · podés sumar o quitar instancias sin que el usuario note nada <i>(escalabilidad)</i>.</p>
+        <p><b>Contras:</b> <b>si hay uno solo, él mismo es el punto único de falla</b> → se mitiga teniendo dos ·
+        agrega un salto más en el camino, o sea un poquito de demora.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> siempre que digas "escalado horizontal". <b>Van juntos.</b></p>
+        <p><b>Ojo, conecta con:</b> hay un final donde los tres componentes <b>ya escalan bien</b> y la latencia sigue
+        alta. Ahí la trampa es que el problema <b>no</b> es el balanceo: es un recurso compartido que no escala con
+        ellos, casi siempre la base de datos.</p>
+
+        <h2>Stateless vs. stateful (sin memoria y con memoria)</h2>
+        <p><b>Qué es:</b> si el servidor <b>se acuerda</b> de vos entre un pedido y el siguiente, es <b>stateful</b>.
+        Si no se acuerda de nada, es <b>stateless</b>.</p>
+        <p><b>Ejemplo:</b> dos mozos. El <b>stateful</b> te atendió desde el principio: le decís "traeme otra igual" y
+        sabe qué pediste. Problema: si se va a su casa, el que lo reemplaza <b>no tiene idea</b> y tenés que empezar de
+        cero. El <b>stateless</b> no se acuerda de nadie, pero vos le mostrás el <b>ticket</b> con todo anotado: lo
+        lee y te trae lo mismo. A ese le podés pedir a <b>cualquiera</b> de los mozos.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Stateful:</b> al entrar, el servidor te crea un espacio en su memoria y te da un número ("sesión 123"). Ese número viaja en una <b>cookie</b> y en cada pedido el servidor busca tu espacio por ese número.</li>
+          <li><b>Stateless:</b> al entrar, el servidor te da un <b>ticket firmado</b> con tus datos adentro. No guarda nada. En cada pedido vos le mostrás el ticket y él verifica la firma.</li>
+          <li>Con dos instancias, el stateful se rompe: la instancia B <b>no tiene</b> el espacio que creó la A.</li>
+          <li>Con stateless, da igual quién te atienda: cualquiera puede verificar la firma.</li>
+        </ol>
+        <p class="mini"><b>El parche que conviene saber:</b> para que el stateful funcione con varias instancias se
+        usan <b>sticky sessions</b> (el balanceador te manda siempre a la misma). Es un parche malo: si esa instancia
+        se cae, <b>perdés la sesión igual</b>, y además la carga queda mal repartida. La alternativa buena es
+        <b>sacar la sesión afuera</b>, a una memoria compartida como Redis, o directamente usar un token.</p>
+        <p><b>Pros de stateless:</b> escalás horizontalmente de verdad <i>(escalabilidad)</i> · si una instancia muere
+        no se pierde nada <i>(disponibilidad)</i> · el servidor usa menos memoria <i>(uso de recursos)</i>.</p>
+        <p><b>Contras:</b> el ticket viaja en cada pedido, o sea más bytes · y <b>no se puede "romper" un ticket ya
+        entregado</b> antes de que venza → se mitiga con tickets de vida corta.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> es la <b>condición</b> para el escalado horizontal. Siempre que
+        propongas más instancias, aclaralo.</p>
+
+        <h2>Sesión vs. JWT</h2>
+        <p><b>Qué es:</b> dos maneras de que el servidor sepa quién sos. La <b>sesión</b> guarda tus datos en el
+        servidor y te da un número; el <b>JWT</b> te da tus datos a vos, firmados.</p>
+        <p><b>Ejemplo:</b> entrar a un edificio. <b>Sesión</b>: dejás el DNI en recepción y te dan una ficha con el
+        número 47. Tus datos quedan <b>en el cajón de recepción</b>; la ficha sola no dice nada. Si cambian de
+        recepcionista y se perdió el cajón, sos un desconocido. <b>JWT</b>: te dan una <b>credencial plastificada</b>
+        con tu nombre, a qué pisos podés subir y hasta cuándo vale, con el sello de la empresa. Cualquier guardia la
+        mira, reconoce el sello y te deja pasar <b>sin llamar a nadie</b>.</p>
+        <p><b>Cómo funciona el JWT:</b></p>
+        <ol>
+          <li>Te logueás una vez. El servidor arma un texto con tus datos: quién sos, qué roles tenés, cuándo vence.</li>
+          <li>Le aplica una <b>firma</b> con una clave que sólo él conoce, y te lo manda.</li>
+          <li>En cada pedido, vos mandás ese texto en una cabecera: <code>Authorization: Bearer ...</code></li>
+          <li>El servidor <b>recalcula la firma</b>: si coincide, el contenido no fue alterado y le cree.</li>
+        </ol>
+        <p class="mini"><b>Ojo con esto, que es pregunta de examen:</b> el JWT está <b>firmado, no cifrado</b>.
+        Cualquiera que lo intercepte <b>puede leer lo que dice</b> — lo que no puede es <b>cambiarlo</b> sin romper la
+        firma. Por eso <b>nunca</b> se ponen datos sensibles adentro.</p>
+        <p><b>Pros del JWT:</b> el servidor no guarda nada → escalás horizontal sin sticky sessions
+        <i>(escalabilidad)</i> · sirve igual para web, app y otras empresas <i>(interoperabilidad)</i> · no hay que ir
+        a la base en cada pedido para saber quién sos <i>(performance)</i>.</p>
+        <p><b>Contras:</b> <b>no se puede revocar</b>: si echás a alguien, su credencial sigue sirviendo hasta que
+        venza → se mitiga con vencimientos cortos (minutos) más un <b>refresh token</b> para renovarla · si le
+        cambiás los permisos, el token viejo sigue diciendo los de antes.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>acceso desde web y desde app</b>", "<b>login de usuarios</b>",
+        "<b>varios servicios tienen que saber quién es</b>".</p>
+        <p><b>Ojo, conecta con:</b> el parcial de PetGuardian lo pregunta tal cual: "<b>¿cómo aplicaría tokens JWT y
+        qué ventajas presenta frente a sesiones tradicionales de servidor?</b>".</p>
+
+        <h2>Autoescalado</h2>
+        <p><b>Qué es:</b> que las instancias se prendan y se apaguen solas según cuánta gente haya.</p>
+        <p><b>Ejemplo:</b> el supermercado que abre cajas cuando la fila pasa de cinco personas y las cierra cuando se
+        vacía. Nadie llama al gerente: hay una <b>regla</b> y se cumple sola.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Definís una <b>métrica</b> para mirar: cuánto procesador se está usando, cuántos pedidos por segundo llegan, cuántos mensajes se acumularon en la cola.</li>
+          <li>Definís un <b>umbral</b> y una <b>regla</b>: "si el procesador pasa del 70% por 5 minutos, sumá una instancia".</li>
+          <li>El sistema la levanta, el balanceador la detecta con el health check y le empieza a mandar tráfico.</li>
+          <li>Cuando baja la demanda, las apaga — y, si estás en la nube, <b>dejás de pagarlas</b>.</li>
+        </ol>
+        <p><b>Pros:</b> aguanta picos que no podías predecir <i>(escalabilidad)</i> · no pagás capacidad ociosa el
+        resto del año <i>(costo)</i>.</p>
+        <p><b>Contras:</b> <b>tarda</b>: levantar una instancia lleva de segundos a minutos, así que un pico instantáneo
+        igual te pega → se mitiga manteniendo un mínimo de instancias prendidas y amortiguando con una cola · si la
+        regla está mal puesta, prende y apaga sin parar.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>Hot Sale</b>", "<b>picos difíciles de predecir</b>", "<b>el resto
+        del año el tráfico es normal</b>".</p>
+
+        <h1 class="sec">Sección 3 · Velocidad: que responda rápido</h1>
+
+        <h2>Caché</h2>
+        <p><b>Qué es:</b> guardar a mano una respuesta que te piden seguido, para no ir a buscarla cada vez.</p>
+        <p><b>Ejemplo:</b> trabajás en una biblioteca y 50 personas por día te preguntan a qué hora cierra. La primera
+        vez vas hasta la oficina a averiguar. Después lo anotás en un <b>papelito</b> en el mostrador y contestás sin
+        moverte. El papelito es la caché; la oficina es la base de datos; el viaje que te ahorrás es la consulta.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Llega un pedido y <b>primero se mira la caché</b>.</li>
+          <li>Si está y <b>todavía vale</b>, se contesta con eso: a eso se le dice <b>acierto</b> (<i>hit</i>). La base <b>ni se entera</b>.</li>
+          <li>Si no está o ya venció, se va a la base: es un <b>fallo</b> (<i>miss</i>). Se guarda una copia y se contesta.</li>
+          <li>El siguiente que pregunte lo mismo ya tiene un acierto.</li>
+        </ol>
+        <p><b>Las tres decisiones que hay que tomar (y que te pueden preguntar):</b></p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Decisión</th><th>De qué se trata</th></tr></thead>
+          <tbody>
+            <tr><td><b>Qué guardar</b></td><td>Lo que se pide <b>mucho</b> y cambia <b>poco</b>. Nunca datos personales en una caché compartida, ni credenciales.</td></tr>
+            <tr><td><b>Cuánto dura</b> (el TTL)</td><td>El <b>tiempo de vida</b> de la copia. Fotos y archivos: días. Un listado: segundos. El saldo de tu cuenta: nada.</td></tr>
+            <tr><td><b>Cómo se borra antes</b> (invalidación)</td><td>Si el dato cambió y no querés esperar al vencimiento: o lo <b>borrás a mano</b> cuando se modifica, o le ponés al archivo un <b>nombre nuevo</b> cada vez que cambia, así nadie pide el viejo.</td></tr>
+            <tr><td><b>Dónde vive</b></td><td>En el <b>navegador</b> del usuario (la más rápida, sólo para él) · en un <b>servidor intermedio</b> compartido · en una <b>memoria aparte</b> tipo Redis que comparten todas tus instancias.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Con números, que es como conviene contestarlo:</b> si un listado se consulta 10.000 veces
+        por minuto y le ponés 30 segundos de vida, la base pasa a recibir <b>2 consultas por minuto</b> en vez de
+        10.000. El costo: durante esos 30 segundos alguien puede ver algo que ya cambió.</p>
+        <p><b>Pros:</b> el origen deja de trabajar: no busca, no calcula, no arma nada <i>(performance)</i> · aguanta
+        picos sin tocar la base <i>(escalabilidad)</i> · si el origen se cae un rato, la caché sigue contestando
+        <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> <b>podés estar mostrando algo viejo</b> → se mitiga eligiendo bien el tiempo de vida y
+        borrando la copia cuando el dato cambia · si cacheás algo personal en un lugar compartido, se lo podés mostrar
+        a otro → se mitiga marcando esas respuestas como privadas.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>se repiten las mismas consultas</b>", "<b>alto volumen de
+        accesos concurrentes a la base</b>", "<b>evitar accesos innecesarios</b>".</p>
+        <p><b>Ojo, conecta con:</b> el parcial de PetGuardian lo pregunta así: "muchos actores externos <b>repiten las
+        mismas consultas en períodos cortos</b>, generando alto volumen contra la base principal. ¿Qué mecanismos
+        incorporaría?".</p>
+
+        <h2>CDN</h2>
+        <p><b>Qué es:</b> una red de servidores repartidos por el mundo que guardan copias de tus archivos y se los dan
+        al usuario desde el más cercano.</p>
+        <p><b>Ejemplo:</b> una cadena de sucursales. Si tenés <b>un</b> depósito central en Buenos Aires, el que compra
+        en Salta espera tres días. Si ponés una sucursal en cada provincia con los productos que más salen, el de
+        Salta lo tiene al otro día — <b>y el depósito central deja de despachar</b>. Las sucursales son los nodos de la
+        CDN; el depósito es tu servidor, que en la jerga se llama <b>origen</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El DNS manda al usuario al <b>nodo más cercano</b> (acá se nota por qué hacía falta entender DNS primero).</li>
+          <li>Si ese nodo tiene el archivo, se lo da <b>al instante</b>.</li>
+          <li>Si no lo tiene, <b>se lo pide a tu servidor una sola vez</b>, se lo guarda y se lo entrega.</li>
+          <li>A partir de ahí, todos los de esa zona lo reciben del nodo.</li>
+        </ol>
+        <p><b>Pros:</b> baja la demora porque el contenido viaja menos <i>(performance)</i> · <b>los bytes los paga la
+        CDN, no tu servidor</b>, que es el argumento fuerte cuando el enunciado habla de ancho de banda <i>(costo)</i> ·
+        absorbe picos globales sin tocar tu origen <i>(escalabilidad)</i> · aguanta ataques de saturación en el borde
+        <i>(seguridad)</i>.</p>
+        <p><b>Contras:</b> sirve para archivos que son <b>iguales para todos</b> — fotos, videos, el código de la
+        página—, <b>no</b> para respuestas personalizadas → se mitiga dejando lo dinámico fuera de la CDN · puede
+        quedar contenido viejo → se mitiga con el nombre nuevo por versión.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>los contenidos multimedia tardan en cargar</b>", "<b>se satura
+        el ancho de banda</b>", "<b>la transferencia de archivos grandes desde un único servidor</b>".</p>
+        <p><b>Ojo, conecta con:</b> aparece casi textual en dos finales: uno dice que los videos de las lecciones están
+        <b>en el servidor del propio sistema</b> y saturan el ancho de banda; otro, que la vista de publicaciones
+        demora y <b>el ancho de banda se consume en imágenes</b>. En los dos, la respuesta es object storage + CDN.</p>
+
+        <h2>Object storage</h2>
+        <p><b>Qué es:</b> un lugar aparte, pensado para guardar archivos, donde van las fotos y los videos — <b>no</b>
+        en la base de datos.</p>
+        <p><b>Ejemplo:</b> el guardarropa de un boliche. No entrás a la pista con la campera: la dejás en el
+        guardarropa y te llevás <b>un número</b>. La pista es la base de datos (ágil, para moverse); el guardarropa es
+        el object storage; el número es la <b>dirección del archivo</b>, lo único que guarda la base.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El usuario sube una foto.</li>
+          <li>El sistema la manda al object storage, que la guarda y devuelve <b>una dirección</b>.</li>
+          <li>En la base guardás <b>sólo esa dirección</b>, como una columna de texto más.</li>
+          <li>Cuando hay que mostrarla, el backend <b>entrega la dirección</b> y el navegador va a buscar el archivo solo — normalmente a través de la CDN.</li>
+        </ol>
+        <p><b>Pros:</b> la base <b>no engorda</b> con archivos y sigue rápida <i>(performance)</i> · tu servidor deja de
+        transferir archivos pesados <i>(uso de recursos)</i> · se combina derecho con la CDN <i>(escalabilidad)</i>.</p>
+        <p><b>Contras:</b> el archivo y el dato <b>viven en dos lugares</b>, así que hay que cuidar que no queden
+        archivos huérfanos ni direcciones rotas → se mitiga con un proceso de limpieza · hay que pensar <b>quién puede
+        ver cada archivo</b>, porque una dirección pública la abre cualquiera → se mitiga con direcciones que vencen.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> siempre que el enunciado mencione <b>fotos, videos, PDFs,
+        comprobantes o archivos adjuntos</b>. La frase es: <b>en la base va la dirección, nunca el archivo</b>.</p>
+        <p><b>Ojo, conecta con:</b> el historial médico de PetGuardian "puede incluir <b>archivos adjuntos</b> —recetas,
+        estudios o imágenes—". En el modelo de datos eso es una tabla hija con la dirección, no un campo binario.</p>
+
+        <h2>Réplica de lectura</h2>
+        <p><b>Qué es:</b> una copia de la base de datos que <b>sólo se puede leer</b>, para que las consultas pesadas no
+        molesten a la base principal.</p>
+        <p><b>Ejemplo:</b> una biblioteca con un <b>libro original</b> y varias <b>fotocopias</b>. El original se usa
+        para anotar cambios; las fotocopias, para que la gente lea. Así, los 200 que vienen a leer no hacen cola
+        detrás del que está escribiendo. Eso sí: si recién anotaron algo en el original, <b>la fotocopia puede tardar
+        un rato</b> en tenerlo.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Todas las <b>escrituras</b> (alta, modificación, baja) van a la base <b>principal</b>.</li>
+          <li>La principal le va mandando esos cambios a las réplicas, en forma continua.</li>
+          <li>Las <b>consultas</b> pesadas —reportes, tableros, listados grandes— se mandan a una <b>réplica</b>.</li>
+          <li>La principal queda libre para atender las operaciones del día a día.</li>
+        </ol>
+        <p><b>Pros:</b> las consultas pesadas dejan de frenar las operaciones <i>(performance)</i> · podés sumar más
+        réplicas si hacen falta <i>(escalabilidad)</i> · si la principal se cae, una réplica puede tomar su lugar
+        <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> <b>la copia va unos instantes atrás</b> — a eso se le dice <b>consistencia eventual</b> —
+        así que no sirve para leer algo que acabás de escribir → se mitiga mandando esas lecturas puntuales a la
+        principal · cuesta plata y hay que operarla.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>reportes pesados</b>", "<b>el tablero demora</b>", "<b>consultas
+        analíticas sobre muchos datos</b>", y siempre como <b>paso previo</b> a desnormalizar.</p>
+
+        <h1 class="sec">Sección 4 · Comunicación: cómo se hablan las partes</h1>
+
+        <h2>Sincrónico vs. asincrónico</h2>
+        <p><b>Qué es:</b> si el que pide <b>espera</b> la respuesta para poder seguir (sincrónico) o <b>deja el
+        pedido</b> y sigue con lo suyo (asincrónico).</p>
+        <p><b>Ejemplo:</b> dos formas de pedir un café. <b>Sincrónico</b>: te quedás parado en la barra hasta que te lo
+        dan. Si el barista tarda, <b>vos tardás</b>. <b>Asincrónico</b>: dejás el pedido, te dan un número y te sentás.
+        Cuando está, te llaman. Si el barista tarda, vos igual estás sentado mirando el celular — <b>pero no sabés
+        cuándo va a estar</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Sincrónico:</b> A llama a B y <b>queda bloqueado</b> esperando. Es lo que pasa en una llamada HTTP normal.</li>
+          <li>Si B tarda 5 segundos, la respuesta al usuario tarda 5 segundos. Y si B está caído, A <b>falla también</b>.</li>
+          <li><b>Asincrónico:</b> A deja un <b>mensaje</b> en una cola y contesta al usuario al instante ("recibido").</li>
+          <li>B toma el mensaje cuando puede y lo procesa. Si B está caído, el mensaje <b>espera</b> en la cola.</li>
+        </ol>
+        <p><b>Pros del asincrónico:</b> el usuario no espera lo que no necesita esperar <i>(performance)</i> · si el que
+        procesa se cae, nada se pierde <i>(disponibilidad, tolerancia a fallos)</i> · amortigua picos: entran 10.000
+        pedidos y se procesan al ritmo que se pueda <i>(escalabilidad)</i>.</p>
+        <p><b>Contras:</b> el resultado <b>no es inmediato</b>, así que hay que avisarle al usuario de alguna forma →
+        se mitiga con un estado "en proceso" que se puede consultar, o con un aviso cuando termina · es más difícil de
+        seguir cuando algo sale mal <i>(mantenibilidad)</i> → se mitiga con trazas (sección 8).</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>el proceso es lento y el usuario espera</b>", "<b>enviar mails o
+        notificaciones</b>", "<b>generar reportes</b>", "<b>procesar un archivo grande</b>", "<b>facturación</b>".
+        Regla práctica: <b>si el usuario no necesita el resultado para seguir, va asincrónico</b>.</p>
+
+        <h2>Cola y broker</h2>
+        <p><b>Qué es:</b> la <b>cola</b> es una fila de mensajes esperando ser procesados; el <b>broker</b> es el
+        programa que administra esas colas — RabbitMQ, por ejemplo.</p>
+        <p><b>Ejemplo:</b> la cinta de una fábrica. Los que arman cajas las van <b>poniendo</b> en la cinta
+        (<b>productores</b>); los que las etiquetan las van <b>sacando</b> (<b>consumidores</b>). La cinta es la cola;
+        la fábrica que la hizo andar es el broker. Si los que etiquetan se van a almorzar, <b>las cajas quedan en la
+        cinta</b>, no se pierden. Y si se junta mucho, poné dos personas más a etiquetar.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El <b>productor</b> le manda un mensaje al broker y se olvida.</li>
+          <li>El broker lo guarda en la cola, <b>en orden de llegada</b> (eso se llama FIFO: el primero que entra es el primero que sale).</li>
+          <li>Un <b>consumidor</b> lo toma, lo procesa, y le avisa al broker que terminó bien. Ese aviso se llama <b>ACK</b> (acuse de recibo).</li>
+          <li>Con el ACK, el broker <b>borra</b> el mensaje. Si el consumidor se muere antes de dar el ACK, el mensaje <b>vuelve a la cola</b> y lo agarra otro.</li>
+        </ol>
+        <p class="mini"><b>Para el diagrama de componentes:</b> el broker se dibuja como un componente aparte, con el
+        estereotipo <code>«broker» RabbitMQ</code>, el productor apuntando hacia él y el consumidor saliendo de él. El
+        protocolo que se escribe en el conector es <b>AMQP (puerto 5672)</b>. Las flechas <b>no</b> van del productor al
+        consumidor: <b>ninguno de los dos se conoce</b>, los dos conocen al broker. Eso es el <b>desacople</b>.</p>
+        <p><b>Pros:</b> desacopla: productor y consumidor no se conocen ni tienen que estar vivos al mismo tiempo
+        <i>(modificabilidad)</i> · amortigua picos <i>(escalabilidad)</i> · nada se pierde si el consumidor se cae
+        <i>(tolerancia a fallos)</i> · podés sumar consumidores para ir más rápido <i>(escalabilidad)</i>.</p>
+        <p><b>Contras:</b> es <b>una pieza más</b> que hay que instalar, monitorear y que puede caerse → se mitiga con
+        el broker en alta disponibilidad · si los consumidores no dan abasto, la cola crece sin parar → se mitiga
+        monitoreando el <b>largo de la cola</b> y autoescalando por esa métrica.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>desacoplar</b>", "<b>el pedido no se puede perder</b>", "<b>el
+        servicio externo a veces no responde</b>", "<b>procesamiento en segundo plano</b>".</p>
+
+        <h2>Publicación y suscripción (pub/sub)</h2>
+        <p><b>Qué es:</b> el que publica un hecho <b>no sabe</b> quién lo va a escuchar, y pueden escucharlo <b>varios
+        a la vez</b>.</p>
+        <p><b>Ejemplo:</b> la radio. La locutora anuncia "hubo un corte en Avenida Mitre". No le habla a nadie en
+        particular: lo escuchan el taxista, el que va al trabajo y el de la municipalidad, y <b>cada uno hace algo
+        distinto</b> con la misma noticia. Si mañana aparece un oyente nuevo, la locutora <b>no cambia nada</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Pasa algo relevante. Un servicio <b>publica un evento</b> con un nombre en pasado: <code>PedidoConfirmado</code>.</li>
+          <li>El evento va a un <b>tema</b> (<i>topic</i>), que es como el canal de radio.</li>
+          <li>Los servicios <b>suscriptos</b> a ese tema reciben <b>cada uno su copia</b>.</li>
+          <li>Facturación factura, Notificaciones manda el mail, Estadísticas suma uno. <b>El que publicó no se enteró de nada.</b></li>
+        </ol>
+        <p class="mini"><b>La diferencia con la cola, que es lo que suelen preguntar:</b> en una <b>cola</b>, el
+        mensaje lo procesa <b>UNO</b> de los consumidores (es reparto de trabajo). En <b>pub/sub</b>, el evento lo
+        reciben <b>TODOS</b> los suscriptos (es difusión de una noticia).</p>
+        <p><b>Pros:</b> agregás un consumidor nuevo <b>sin tocar</b> al que publica <i>(modificabilidad,
+        extensibilidad)</i> · el que publica no espera a nadie <i>(performance)</i>.</p>
+        <p><b>Contras:</b> <b>nadie tiene la foto completa</b> de qué pasó con un evento → se mitiga con trazas y
+        monitoreo · el orden entre eventos distintos no está garantizado → se mitiga diseñando los consumidores para
+        que no dependan del orden.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>cuando se confirma un pedido hay que facturar, avisar al cliente
+        y actualizar el stock</b>" — tres cosas distintas disparadas por un mismo hecho. Y cuando dice "<b>sin
+        modificar el servicio existente</b>".</p>
+
+        <h2>Reintentos, idempotencia y DLQ</h2>
+        <p><b>Qué es:</b> las tres piezas que hacen que un mensaje que falla <b>no se pierda ni se duplique</b>.</p>
+        <p><b>Ejemplo:</b> mandás un mail importante y no llega. Lo mandás otra vez (<b>reintento</b>). Pero capaz el
+        primero sí llegó y ahora la persona tiene dos — entonces le ponés arriba "ref. #4471", así ve que es <b>el
+        mismo</b> y no hace el trámite dos veces (<b>idempotencia</b>). Y si después de cinco intentos el mail rebota
+        siempre, lo dejás en una carpeta "revisar a mano" en vez de seguir probando para siempre (<b>DLQ</b>).</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El consumidor falla (se cayó la red, el otro servicio no contestó). <b>No da el ACK</b>.</li>
+          <li>El broker se lo entrega otra vez, esperando cada vez un poco más: 1 s, 2 s, 4 s, 8 s. Eso es <b>reintento con espera creciente</b> (<i>backoff exponencial</i>), y sirve para no rematar a un servicio que ya está en problemas.</li>
+          <li>Como el mensaje puede llegar <b>dos veces</b>, el consumidor tiene que ser <b>idempotente</b>: procesarlo dos veces tiene que dar <b>el mismo resultado</b> que procesarlo una. Se logra con una <b>clave única</b> por mensaje, que se guarda; si la clave ya está, se descarta y se contesta OK.</li>
+          <li>Si después de N intentos sigue fallando, el mensaje va a una <b>cola de mensajes muertos</b> (DLQ, <i>dead letter queue</i>): queda guardado aparte para revisarlo, y <b>deja de trabar la cola principal</b>.</li>
+        </ol>
+        <p class="mini"><b>La frase para el parcial:</b> "el broker garantiza <b>al menos una entrega</b>, no
+        exactamente una; por eso el consumidor <b>debe</b> ser idempotente". Y el ejemplo concreto: sin idempotencia,
+        un reintento puede <b>cobrarle dos veces</b> al cliente.</p>
+        <p><b>Pros:</b> los errores pasajeros se arreglan solos <i>(tolerancia a fallos)</i> · nada se pierde en
+        silencio <i>(confiabilidad)</i> · un mensaje roto no frena a los demás <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> si nadie mira la DLQ, es un cementerio → se mitiga con una <b>alerta</b> cuando la DLQ tiene
+        mensajes · la clave de idempotencia hay que guardarla en algún lado.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>no se puede cobrar dos veces</b>", "<b>el servicio externo a
+        veces falla</b>", "<b>garantizar que el pedido se procese</b>".</p>
+
+        <h2>Timeout y circuit breaker</h2>
+        <p><b>Qué es:</b> el <b>timeout</b> es cortar la espera a los X segundos; el <b>circuit breaker</b> es dejar de
+        llamar a un servicio que ya sabés que está caído.</p>
+        <p><b>Ejemplo:</b> la térmica de tu casa. Si hay un cortocircuito, <b>salta</b> y corta la luz de ese ambiente
+        — no deja que se quemen los cables de toda la casa. Después de un rato la levantás para probar: si vuelve a
+        saltar, el problema sigue; si queda, todo normal. El timeout es lo anterior: no te quedás diez minutos
+        esperando que la lamparita prenda, a los dos segundos ya sabés que no prende.</p>
+        <p><b>Cómo funciona el circuit breaker (tres estados):</b></p>
+        <ol>
+          <li><b>Cerrado:</b> todo normal, las llamadas pasan. Se van contando las que fallan.</li>
+          <li>Si fallan <b>muchas seguidas</b> (digamos 50% en un minuto), pasa a <b>abierto</b>.</li>
+          <li><b>Abierto:</b> las llamadas <b>fallan al instante</b>, sin ni siquiera intentar. El servicio caído deja de recibir presión y tu usuario deja de esperar 30 segundos para nada.</li>
+          <li>Después de un rato pasa a <b>medio abierto</b>: deja pasar <b>una</b> llamada de prueba. Si sale bien, vuelve a cerrado; si falla, vuelve a abierto.</li>
+        </ol>
+        <p class="mini"><b>Por qué importa (y es la justificación que esperan):</b> sin esto, un servicio lento
+        <b>arrastra a los demás</b> — cada llamada deja un hilo esperando, los hilos se agotan y se cae lo que
+        funcionaba bien. Eso se llama <b>falla en cascada</b>, y el circuit breaker es lo que la corta. Se combina con
+        una <b>respuesta degradada</b>: si el servicio de recomendaciones está abierto, mostrás los más vendidos en
+        vez de un error.</p>
+        <p><b>Pros:</b> evita la falla en cascada <i>(tolerancia a fallos, disponibilidad)</i> · el usuario recibe una
+        respuesta rápida aunque sea parcial <i>(performance)</i> · le da aire al servicio caído para recuperarse.</p>
+        <p><b>Contras:</b> si los umbrales están mal puestos, corta cuando no hacía falta → se mitiga midiendo y
+        ajustando · hay que decidir <b>qué devolver</b> mientras está abierto → se mitiga con la respuesta degradada.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>un servicio externo responde lento o falla</b>", "<b>evitar que
+        la falla se propague</b>", "<b>pasarela de pagos</b>", "<b>integración con un tercero</b>".</p>
+        <p><b>Ojo, conecta con:</b> el parcial de 2025 lo pide por nombre junto con reintentos, y en los finales
+        aparece como "el sistema completo se vuelve inestable cuando un solo servicio falla".</p>
+
+        <h2>Webhook y WebSocket</h2>
+        <p><b>Qué es:</b> dos formas de que te avisen <b>sin que vos preguntes</b>. El <b>webhook</b> es un aviso
+        suelto de servidor a servidor; el <b>WebSocket</b> es una línea abierta permanente.</p>
+        <p><b>Ejemplo:</b> esperás un paquete. La opción mala es <b>llamar al correo cada 5 minutos</b> para preguntar
+        — eso se llama <i>polling</i> y gasta al dos. El <b>webhook</b> es dejarle tu teléfono: cuando llega, <b>el
+        correo te llama a vos</b>, una vez. El <b>WebSocket</b> es quedarse <b>al teléfono</b> con el correo todo el
+        día: carísimo para un paquete, pero ideal si tienen que hablar todo el tiempo — como un chat.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Webhook:</b> vos le das al otro sistema <b>una dirección tuya</b>. Cuando pasa el hecho, él te manda un pedido HTTP a esa dirección.</li>
+          <li>Vos lo recibís, verificás que <b>es él de verdad</b> (con una firma) y contestás rápido. Como puede reintentar, tiene que ser <b>idempotente</b>.</li>
+          <li><b>WebSocket:</b> el navegador abre una conexión que <b>queda abierta</b>, y por ahí viajan mensajes <b>en los dos sentidos</b> sin volver a pedir nada.</li>
+          <li>Esa conexión vive en <b>una</b> instancia, así que con varias instancias hace falta que el broker reparta los mensajes entre ellas.</li>
+        </ol>
+        <p><b>Pros:</b> te enterás al instante y sin preguntar al vacío <i>(performance, uso de recursos)</i> · el
+        webhook es la forma estándar de integrarse con terceros, tipo Mercado Pago <i>(interoperabilidad)</i>.</p>
+        <p><b>Contras:</b> el webhook se puede <b>perder</b> si tu sistema estaba caído → se mitiga con reintentos del
+        otro lado y una consulta de respaldo por si acaso · el WebSocket <b>consume una conexión por usuario</b>, lo
+        que complica el escalado <i>(escalabilidad)</i> → se mitiga usándolo sólo donde hace falta.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>webhook</b> → "la pasarela de pagos nos tiene que avisar cuando
+        se acredita". <b>WebSocket</b> → "chat", "seguimiento en vivo del repartidor", "el tablero se actualiza solo".</p>
+
+        <h2>GraphQL vs. REST</h2>
+        <p><b>Qué es:</b> dos formas de diseñar la API. En <b>REST</b> el servidor decide qué te manda; en
+        <b>GraphQL</b> el cliente <b>pide exactamente los campos</b> que quiere.</p>
+        <p><b>Ejemplo:</b> dos restaurantes. <b>REST</b> es el menú fijo: pedís "plato 3" y viene con guarnición y
+        ensalada, te guste o no. Si querés algo de otro plato, hacés <b>otro pedido</b>. <b>GraphQL</b> es el buffet
+        por encargo: le decís "milanesa, puré, sin ensalada" y viene <b>un solo plato</b> con exactamente eso.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>En REST hay <b>muchas direcciones</b>, una por recurso: <code>/envios</code>, <code>/clientes/5</code>.</li>
+          <li>Si la pantalla necesita datos de tres recursos, el cliente hace <b>tres llamadas</b>. Si sólo quería el nombre, igual le llega todo el resto.</li>
+          <li>En GraphQL hay <b>una sola dirección</b>. El cliente manda una consulta describiendo la forma de lo que quiere.</li>
+          <li>El servidor la resuelve y devuelve <b>eso y nada más</b>, en una sola ida y vuelta.</li>
+        </ol>
+        <p><b>Pros de GraphQL:</b> una pantalla se arma con <b>una</b> llamada <i>(performance, sobre todo en móvil)</i>
+        · no te llegan campos que no usás <i>(uso de ancho de banda)</i> · el frontend cambia lo que pide <b>sin
+        esperar al backend</b> <i>(modificabilidad)</i>.</p>
+        <p><b>Contras:</b> <b>la caché es mucho más difícil</b>, porque en REST cada dirección es cacheable y en
+        GraphQL todo entra por la misma puerta → se mitiga con caché del lado del servidor · un cliente puede pedir una
+        consulta carísima → se mitiga limitando la profundidad y el costo de las consultas.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>la app móvil hace demasiadas llamadas</b>", "<b>distintos
+        clientes necesitan distintos datos</b>", "<b>conexiones lentas</b>". Si el enunciado no dice nada de eso,
+        <b>REST es la respuesta por defecto</b> y es la que esperan.</p>
+
+        <h1 class="sec">Sección 5 · Estructura: cómo se parte el sistema</h1>
+
+        <h2>Monolito</h2>
+        <p><b>Qué es:</b> todo el sistema en <b>un solo programa</b>, que se despliega de una sola vez.</p>
+        <p><b>Ejemplo:</b> una casa de un solo ambiente grande: cocina, living y dormitorio sin paredes. Para dos
+        personas es <b>lo más práctico</b> del mundo: todo a mano, nada que coordinar. El problema aparece con ocho
+        personas viviendo ahí: uno cocina, otro duerme, otro escucha música, y <b>se molestan todo el tiempo</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Todo el código vive en <b>un proyecto</b> y se compila en <b>un paquete</b>.</li>
+          <li>Las partes se llaman entre sí <b>con llamadas a funciones</b>, dentro del mismo proceso: cero red, cero demora.</li>
+          <li>Hay <b>una sola base de datos</b>, así que una transacción que toca tres tablas es trivial y queda consistente.</li>
+          <li>Para escalar, levantás <b>el monolito completo</b> varias veces detrás de un balanceador — sí, un monolito <b>escala horizontalmente</b>.</li>
+        </ol>
+        <p><b>Pros:</b> simple de desarrollar, probar y desplegar <i>(mantenibilidad al principio)</i> · las llamadas
+        internas no pasan por la red <i>(performance)</i> · transacciones consistentes sin esfuerzo
+        <i>(consistencia)</i> · <b>mucho más barato de operar</b>: un despliegue, un monitoreo <i>(costo)</i>.</p>
+        <p><b>Contras:</b> un cambio chico obliga a <b>desplegar todo</b> → se mitiga con despliegue automatizado y
+        buenas pruebas · <b>escalás todo junto</b> aunque sólo una parte esté exigida <i>(uso de recursos)</i> → se
+        mitiga separando sólo esa parte más adelante · con muchos equipos se pisan entre ellos → se mitiga con módulos
+        bien delimitados.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>equipo chico</b> (hasta ~8 personas), <b>plazo corto</b> (meses),
+        <b>dominio todavía poco claro</b>, <b>MVP o primera versión</b>. Es casi siempre <b>la respuesta correcta</b> en
+        esos enunciados, y lo que se evalúa es que <b>sepas justificarlo</b>.</p>
+        <p><b>Ojo, conecta con:</b> el enunciado típico dice "<b>un grupo de 6 programadores y 4 meses para lanzarlo</b>".
+        Ahí la respuesta es <b>monolito modular</b>: con 6 personas y 4 meses, microservicios te comen el plazo en
+        infraestructura.</p>
+
+        <h2>Monolito modular</h2>
+        <p><b>Qué es:</b> un monolito, pero por dentro dividido en <b>módulos bien separados</b>, cada uno dueño de sus
+        tablas.</p>
+        <p><b>Ejemplo:</b> la misma casa, pero con <b>paredes y puertas</b>. Sigue siendo una casa —una puerta de
+        calle, una factura de luz— pero el que duerme no escucha al que cocina. Y si algún día querés mudar la cocina
+        a otro edificio, <b>ya está separada</b>: cortás por la pared que ya existe.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Partís el código por <b>área del negocio</b>, no por capa técnica: <code>envios</code>, <code>clientes</code>, <code>facturacion</code>.</li>
+          <li>Cada módulo expone <b>una interfaz pública chica</b> y esconde el resto.</li>
+          <li><b>Regla de oro:</b> un módulo <b>no toca las tablas de otro</b>. Si Facturación necesita un dato de Clientes, <b>le pregunta a Clientes</b>.</li>
+          <li>Se despliega como <b>uno solo</b>. Si más adelante un módulo necesita escalar aparte, <b>se lo saca</b> y se convierte en servicio.</li>
+        </ol>
+        <p><b>Pros:</b> la simpleza operativa del monolito <i>(costo)</i> con límites claros <i>(modificabilidad)</i> ·
+        es el <b>camino preparado</b> hacia microservicios, si algún día hacen falta <i>(evolutividad)</i>.</p>
+        <p><b>Contras:</b> los límites <b>hay que respetarlos a mano</b>, nada te lo impide → se mitiga con revisiones
+        de código y verificaciones automáticas de dependencias · sigue siendo un solo despliegue.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> es <b>la respuesta más defendible</b> cuando el enunciado tiene
+        equipo chico y plazo corto <b>pero</b> también dice "se espera crecer". Frase: <b>"monolito modular, con límites
+        por dominio, para poder extraer servicios después sin reescribir"</b>.</p>
+
+        <h2>Microservicios</h2>
+        <p><b>Qué es:</b> partir el sistema en <b>varios programas chicos</b>, cada uno con su propia base de datos y su
+        propio despliegue.</p>
+        <p><b>Ejemplo:</b> en vez de una casa grande, un <b>barrio de casas chicas</b>. Cada una tiene su cocina, su
+        medidor y su llave. Podés refaccionar una <b>sin tocar</b> las otras, y si una se queda sin luz las demás
+        siguen. El costo: hay que hacer <b>calles, cañerías y cartel con los nombres</b>, y si dos vecinos necesitan
+        hablar, <b>tienen que salir a la calle</b> — ya no es gritar de un cuarto al otro.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Cada servicio es dueño de <b>una capacidad del negocio</b> y de <b>sus propios datos</b>.</li>
+          <li>Se hablan <b>por la red</b>: HTTP cuando hace falta la respuesta ya, mensajes cuando no.</li>
+          <li>Cada uno se despliega y escala <b>por separado</b>: si Pagos recibe 8 veces más tráfico, escalás Pagos nada más.</li>
+          <li>Como no hay una base común, una operación que cruza servicios <b>ya no es una transacción</b>: hay que coordinarla por pasos con compensaciones (una <b>Saga</b>).</li>
+        </ol>
+        <p class="mini"><b>La regla que no se negocia:</b> <b>una base por servicio</b>. Si dos servicios comparten
+        tablas, no son microservicios: son un monolito distribuido, o sea lo <b>peor</b> de los dos mundos — la
+        complejidad de la red y el acople del monolito.</p>
+        <p><b>Pros:</b> escalás sólo lo que hace falta <i>(escalabilidad, costo)</i> · cada equipo despliega a su ritmo
+        <i>(modificabilidad)</i> · la falla queda <b>contenida</b> en un servicio <i>(disponibilidad)</i> · cada uno
+        puede usar la tecnología que le conviene <i>(flexibilidad)</i>.</p>
+        <p><b>Contras:</b> <b>mucha</b> complejidad operativa: despliegues, monitoreo, trazas, red → se mitiga con
+        automatización y observabilidad, que <b>cuestan tiempo del equipo</b> · <b>no hay consistencia inmediata</b>
+        entre servicios → se mitiga con Saga y consistencia eventual · la red falla → se mitiga con timeouts,
+        reintentos y circuit breaker.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>varios equipos</b> grandes, <b>partes con cargas muy distintas</b>
+        ("un servicio recibe 8 veces más pedidos que el resto"), <b>necesidad de desplegar independientemente</b>.
+        <b>No</b> lo propongas sólo porque es moderno: si el enunciado dice 6 personas y 4 meses, es la respuesta
+        equivocada.</p>
+
+        <h2>API Gateway</h2>
+        <p><b>Qué es:</b> una <b>única puerta de entrada</b> delante de todos tus servicios.</p>
+        <p><b>Ejemplo:</b> la recepción de un hospital. No entrás a buscar al traumatólogo por tu cuenta: vas a
+        recepción, te identificás, y te mandan al consultorio que corresponde. Si mañana mueven traumatología al tercer
+        piso, <b>vos seguís yendo a la misma recepción</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El cliente le habla <b>sólo al gateway</b>. No conoce las direcciones internas.</li>
+          <li>El gateway <b>valida el token</b> una sola vez y recién entonces reenvía el pedido.</li>
+          <li>Reenvía al servicio que corresponde según la dirección: <code>/envios/...</code> va a Envíos.</li>
+          <li>De paso hace lo que es igual para todos: limitar la cantidad de pedidos por cliente (<i>rate limiting</i>), registrar, terminar el HTTPS.</li>
+        </ol>
+        <p><b>Pros:</b> el cliente ve <b>una sola API</b> aunque atrás haya diez servicios <i>(usabilidad,
+        modificabilidad)</i> · la seguridad y los límites se aplican <b>en un lugar</b> <i>(seguridad)</i> · podés mover
+        o partir servicios sin que el cliente note <i>(modificabilidad)</i>.</p>
+        <p><b>Contras:</b> es <b>el</b> punto por donde pasa todo, así que es punto único de falla → se mitiga con
+        varias instancias detrás de un balanceador · si le metés lógica de negocio adentro, se convierte en un monolito
+        nuevo → se mitiga dejándolo <b>sólo</b> para lo transversal.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>siempre que dibujes más de un servicio</b>. En el diagrama de
+        despliegue va entre el balanceador y los servicios, y es donde se valida el JWT.</p>
+
+        <h1 class="sec">Sección 6 · Clientes: qué corre en la máquina del usuario</h1>
+
+        <h2>Cliente liviano</h2>
+        <p><b>Qué es:</b> el navegador <b>no piensa</b>: el servidor arma la página entera y la manda hecha.</p>
+        <p><b>Ejemplo:</b> la tele por aire. El televisor no decide nada: recibe la imagen ya armada y la muestra. Si
+        cambian la programación, <b>no hay que tocar el televisor</b>. Y si se corta la señal, no ves nada.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El usuario pide una dirección.</li>
+          <li>El servidor consulta la base, <b>arma el HTML completo</b> con los datos adentro y lo manda.</li>
+          <li>El navegador sólo lo dibuja.</li>
+          <li>El usuario hace clic en algo → <b>vuelve a pedir la página entera</b> y la pantalla parpadea.</li>
+        </ol>
+        <p><b>Pros:</b> andan en cualquier dispositivo, hasta uno viejo <i>(portabilidad)</i> · nada que instalar ni
+        actualizar en el cliente <i>(mantenibilidad)</i> · el código no queda expuesto <i>(seguridad)</i>.</p>
+        <p><b>Contras:</b> <b>cada clic es un viaje al servidor</b>, así que se siente lento <i>(performance,
+        usabilidad)</i> → se mitiga cacheando y pidiendo sólo pedacitos de página · <b>todo</b> el trabajo lo hace el
+        servidor <i>(uso de recursos)</i> · no anda sin conexión.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>uso administrativo interno</b>", "<b>pantallas tipo formulario y
+        listado</b>", "<b>equipos viejos</b>", "<b>poco tiempo de desarrollo</b>".</p>
+
+        <h2>Cliente liviano desacoplado</h2>
+        <p><b>Qué es:</b> el servidor sigue armando la página, pero los datos ya <b>no están pegados</b> al HTML: se
+        piden a una API aparte.</p>
+        <p><b>Ejemplo:</b> el diario de papel con <b>un código QR</b> en cada nota. La hoja llega impresa (liviana),
+        pero el precio del dólar lo trae el QR, en vivo. Si cambia el precio, <b>no hay que reimprimir el diario</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El servidor manda la página <b>sin los datos</b>, o con los básicos.</li>
+          <li>Una vez cargada, el navegador le pide los datos a la <b>API</b> con un pedido chico en segundo plano.</li>
+          <li>Al llegar, actualiza <b>sólo ese pedacito</b> de la pantalla: la página no se recarga.</li>
+          <li>La misma API la puede usar después la app móvil.</li>
+        </ol>
+        <p><b>Pros:</b> la pantalla no parpadea en cada acción <i>(usabilidad)</i> · <b>la API queda reutilizable</b>
+        para web, móvil y terceros <i>(reutilización, interoperabilidad)</i> · se puede cambiar el frontend sin tocar el
+        backend <i>(modificabilidad)</i>.</p>
+        <p><b>Contras:</b> hay <b>dos cosas</b> para desarrollar y versionar → se mitiga con un contrato de API claro ·
+        más pedidos chicos al servidor → se mitiga con caché.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>web y app móvil</b>", "<b>la misma funcionalidad por varios
+        canales</b>". Es el <b>punto medio</b> y casi siempre la respuesta más defendible.</p>
+
+        <h2>Cliente pesado y SPA</h2>
+        <p><b>Qué es:</b> la lógica de la interfaz corre <b>en el navegador</b>. La página se carga <b>una vez</b> y
+        después sólo viajan datos. Eso es una <b>SPA</b> (aplicación de una sola página).</p>
+        <p><b>Ejemplo:</b> Netflix en el celular versus la tele por aire. La app se instala una vez; después cambiás de
+        sección y <b>responde al toque</b>, porque el que arma la pantalla está <b>en tu teléfono</b>. Sólo baja el
+        contenido, no la app entera.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>La primera carga baja <b>todo el programa de la interfaz</b> (JavaScript). Esa primera vez <b>tarda</b>.</li>
+          <li>A partir de ahí, el navegador <b>dibuja las pantallas solo</b>: cambiar de sección no pide HTML nuevo.</li>
+          <li>Cuando necesita datos, llama a la API y recibe <b>JSON</b>, no páginas.</li>
+          <li>El servidor <b>sólo</b> expone datos y aplica las reglas del negocio.</li>
+        </ol>
+        <p class="mini"><b>La aclaración que vale puntos:</b> que la lógica de <b>interfaz</b> esté en el cliente
+        <b>no</b> quiere decir que las <b>reglas del negocio</b> estén ahí. Todo lo que importa se <b>revalida en el
+        servidor</b>: el cliente se puede modificar desde la consola del navegador. Validar en el cliente es para
+        comodidad; validar en el servidor es por seguridad.</p>
+        <p><b>Pros:</b> se siente como una aplicación de escritorio <i>(usabilidad)</i> · el servidor manda <b>menos
+        datos</b> porque no arma HTML <i>(uso de recursos)</i> · se puede preparar para andar sin conexión
+        <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> la <b>primera carga es pesada</b> <i>(performance)</i> → se mitiga partiendo el código y
+        cargando por partes · no la indexan bien los buscadores → se mitiga renderizando en el servidor la primera
+        pantalla · depende del dispositivo del usuario <i>(portabilidad)</i>.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>mucha interacción</b>", "<b>tableros que se actualizan</b>",
+        "<b>mapas</b>", "<b>el operador trabaja 8 horas en la misma pantalla</b>".</p>
+
+        <h2>App nativa, híbrida y PWA</h2>
+        <p><b>Qué es:</b> tres formas de llegar al celular. <b>Nativa</b>: escrita para ese sistema. <b>Híbrida</b>:
+        una web empaquetada como app. <b>PWA</b>: una web que se puede "instalar" desde el navegador.</p>
+        <p><b>Ejemplo:</b> tres formas de tener música en casa. <b>Nativa</b> = equipo de audio instalado y cableado:
+        suena perfecto y aprovecha todo, pero lo instalás para <b>esa</b> casa. <b>Híbrida</b> = parlante bluetooth:
+        suena bien, lo llevás a cualquier casa, pero no aprovecha la acústica. <b>PWA</b> = poner la radio online en
+        favoritos: no instalaste nada, abre al toque, y si no hay internet escuchás lo que quedó guardado.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Nativa:</b> un código <b>por sistema</b> (uno para Android, otro para iPhone). Acceso total a cámara, GPS, notificaciones, sensores.</li>
+          <li><b>Híbrida:</b> <b>un</b> código web metido en una cáscara que se publica en las tiendas, con un puente para llegar al hardware.</li>
+          <li><b>PWA:</b> es un sitio web con dos agregados: un archivo que dice cómo se llama y qué ícono tiene, y un <b>trabajador en segundo plano</b> que guarda archivos para que ande sin conexión.</li>
+          <li>Nativa e híbrida pasan por <b>revisión de la tienda</b> para actualizarse; la PWA se actualiza <b>sola</b>, como cualquier web.</li>
+        </ol>
+        <p><b>Pros:</b> nativa → máximo rendimiento y acceso al hardware <i>(performance)</i> · híbrida → un solo
+        equipo para las dos plataformas <i>(costo)</i> · PWA → sin tiendas, sin instalación, se actualiza al instante
+        <i>(mantenibilidad, costo)</i>.</p>
+        <p><b>Contras:</b> nativa → <b>el doble de trabajo</b> y de mantenimiento <i>(costo)</i> → se mitiga sólo si el
+        hardware es indispensable · híbrida → se siente un poco menos fluida → se mitiga con pantallas simples ·
+        PWA → acceso limitado al hardware y soporte desparejo en iPhone → se mitiga si no necesita sensores raros.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> si el enunciado habla de <b>cámara, GPS en segundo plano, lector de
+        código de barras o notificaciones</b> → nativa o híbrida. Si habla de "<b>que el repartidor pueda trabajar en
+        zonas sin señal</b>" → <b>offline</b>, con PWA o app con base local.</p>
+
+        <h2>Trabajo sin conexión (offline)</h2>
+        <p><b>Qué es:</b> que la app <b>siga funcionando</b> sin internet y sincronice cuando vuelva.</p>
+        <p><b>Ejemplo:</b> el anotador del mozo en un salón sin señal. Toma los pedidos en papel igual, y cuando
+        vuelve a la caja los <b>carga todos juntos</b>. Mientras tanto no está detenido. El riesgo: si otro mozo
+        tomó la misma mesa, al cargar hay que <b>resolver cuál vale</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>La app guarda los datos que necesita en una <b>base local</b> del dispositivo.</li>
+          <li>Sin conexión, trabaja contra esa base y <b>anota en una fila</b> todo lo que hay que mandar después.</li>
+          <li>Cuando vuelve la señal, manda los cambios pendientes <b>en orden</b>. Como puede reintentar, cada cambio lleva una <b>clave única</b>: idempotencia otra vez.</li>
+          <li>Si el mismo dato se cambió de los dos lados, hay <b>conflicto</b>, y hay que tener una regla: gana el último, gana el servidor, o se le pregunta al usuario.</li>
+        </ol>
+        <p><b>Pros:</b> el trabajo no se detiene donde no hay señal <i>(disponibilidad)</i> · responde al instante
+        porque lee local <i>(performance)</i>.</p>
+        <p><b>Contras:</b> los <b>conflictos</b> son el problema difícil → se mitiga con una regla explícita y
+        marca de tiempo por registro · hay datos sensibles <b>guardados en el dispositivo</b> → se mitiga cifrándolos y
+        guardando sólo lo necesario.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>zonas rurales</b>", "<b>el inspector recorre lugares sin
+        cobertura</b>", "<b>el repartidor entra a sótanos</b>".</p>
+
+        <h1 class="sec">Sección 7 · Seguridad: quién es y qué puede hacer</h1>
+
+        <h2>Autenticación vs. autorización</h2>
+        <p><b>Qué es:</b> <b>autenticación</b> es probar <b>quién sos</b>; <b>autorización</b> es decidir <b>qué podés
+        hacer</b>. Son dos preguntas distintas y van una después de la otra.</p>
+        <p><b>Ejemplo:</b> entrar a un recital. En la puerta miran tu DNI: <b>autenticación</b>, sos vos. Después miran
+        tu entrada: si es platea no pasás al camarín, aunque tu DNI esté perfecto: <b>autorización</b>. Estar
+        identificado <b>no</b> es tener permiso.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El usuario manda usuario y contraseña (o un segundo factor, como un código al celular).</li>
+          <li>El servidor verifica y, si está bien, le da una <b>credencial</b>: una sesión o un token. <b>Ahí termina la autenticación.</b></li>
+          <li>En cada pedido, el servidor lee la credencial y mira <b>qué rol</b> tiene esa persona.</li>
+          <li>Compara el rol con lo que pide y <b>deja o no deja</b>. Si no deja, contesta <b>403</b>; si no sabe quién es, <b>401</b>.</li>
+        </ol>
+        <p class="mini"><b>El error típico que buscan:</b> esconder el botón de "eliminar" en la pantalla <b>no es
+        autorización</b>. El permiso se verifica <b>en el servidor</b>, en cada pedido: cualquiera puede llamar a la
+        API sin pasar por tu pantalla.</p>
+        <p><b>Pros:</b> separar las dos cosas permite cambiar los permisos sin tocar el login <i>(modificabilidad)</i> ·
+        con roles, el control queda en un solo lugar <i>(seguridad)</i>.</p>
+        <p><b>Contras:</b> hay que verificar el permiso en <b>cada</b> endpoint y es fácil olvidarse uno → se mitiga
+        negando por defecto y permitiendo sólo lo declarado.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando el enunciado lista <b>tipos de usuario</b> ("administrador,
+        operador, cliente, técnico"). Eso es autorización por roles, y <b>en el modelo de datos</b> son las tablas
+        <code>usuario</code>, <code>rol</code> y <code>permiso</code>.</p>
+
+        <h2>Contraseñas: hash, no cifrado</h2>
+        <p><b>Qué es:</b> las contraseñas <b>no se guardan</b>. Se guarda un resultado del que <b>no se puede
+        volver</b> a la contraseña: eso es un <b>hash</b>.</p>
+        <p><b>Ejemplo:</b> una licuadora. Metés frutas y sale un licuado: siempre <b>el mismo licuado</b> para las
+        mismas frutas, pero <b>nadie puede</b> sacar las frutas de vuelta del licuado. Para verificar no hace falta
+        destilarlo: licuás lo que te trajeron y comparás si <b>sale igual</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El usuario elige una contraseña.</li>
+          <li>El sistema le agrega un texto aleatorio distinto para cada usuario, llamado <b>sal</b> (<i>salt</i>), y le aplica el hash.</li>
+          <li>Guarda <b>el hash y la sal</b>. La contraseña original <b>no queda en ningún lado</b>.</li>
+          <li>En el próximo login repite la cuenta con la misma sal y <b>compara los hashes</b>.</li>
+        </ol>
+        <p class="mini"><b>Las dos cosas que preguntan:</b> (1) <b>cifrar</b> es reversible con la clave; <b>hashear</b>
+        no es reversible — por eso una contraseña se hashea y un dato que necesitás leer después se cifra. (2) La
+        <b>sal</b> existe para que dos personas con la misma contraseña <b>no tengan el mismo hash</b>, y para que no
+        sirva una tabla de hashes ya calculados. Los algoritmos que se usan son <b>bcrypt o Argon2</b>, que son
+        <b>lentos a propósito</b>; MD5 y SHA-1 están <b>descartados</b>.</p>
+        <p><b>Pros:</b> si te roban la base, <b>no se llevan las contraseñas</b> <i>(seguridad)</i> · ni el propio
+        administrador las puede ver <i>(privacidad)</i>.</p>
+        <p><b>Contras:</b> no se puede "recuperar" una contraseña, sólo <b>resetearla</b> → se mitiga con un enlace de
+        reseteo que vence · el hash lento consume procesador en cada login <i>(performance)</i> → es el costo
+        aceptado.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cada vez que el modelo de datos tenga una tabla de usuarios. El
+        campo se llama <code>password_hash</code>, nunca <code>password</code>.</p>
+
+        <h2>HTTPS y TLS: cifrado en tránsito</h2>
+        <p><b>Qué es:</b> que los datos viajen <b>cifrados</b> entre el navegador y el servidor, para que nadie en el
+        camino los lea ni los cambie.</p>
+        <p><b>Ejemplo:</b> mandar una carta en un <b>sobre lacrado</b> en vez de una postal. El cartero la lleva igual,
+        pero no puede leerla ni tacharle una palabra sin que se note. Y el <b>sello de la empresa</b> en el sobre te
+        dice que es de quien dice ser.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El navegador se conecta y el servidor le manda su <b>certificado</b>, firmado por una autoridad en la que el navegador confía.</li>
+          <li>El navegador verifica esa firma. Si no cierra, muestra la advertencia roja.</li>
+          <li>Se ponen de acuerdo en una <b>clave de sesión</b> única para esta conversación: eso es el <b>handshake</b>.</li>
+          <li>De ahí en más, todo lo que viaja va cifrado con esa clave: dirección, cabeceras, cuerpo, cookies.</li>
+        </ol>
+        <p class="mini"><b>Los tres estados de un dato, que es como conviene ordenarlo:</b> <b>en tránsito</b> (viajando
+        → TLS/HTTPS) · <b>en reposo</b> (guardado en disco o en la base → cifrado de disco o de columna) · <b>en uso</b>
+        (en memoria del programa, el más difícil de proteger).</p>
+        <p><b>Pros:</b> nadie en el camino lee ni modifica <i>(confidencialidad, integridad)</i> · confirma que el
+        servidor es el verdadero <i>(autenticidad)</i>.</p>
+        <p><b>Contras:</b> cuesta un poco de procesador y un saludo inicial extra <i>(performance)</i> → se mitiga
+        reusando conexiones y terminando el TLS en el balanceador · los certificados <b>vencen</b> y si te olvidás se
+        cae el sitio → se mitiga con renovación automática.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> siempre. En el diagrama, el conector del usuario al balanceador se
+        rotula <b>HTTPS (443)</b>; de ahí para adentro puede ir HTTP en la red privada.</p>
+
+        <h2>Firma digital</h2>
+        <p><b>Qué es:</b> un sello que prueba <b>quién</b> generó un dato y que <b>nadie lo tocó</b> después. No lo
+        esconde: lo certifica.</p>
+        <p><b>Ejemplo:</b> el sello y la firma de un escribano en un papel. Cualquiera <b>puede leerlo</b> —no está en
+        clave— pero si alguien le cambia un número, la firma <b>ya no corresponde</b> y se descubre.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El emisor tiene <b>dos claves</b>: una <b>privada</b>, que no muestra a nadie, y una <b>pública</b>, que reparte.</li>
+          <li>Hashea el contenido y cifra ese hash con <b>su clave privada</b>: eso es la firma, que viaja pegada al dato.</li>
+          <li>El receptor descifra la firma con la <b>clave pública</b> del emisor y le da un hash.</li>
+          <li>Hashea por su cuenta el contenido que recibió: si los dos hashes <b>coinciden</b>, el dato es auténtico y está intacto.</li>
+        </ol>
+        <p><b>Pros:</b> integridad y autoría comprobables <i>(seguridad)</i> · el que verifica <b>no necesita</b>
+        ninguna clave secreta, le basta la pública <i>(escalabilidad: así funciona el JWT)</i>.</p>
+        <p><b>Contras:</b> <b>no oculta nada</b>: si el contenido es sensible, además hay que cifrarlo · si se filtra
+        la clave privada, se puede firmar en tu nombre → se mitiga rotando claves y guardándolas en un almacén de
+        secretos.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>validar que el webhook viene de quien dice</b>", "<b>el token no
+        se puede falsificar</b>", "<b>comprobante no repudiable</b>".</p>
+
+        <h2>Las tres propiedades y los riesgos clásicos</h2>
+        <p><b>Qué es:</b> todo lo de seguridad se ordena en tres palabras: <b>confidencialidad</b> (que no lo vea quien
+        no debe), <b>integridad</b> (que no lo cambie quien no debe) y <b>disponibilidad</b> (que esté cuando se lo
+        necesita).</p>
+        <p><b>Ejemplo:</b> una caja fuerte en un banco. <b>Confidencialidad</b>: nadie ve qué hay adentro.
+        <b>Integridad</b>: nadie te cambia un fajo por papeles. <b>Disponibilidad</b>: el banco abre y podés sacar tu
+        plata. Si falla cualquiera de las tres, el banco no sirve — aunque las otras dos estén perfectas.</p>
+        <p><b>Los cuatro riesgos que aparecen en los enunciados:</b></p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Riesgo</th><th>Qué es, en criollo</th><th>Cómo se evita</th></tr></thead>
+          <tbody>
+            <tr><td><b>Inyección SQL</b></td><td>El atacante escribe en un campo del formulario algo que el sistema termina ejecutando como consulta a la base.</td><td><b>Consultas con parámetros</b> (nunca armar el SQL pegando texto). El ORM ya lo hace solo.</td></tr>
+            <tr><td><b>XSS</b></td><td>El atacante guarda código en un campo (un comentario, por ejemplo) y se ejecuta en el navegador de otro usuario.</td><td><b>Escapar</b> todo lo que se muestra: tratarlo como texto, no como código.</td></tr>
+            <tr><td><b>Fuerza bruta</b></td><td>Probar contraseñas hasta que una pegue.</td><td><b>Limitar intentos</b> por IP y por cuenta, hash lento, segundo factor.</td></tr>
+            <tr><td><b>Saturación (DoS)</b></td><td>Mandar tantos pedidos que el servicio deje de atender a los usuarios reales.</td><td><b>Límite de pedidos</b> en el gateway, CDN que absorbe en el borde, autoescalado.</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>datos personales y médicos</b>", "<b>datos sensibles</b>",
+        "<b>normativa de protección de datos</b>". La respuesta completa tiene <b>cuatro patas</b>: cifrado en tránsito
+        (HTTPS) + cifrado en reposo + control de acceso por roles + <b>registro de auditoría</b> de quién vio o cambió
+        qué.</p>
+        <p><b>Ojo, conecta con:</b> los enunciados de salud —historia clínica, PetGuardian— piden exactamente eso, y
+        el <b>registro de auditoría</b> es la parte que casi todos se olvidan: es una tabla con usuario, acción,
+        entidad, fecha y dato anterior.</p>
+
+        <h1 class="sec">Sección 8 · Observabilidad: saber qué está pasando</h1>
+
+        <h2>Métricas</h2>
+        <p><b>Qué es:</b> <b>números</b> medidos cada cierto tiempo, para ver cómo viene el sistema.</p>
+        <p><b>Ejemplo:</b> el tablero del auto. La aguja de la nafta y el velocímetro no te explican <b>nada</b> de por
+        qué pasa lo que pasa, pero te dicen al instante <b>si algo está mal</b>: 140 km/h o la nafta en reserva. Son
+        pocos números y los mirás de un vistazo.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Cada componente <b>cuenta cosas</b>: pedidos atendidos, errores, milisegundos que tardó, memoria usada.</li>
+          <li>Cada tanto —cada 15 segundos, por ejemplo— esos números se guardan con <b>la hora</b>.</li>
+          <li>Un tablero los grafica en el tiempo, y ahí ves <b>tendencias</b>: "a las 20:00 siempre sube".</li>
+          <li>Si un número cruza un umbral, se dispara una <b>alerta</b>.</li>
+        </ol>
+        <p class="mini"><b>Cómo se lee una tabla de métricas en el parcial (esto lo preguntan):</b> casi nunca
+        interesa el <b>promedio</b>, porque esconde lo malo. Interesan los <b>percentiles</b>: el <b>p95</b> es el
+        tiempo que no supera el 95% de los pedidos. Si el promedio es 200 ms y el p95 es 4 s, <b>uno de cada veinte
+        usuarios está esperando 4 segundos</b> — y ése es el que se queja. La frase para escribir: <b>"el promedio está
+        bien pero la cola de la distribución está mal; hay que mirar p95 y p99"</b>.</p>
+        <p><b>Pros:</b> ocupan muy poco y se guardan mucho tiempo <i>(costo)</i> · sirven para alertar automáticamente
+        <i>(disponibilidad)</i> · son la base del autoescalado <i>(escalabilidad)</i>.</p>
+        <p><b>Contras:</b> te dicen <b>que</b> algo está mal, <b>no por qué</b> → se mitiga con logs y trazas, que son
+        lo que viene abajo · demasiadas métricas marean → se mitiga empezando por las cuatro señales doradas.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>medir el rendimiento</b>", "<b>detectar problemas antes que el
+        usuario</b>", "<b>cumplir el SLA</b>".</p>
+
+        <h2>Logs</h2>
+        <p><b>Qué es:</b> el <b>registro escrito</b> de lo que fue pasando, evento por evento, con fecha y hora.</p>
+        <p><b>Ejemplo:</b> el cuaderno de guardia de un portero. "22:14 — entró el del 3B. 22:40 — se cortó la luz del
+        ascensor." Cuando algo sale mal, vas al cuaderno y <b>reconstruís la noche</b>. No te sirve para saber "cómo
+        viene el mes" — eso son las métricas — pero sí para entender <b>ese</b> incidente.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>El programa escribe una línea cada vez que pasa algo relevante, con un <b>nivel</b>: INFO, WARN, ERROR.</li>
+          <li>Esas líneas se mandan a un lugar <b>central</b>, no se quedan en el disco de cada instancia — con diez instancias, buscar a mano es imposible.</li>
+          <li>Cada línea lleva un <b>identificador de pedido</b>, para poder juntar todas las de un mismo caso.</li>
+          <li>Cuando hay un problema, buscás por ese identificador y leés <b>la historia completa</b>.</li>
+        </ol>
+        <p class="mini"><b>Dos reglas:</b> (1) <b>logs estructurados</b>, o sea en formato de datos (JSON) y no texto
+        libre, así se pueden filtrar; (2) <b>nunca</b> loguear contraseñas, tokens, tarjetas ni datos personales — un
+        log es un archivo que mucha gente puede leer.</p>
+        <p><b>Pros:</b> es lo que te permite entender <b>qué pasó exactamente</b> <i>(mantenibilidad,
+        diagnosticabilidad)</i> · sirve como evidencia de auditoría <i>(seguridad)</i>.</p>
+        <p><b>Contras:</b> <b>ocupan muchísimo</b> y cuestan plata → se mitiga con retención corta (30 días) y
+        guardando sólo lo útil · si están desparramados por instancia, no sirven → se mitiga centralizándolos.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>auditoría</b>", "<b>diagnosticar fallas</b>", "<b>saber quién
+        hizo qué</b>".</p>
+
+        <h2>Trazas distribuidas</h2>
+        <p><b>Qué es:</b> seguir <b>un pedido</b> por todos los servicios que atravesó, viendo cuánto tardó en cada uno.</p>
+        <p><b>Ejemplo:</b> el seguimiento de un paquete. No dice sólo "demoró 5 días": dice <b>dónde</b> demoró —
+        2 horas en el depósito, 4 días en la aduana, 1 hora en reparto. Sin eso, sabés que tardó pero no a quién
+        reclamarle. Con eso, el culpable es evidente.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Cuando entra un pedido, el gateway le pone un <b>identificador único de traza</b>.</li>
+          <li>Ese identificador <b>viaja</b> en las cabeceras a cada servicio que se llame después, y también en los mensajes que van por la cola.</li>
+          <li>Cada servicio registra su <b>tramo</b> (<i>span</i>): cuándo empezó, cuándo terminó, si falló.</li>
+          <li>La herramienta junta todos los tramos con el mismo identificador y dibuja una <b>cascada</b>, donde se ve de un golpe cuál se comió el tiempo.</li>
+        </ol>
+        <p><b>Pros:</b> encuentra el <b>cuello de botella real</b> en lugar de adivinarlo <i>(performance,
+        diagnosticabilidad)</i> · muestra el mapa de dependencias de verdad entre servicios.</p>
+        <p><b>Contras:</b> hay que <b>instrumentar</b> todos los servicios y que todos propaguen el identificador → se
+        mitiga con una biblioteca común tipo OpenTelemetry · trazar el 100% del tráfico es caro → se mitiga
+        <b>muestreando</b> (1 de cada 100) y guardando siempre las que fallaron.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>es la respuesta</b> a "la latencia es alta pero los tres
+        componentes escalan bien" y a "no sabemos dónde se está perdiendo el tiempo". Si hay microservicios, las trazas
+        <b>no son opcionales</b>.</p>
+        <p><b>Ojo, conecta con:</b> el final que plantea que todo escala bien y la latencia sigue alta: la respuesta
+        empieza por <b>trazas distribuidas para ubicar el tramo lento</b>, y recién entonces se decide si es caché,
+        réplica o índice.</p>
+
+        <h2>Las cuatro señales doradas</h2>
+        <p><b>Qué es:</b> las cuatro cosas que conviene mirar primero en cualquier servicio: <b>latencia</b>,
+        <b>tráfico</b>, <b>errores</b> y <b>saturación</b>.</p>
+        <p><b>Ejemplo:</b> evaluar un restaurante en cuatro números. <b>Latencia</b>: cuánto tarda en salir un plato.
+        <b>Tráfico</b>: cuántos comensales por hora. <b>Errores</b>: cuántos platos vuelven a la cocina.
+        <b>Saturación</b>: qué tan lleno está el salón — si está al 95%, <b>vas a tener problemas en un rato</b> aunque
+        ahora todo salga bien. Las primeras tres te dicen cómo estás; la cuarta te <b>avisa antes</b>.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Señal</th><th>Qué mide</th><th>Qué mirar</th></tr></thead>
+          <tbody>
+            <tr><td><b>Latencia</b></td><td>Cuánto tarda en responder</td><td><b>p95 y p99</b>, no el promedio. Y separar la latencia de los pedidos que <b>fallaron</b>: un error instantáneo baja el promedio y te engaña.</td></tr>
+            <tr><td><b>Tráfico</b></td><td>Cuánta demanda llega</td><td>Pedidos por segundo. Sirve para ver si el problema es más carga o el sistema mismo.</td></tr>
+            <tr><td><b>Errores</b></td><td>Qué proporción falla</td><td>Porcentaje de respuestas 5xx. Es <b>la</b> métrica de confiabilidad.</td></tr>
+            <tr><td><b>Saturación</b></td><td>Qué tan al límite están los recursos</td><td>Procesador, memoria, conexiones a la base libres, <b>largo de la cola</b>. Es la que <b>predice</b>.</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Pros:</b> cuatro números cubren casi todo <i>(simplicidad)</i> · son comparables entre servicios
+        distintos <i>(operabilidad)</i>.</p>
+        <p><b>Contras:</b> no alcanzan para <b>métricas del negocio</b> (pedidos confirmados, plata facturada) → se
+        mitiga agregando dos o tres propias · no explican la causa → se mitiga con logs y trazas.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando piden "<b>qué métricas monitorearía</b>". Contestás las
+        cuatro, <b>con el umbral</b>, y agregás una del negocio.</p>
+
+        <h2>Alertas</h2>
+        <p><b>Qué es:</b> que el sistema <b>te avise</b> cuando algo se va de rango, sin que nadie esté mirando el
+        tablero.</p>
+        <p><b>Ejemplo:</b> la alarma de humo. No te sirve que alguien esté mirando el techo todo el día: la alarma
+        suena sola. Pero si suena cada vez que tostás pan, <b>a la semana la desconectás</b> — y el día del incendio
+        está desconectada. Una alerta que no se atiende es peor que no tenerla.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Elegís una métrica y un <b>umbral con duración</b>: "errores por encima del 5% <b>durante 5 minutos</b>". La duración evita que un pico de un segundo despierte a alguien.</li>
+          <li>Cuando se cumple, se avisa por el canal que corresponda: mail, chat, teléfono.</li>
+          <li>La alerta dice <b>qué está mal para el usuario</b>, no qué número se movió: "el 5% de los pagos está fallando" es útil; "el procesador está al 80%" no.</li>
+          <li>Cada alerta tiene algo <b>para hacer</b>. Si no hay nada que hacer, no es una alerta: es un gráfico.</li>
+        </ol>
+        <p><b>Pros:</b> te enterás antes que el usuario <i>(disponibilidad)</i> · baja el tiempo de reparación
+        <i>(confiabilidad)</i>.</p>
+        <p><b>Contras:</b> <b>la fatiga de alertas</b>: demasiadas y se ignoran todas → se mitiga con pocas alertas,
+        bien elegidas, basadas en el SLO · las falsas alarmas destruyen la confianza → se mitiga con umbrales medidos y
+        duración mínima.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> junto con las métricas. Y el nombre de la alerta que casi nadie
+        pone: <b>la DLQ con mensajes</b>.</p>
+
+        <h2>SLI, SLO y SLA · RPO y RTO</h2>
+        <p><b>Qué es:</b> las cinco siglas de "cuánto tenés que andar bien" y "cuánto podés perder si te caés".</p>
+        <p><b>Ejemplo:</b> una empresa de mudanzas. El <b>SLI</b> es lo que <b>medís</b>: qué porcentaje de mudanzas
+        llegó en el día prometido. El <b>SLO</b> es tu <b>meta interna</b>: "el 99% tiene que llegar a tiempo". El
+        <b>SLA</b> es lo que <b>firmás con el cliente</b>, con multa si no cumplís — por eso se promete <b>menos</b>
+        que la meta interna: SLA del 95%, SLO del 99%, así tenés margen.</p>
+        <p>Y para cuando se incendia el depósito: el <b>RPO</b> es <b>cuánta información</b> estás dispuesto a perder
+        (si hacés copia de respaldo cada 6 horas, podés perder hasta 6 horas de datos) y el <b>RTO</b> es <b>cuánto
+        tiempo</b> podés estar sin operar (4 horas hasta volver a andar).</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Sigla</th><th>Qué es</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><b>SLI</b></td><td>El <b>indicador</b>: el número que medís</td><td>99,2% de pedidos sin error este mes</td></tr>
+            <tr><td><b>SLO</b></td><td>El <b>objetivo</b> interno sobre ese número</td><td>≥ 99,5% mensual, p95 &lt; 300 ms</td></tr>
+            <tr><td><b>SLA</b></td><td>El <b>contrato</b> con el cliente, con penalidad</td><td>99% mensual o se descuenta la factura</td></tr>
+            <tr><td><b>RPO</b></td><td>Cuántos <b>datos</b> podés perder</td><td>15 minutos → respaldo cada 15 minutos</td></tr>
+            <tr><td><b>RTO</b></td><td>Cuánto <b>tiempo caído</b> podés tolerar</td><td>2 horas → hace falta un plan de recuperación probado</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>El número que conviene saber:</b> "tres nueves" (99,9% al año) son <b>unas 9 horas</b> de
+        caída permitidas; "cuatro nueves" (99,99%) son <b>52 minutos</b>. Cada nueve extra <b>multiplica el costo</b>,
+        porque obliga a duplicar todo y automatizar la recuperación. Ése es el argumento cuando el enunciado pide
+        disponibilidad altísima con poco presupuesto.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>disponibilidad del 99,9%</b>", "<b>acuerdo de nivel de
+        servicio</b>", "<b>plan de recuperación ante desastres</b>", "<b>copias de respaldo</b>".</p>
+
+        <h1 class="sec">Sección 9 · Atributos de calidad: el idioma del parcial</h1>
+
+        <h2>Qué es un atributo de calidad</h2>
+        <p><b>Qué es:</b> una característica de <b>cómo</b> funciona el sistema, no de <b>qué</b> hace. "Registrar un
+        envío" es una función; "que lo registre en menos de 2 segundos con 500 personas a la vez" es un atributo de
+        calidad.</p>
+        <p><b>Ejemplo:</b> comprar un auto. "Que tenga cuatro ruedas y ande" es la función: lo cumplen todos. Lo que
+        decide la compra es lo otro: <b>cuánto consume</b>, <b>qué tan seguro es</b>, <b>cuánto cuesta el service</b>,
+        <b>si entra toda la familia</b>. Nadie elige el auto por la función; todos lo eligen por los atributos. Con la
+        arquitectura es igual: <b>cualquier</b> arquitectura cumple los requisitos funcionales, y por eso se evalúa
+        según los atributos.</p>
+        <p><b>Cómo funciona (y es exactamente lo que se corrige):</b></p>
+        <ol>
+          <li>Leés el enunciado y <b>subrayás</b> las frases que no hablan de funciones: "miles de usuarios simultáneos", "datos sensibles", "4 meses de plazo".</li>
+          <li>Traducís cada frase a <b>un atributo</b>: escalabilidad, seguridad, time-to-market.</li>
+          <li>Elegís una táctica concreta <b>para cada</b> atributo: balanceador + stateless, HTTPS + roles + auditoría, monolito modular.</li>
+          <li><b>Nombrás el precio</b>: toda táctica mejora un atributo y empeora otro. Eso es lo que separa un 6 de un 10.</li>
+        </ol>
+        <p class="mini"><b>La estructura de la respuesta que esperan, en una línea:</b> <b>"Porque el enunciado dice
+        X (evidencia), el atributo crítico es Y, por eso aplico Z (táctica), aceptando el costo W (trade-off)."</b> Si
+        tu respuesta no tiene esas cuatro partes, le falta algo.</p>
+
+        <h2>Los atributos que aparecen, con su táctica</h2>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Atributo</th><th>Qué significa</th><th>Frase del enunciado que lo dispara</th><th>Qué respondés</th></tr></thead>
+          <tbody>
+            <tr><td><b>Performance</b></td><td>Qué tan rápido responde</td><td>"demora en cargar", "consultas lentas"</td><td>Caché, CDN, índices, réplica de lectura, asincronía</td></tr>
+            <tr><td><b>Escalabilidad</b></td><td>Si aguanta más carga sumando recursos</td><td>"miles de usuarios", "picos", "x8 el tráfico"</td><td>Horizontal + balanceador + stateless + autoescalado</td></tr>
+            <tr><td><b>Disponibilidad</b></td><td>Qué proporción del tiempo está arriba</td><td>"99,9%", "no puede dejar de operar"</td><td>Redundancia, sin punto único de falla, health checks, circuit breaker</td></tr>
+            <tr><td><b>Seguridad</b></td><td>Confidencialidad, integridad, autoría</td><td>"datos sensibles", "médicos", "pagos"</td><td>HTTPS, cifrado en reposo, roles, hash de contraseñas, auditoría</td></tr>
+            <tr><td><b>Modificabilidad</b></td><td>Qué tan barato es cambiarlo</td><td>"se espera crecer", "cambios frecuentes"</td><td>Módulos por dominio, API versionada, Expand &amp; Contract</td></tr>
+            <tr><td><b>Mantenibilidad</b></td><td>Qué tan fácil es entenderlo y arreglarlo</td><td>"equipo chico", "poca experiencia"</td><td>Monolito modular, convenciones, logs, documentación</td></tr>
+            <tr><td><b>Interoperabilidad</b></td><td>Si se integra con otros sistemas</td><td>"integrar con el ERP", "actores externos"</td><td>REST con contrato claro, webhooks, formatos estándar</td></tr>
+            <tr><td><b>Usabilidad</b></td><td>Qué tan cómodo es usarlo</td><td>"el operador trabaja 8 horas ahí"</td><td>SPA, respuesta inmediata, estados visibles</td></tr>
+            <tr><td><b>Portabilidad</b></td><td>Si corre en distintos entornos</td><td>"equipos viejos", "Android y iPhone"</td><td>Cliente liviano, PWA, contenedores</td></tr>
+            <tr><td><b>Consistencia</b></td><td>Si todos ven el mismo dato</td><td>"el stock no puede quedar mal"</td><td>Transacción en una sola base, normalizar; si cruza servicios, Saga</td></tr>
+            <tr><td><b>Tolerancia a fallos</b></td><td>Si sigue andando cuando algo se rompe</td><td>"un servicio externo falla seguido"</td><td>Timeout, reintentos, circuit breaker, cola, DLQ</td></tr>
+            <tr><td><b>Costo</b></td><td>Plata y tiempo de equipo</td><td>"presupuesto limitado", "4 meses"</td><td>Monolito, nube con autoescalado, servicios administrados</td></tr>
+            <tr><td><b>Observabilidad</b></td><td>Si se puede saber qué pasa adentro</td><td>"detectar problemas", "diagnosticar"</td><td>Métricas (4 señales), logs centralizados, trazas, alertas</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2>Los seis compromisos que hay que saber de memoria</h2>
+        <p><b>Qué es:</b> un <b>compromiso</b> (<i>trade-off</i>) es lo que resignás al mejorar otra cosa. No existe la
+        decisión gratis, y el parcial se gana nombrando el precio.</p>
+        <p><b>Ejemplo:</b> elegir casa. Más cerca del centro = más caro. Más grande = más lejos. Más barata = peor
+        estado. No hay "cerca, grande y barata", y el que dice que encontró eso <b>no miró bien</b>.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Si querés…</th><th>Resignás…</th><th>Cómo se dice en el parcial</th></tr></thead>
+          <tbody>
+            <tr><td>Performance con <b>caché</b></td><td><b>Consistencia</b></td><td>"acepto consistencia eventual, con un TTL de 30 s, porque un listado desactualizado por medio minuto no rompe nada"</td></tr>
+            <tr><td>Performance con <b>desnormalizar</b></td><td><b>Consistencia</b> e integridad</td><td>"duplico el dato y asumo el riesgo de que quede desfasado; lo mantengo con un disparador o recálculo"</td></tr>
+            <tr><td><b>Escalabilidad</b> con microservicios</td><td><b>Simplicidad</b> y costo operativo</td><td>"gano despliegue independiente a cambio de red, trazas y consistencia eventual"</td></tr>
+            <tr><td><b>Disponibilidad</b> con redundancia</td><td><b>Costo</b></td><td>"duplico la infraestructura; cada nueve de disponibilidad multiplica el gasto"</td></tr>
+            <tr><td><b>Seguridad</b> con cifrado y validaciones</td><td><b>Performance</b> y comodidad</td><td>"acepto el costo del hash lento y del handshake TLS"</td></tr>
+            <tr><td><b>Salir rápido</b> (monolito)</td><td><b>Escalabilidad</b> granular a futuro</td><td>"con 6 personas y 4 meses, monolito modular; dejo los límites marcados para extraer servicios después"</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Y el que resume todo, por si lo preguntan:</b> el <b>teorema CAP</b> dice que cuando la red
+        entre dos partes se corta (<b>P</b>, partición), tenés que elegir entre <b>C</b> (consistencia: cortar el
+        servicio para no dar datos mal) y <b>A</b> (disponibilidad: seguir atendiendo aunque el dato esté viejo). Una
+        base relacional elige <b>C</b>; la mayoría de las NoSQL eligen <b>A</b>. Por eso el stock se guarda en la
+        relacional y el catálogo se puede cachear.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>en toda justificación</b>. La última oración de cada respuesta de
+        arquitectura tendría que empezar con "<b>el costo de esta decisión es…</b>".</p>
+
+        <h1 class="sec">Preguntas para autoevaluarme</h1>
+        <p class="mini">Dos por sección. Tapá las respuestas (están en la hoja siguiente) y contestá <b>en voz alta</b>,
+        como si fuera oral. Si no podés explicarlo sin leer, todavía no lo sabés. Lo que importa no es acertar la
+        palabra: es poder <b>justificar</b>.</p>
+
+        <div class="autoeval">
+          <h2>1 · Bases</h2>
+          <ol>
+            <li>Si entrás a un sitio y el navegador tarda en empezar a cargar, ¿qué pasos ocurrieron antes de que el servidor reciba tu pedido?</li>
+            <li>El servidor te contesta <b>404</b> y en otro caso <b>500</b>. ¿De quién es el problema en cada uno, y por qué no da lo mismo?</li>
+          </ol>
+
+          <h2>2 · Escalar</h2>
+          <ol start="3">
+            <li>Te dicen "comprale más memoria al servidor" y vos propones otra cosa. ¿Cuál, y qué <b>dos</b> ventajas tiene que la otra opción no da?</li>
+            <li>Pasás de 1 a 3 instancias y los usuarios empiezan a perder la sesión al azar. ¿Por qué pasa y cuáles son las dos formas de arreglarlo?</li>
+          </ol>
+
+          <h2>3 · Velocidad</h2>
+          <ol start="5">
+            <li>El enunciado dice "los videos saturan el ancho de banda del servidor". ¿Qué dos piezas agregás y qué hace cada una?</li>
+            <li>Vas a cachear un listado. ¿Qué tres decisiones tenés que tomar y qué resignás al cachear?</li>
+          </ol>
+
+          <h2>4 · Comunicación</h2>
+          <ol start="7">
+            <li>¿Cuándo usás una <b>cola</b> y cuándo <b>pub/sub</b>? Dá un ejemplo de cada uno.</li>
+            <li>El broker reentrega un mensaje y al cliente le cobran dos veces. ¿Cómo se llama lo que faltó y cómo se implementa?</li>
+          </ol>
+
+          <h2>5 · Estructura</h2>
+          <ol start="9">
+            <li>Equipo de 6 personas, 4 meses, un servicio recibe 8 veces más tráfico que el resto. ¿Qué arquitectura propones y cómo resolvés el tema del tráfico?</li>
+            <li>¿Por qué "dos microservicios que comparten la base de datos" es la peor opción de todas?</li>
+          </ol>
+
+          <h2>6 · Clientes</h2>
+          <ol start="11">
+            <li>La misma funcionalidad tiene que estar en web y en app móvil. ¿Qué tipo de cliente eliges y por qué?</li>
+            <li>Validás el formulario en el navegador. ¿Alcanza? ¿Por qué?</li>
+          </ol>
+
+          <h2>7 · Seguridad</h2>
+          <ol start="13">
+            <li>¿Por qué una contraseña se <b>hashea</b> y un número de documento se puede <b>cifrar</b>? ¿Cuál es la diferencia?</li>
+            <li>El sistema maneja historias clínicas. ¿Cuáles son las <b>cuatro</b> patas de tu respuesta de seguridad?</li>
+          </ol>
+
+          <h2>8 · Observabilidad</h2>
+          <ol start="15">
+            <li>El promedio de respuesta es 180 ms y los usuarios se quejan de que está lento. ¿Qué número mirás y qué concluís?</li>
+            <li>Los tres componentes escalan bien y la latencia sigue alta. ¿Cuál es el <b>primer</b> paso y por qué no es agregar servidores?</li>
+          </ol>
+
+          <h2>9 · Atributos de calidad</h2>
+          <ol start="17">
+            <li>¿Qué diferencia hay entre un requisito funcional y un atributo de calidad? ¿Por qué la arquitectura se justifica con los segundos?</li>
+            <li>Nombrá tres compromisos (<i>trade-offs</i>) con la forma "si querés X resignás Y".</li>
+          </ol>
+        </div>
+
+        <h1 class="sec">Respuestas</h1>
+        <p class="mini">No tienen que salir textuales: si dijiste lo mismo con otras palabras, está bien. Lo que
+        <b>sí</b> tiene que estar es la justificación.</p>
+
+        <div class="autoeval">
+          <h2>1 · Bases</h2>
+          <ol>
+            <li><b>Resolución de nombre + conexión.</b> Primero el navegador le pregunta al <b>DNS</b> qué IP corresponde a ese nombre (si no lo tiene cacheado). Con la IP, abre una conexión al <b>puerto</b> 443, hace el <b>handshake TLS</b> —certificado y clave de sesión— y recién entonces manda la <b>petición HTTP</b> con método, dirección y cabeceras. Si lo que tarda es esta parte, el problema no es tu código.</li>
+            <li><b>404 = el pedido está mal; 500 = el servidor está mal.</b> El 404 es de la familia <b>4xx</b>: culpa del cliente, pidió algo que no existe. El 500 es <b>5xx</b>: el pedido estaba bien y el servidor explotó. No da lo mismo porque el 4xx <b>no</b> se reintenta (va a fallar igual) y el 5xx <b>sí</b>; y porque la métrica de errores que mide confiabilidad cuenta <b>5xx</b>, no 4xx.</li>
+          </ol>
+
+          <h2>2 · Escalar</h2>
+          <ol start="3">
+            <li><b>Escalado horizontal</b>: más instancias detrás de un balanceador, en vez de una máquina más grande. Las dos ventajas: (1) <b>no tiene techo</b> —siempre se puede sumar otra, mientras que la máquina más potente del mercado es un límite físico—, y (2) <b>da disponibilidad</b>: el vertical deja un único servidor que si se cae, se cae todo. Condición: el sistema tiene que ser <b>stateless</b>.</li>
+            <li>Porque la sesión está guardada <b>en la memoria de una instancia</b> (stateful) y el balanceador te manda a otra, que no la tiene. Se arregla (1) <b>sacando la sesión afuera</b>, a una memoria compartida como Redis, o (2) usando <b>JWT</b>, o sea un token firmado donde los datos viajan con el cliente y el servidor no guarda nada. El parche de <b>sticky sessions</b> funciona pero es malo: si esa instancia muere, perdés la sesión igual.</li>
+          </ol>
+
+          <h2>3 · Velocidad</h2>
+          <ol start="5">
+            <li><b>Object storage + CDN.</b> El object storage saca los archivos de la base y del servidor: en la base queda sólo <b>la dirección</b> del archivo. La CDN los sirve desde el nodo más cercano al usuario, así que <b>los bytes los paga la CDN</b> y el ancho de banda de tu servidor deja de ser el cuello de botella. De paso baja la latencia porque el contenido viaja menos.</li>
+            <li>(1) <b>Qué</b> cacheo: lo que se pide mucho y cambia poco, nunca datos personales en una caché compartida. (2) <b>Cuánto dura</b> (TTL): segundos para un listado, días para un archivo. (3) <b>Cómo lo invalido</b> antes de que venza: borrándolo cuando el dato cambia, o versionando el nombre. Lo que resigno es <b>consistencia</b>: durante el TTL puedo estar mostrando un dato viejo, y lo acepto explícitamente.</li>
+          </ol>
+
+          <h2>4 · Comunicación</h2>
+          <ol start="7">
+            <li><b>Cola:</b> el mensaje lo procesa <b>uno</b> de los consumidores — es reparto de trabajo. Ejemplo: generar 5.000 PDFs, con tres consumidores agarrando de la misma cola. <b>Pub/sub:</b> el evento lo reciben <b>todos</b> los suscriptos — es difusión de un hecho. Ejemplo: <code>PedidoConfirmado</code> y, con el mismo evento, Facturación factura, Notificaciones manda el mail y Estadísticas suma uno, sin que el que publicó los conozca.</li>
+            <li>Faltó <b>idempotencia</b>. El broker garantiza <b>al menos una</b> entrega, no exactamente una, así que el consumidor tiene que dar <b>el mismo resultado</b> si procesa el mensaje dos veces. Se implementa con una <b>clave única</b> por mensaje que se guarda al procesarlo: si la clave ya está, se descarta y se contesta OK. Se completa con <b>reintentos con espera creciente</b> y una <b>DLQ</b> para lo que falla siempre.</li>
+          </ol>
+
+          <h2>5 · Estructura</h2>
+          <ol start="9">
+            <li><b>Monolito modular</b>, con límites por dominio. Con 6 personas y 4 meses, microservicios se comen el plazo en infraestructura (despliegues, trazas, consistencia eventual). El tráfico desparejo se resuelve <b>escalando el monolito horizontalmente</b> con balanceador, más <b>caché</b> para las consultas repetidas y <b>cola</b> para lo que no necesita respuesta inmediata. Y queda dicho: el módulo exigido está aislado, así que <b>se puede extraer como servicio después</b> sin reescribir.</li>
+            <li>Porque es un <b>monolito distribuido</b>: tiene la complejidad de la red (latencia, fallas parciales, despliegues coordinados) <b>y</b> el acople del monolito (un cambio de esquema rompe al otro servicio, no se puede desplegar independiente). Perdés las dos ventajas y te quedás con las dos desventajas. La regla es <b>una base por servicio</b>; si uno necesita un dato del otro, <b>se lo pide</b>.</li>
+          </ol>
+
+          <h2>6 · Clientes</h2>
+          <ol start="11">
+            <li><b>Cliente liviano desacoplado</b>, o SPA si hay mucha interacción: lo clave es que la lógica de negocio quede en una <b>API REST</b> y que el frontend sólo consuma datos. Así la <b>misma API</b> sirve para web, para la app y para terceros <i>(reutilización, interoperabilidad)</i>, y se puede cambiar un canal sin tocar el otro <i>(modificabilidad)</i>. Si el enunciado pide cámara, GPS o notificaciones, la app va nativa o híbrida, pero contra la misma API.</li>
+            <li><b>No alcanza.</b> La validación del navegador es por <b>comodidad</b> del usuario —avisa rápido, evita un viaje al servidor— pero cualquiera puede llamar a la API directo, sin pasar por tu pantalla, o editar el JavaScript desde la consola. Todo lo que importa se <b>revalida en el servidor</b>. Lo mismo vale para los permisos: esconder un botón <b>no es</b> autorización.</li>
+          </ol>
+
+          <h2>7 · Seguridad</h2>
+          <ol start="13">
+            <li>Porque la contraseña <b>no hace falta recuperarla</b>, sólo comparar: el <b>hash</b> es irreversible y por eso, si te roban la base, no se llevan las contraseñas. El documento <b>sí</b> hay que poder leerlo después (mostrarlo, facturar), así que se <b>cifra</b>, que es reversible con la clave. Diferencia en una línea: <b>cifrar es ida y vuelta, hashear es sólo ida</b>. Además la contraseña va con <b>sal</b> y con un algoritmo lento a propósito (bcrypt o Argon2), nunca MD5.</li>
+            <li>(1) <b>Cifrado en tránsito</b>: HTTPS/TLS en todo el camino. (2) <b>Cifrado en reposo</b>: la base y los respaldos cifrados, y los adjuntos con direcciones que vencen. (3) <b>Control de acceso por roles</b>, verificado en el servidor en cada pedido, con el principio de <b>mínimo privilegio</b>. (4) <b>Registro de auditoría</b>: una tabla con usuario, acción, entidad, fecha y dato anterior, para saber <b>quién vio o cambió qué</b>. La cuarta es la que casi todos se olvidan y es la que piden las normativas de datos de salud.</li>
+          </ol>
+
+          <h2>8 · Observabilidad</h2>
+          <ol start="15">
+            <li>El <b>p95</b> y el <b>p99</b>. El promedio esconde la cola de la distribución: puede dar 180 ms con un p95 de 4 segundos, o sea que <b>uno de cada veinte</b> pedidos tarda 4 s — y ése es el usuario que se queja. La frase: "el promedio está bien pero la cola está mal, hay que mirar percentiles". Además hay que separar la latencia de los pedidos que <b>fallaron</b>, porque un error instantáneo baja el promedio y te engaña.</li>
+            <li><b>Trazas distribuidas.</b> Si los tres componentes escalan bien, el problema no es capacidad de cómputo: es un <b>tramo</b> específico del recorrido, casi siempre un recurso compartido que no escala con ellos —la base de datos, una consulta sin índice, una llamada sincrónica a un tercero—. Agregar servidores no sirve porque <b>multiplica la presión sobre ese mismo cuello de botella</b>. Primero se mide dónde se va el tiempo (traza con identificador único propagado en las cabeceras), y recién después se decide si es índice, caché, réplica de lectura o pasar la llamada a asincrónica.</li>
+          </ol>
+
+          <h2>9 · Atributos de calidad</h2>
+          <ol start="17">
+            <li>El <b>requisito funcional</b> es <b>qué</b> hace el sistema ("registrar un envío"); el <b>atributo de calidad</b> es <b>cómo</b> lo hace ("en menos de 2 s con 500 usuarios simultáneos"). La arquitectura se justifica con los segundos porque <b>cualquier</b> arquitectura cumple los funcionales —hasta un solo archivo gigante registra un envío—, así que lo único que distingue una decisión de otra es el atributo que favorece y el que resigna.</li>
+            <li>(1) Si querés <b>performance</b> con caché, resignás <b>consistencia</b>: durante el TTL mostrás datos viejos. (2) Si querés <b>escalabilidad</b> granular con microservicios, resignás <b>simplicidad</b> y pagás costo operativo: red, trazas, consistencia eventual. (3) Si querés <b>disponibilidad</b> con redundancia, resignás <b>costo</b>: cada nueve extra multiplica el gasto. (Y de yapa: si querés <b>salir rápido</b> con un monolito, resignás escalabilidad granular más adelante.)</li>
+          </ol>
+        </div>
+
+        <div class="callout key no-print-modelo">
+          <div class="callout-title">Lo que sigue</div>
+          <p>Si estas 18 las contestás sin mirar, el <b>resumen imprimible</b> ya se te va a leer distinto: ahí está lo
+          mismo pero en formato de consulta rápida, con los parciales viejos respondidos.</p>
+          <button class="btn" data-go="p2-imprimible" type="button">Ir al resumen imprimible →</button>
+        </div>
       `;
     },
   });

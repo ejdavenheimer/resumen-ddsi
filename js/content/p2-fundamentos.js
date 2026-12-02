@@ -125,13 +125,13 @@
               <li>Sincrónico vs. asincrónico</li>
               <li>Cola y broker</li>
               <li>Pub/sub</li>
+              <li>Reintentos, idempotencia y DLQ</li>
+              <li>Timeout y circuit breaker</li>
+              <li>Webhook y WebSocket</li>
               <li>Saga</li>
               <li>Coreografía vs. orquestación</li>
               <li>Outbox y CDC</li>
               <li>Versionar la API</li>
-              <li>Reintentos, idempotencia y DLQ</li>
-              <li>Timeout y circuit breaker</li>
-              <li>Webhook y WebSocket</li>
               <li>GraphQL vs. REST</li>
             </ol>
           </div>

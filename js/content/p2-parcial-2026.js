@@ -541,18 +541,24 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
             <li><b>Caché del navegador</b> para recursos estáticos versionados.</li>
             <li><b>No</b> poner la ficha personalizada ni "Mis retiros" en CDN: es caché compartida.</li>
           </ul>
+          <h3>El flujo normal de lectura, antes de hablar de invalidación</h3>
+          <p>La aplicación <b>consulta primero la caché</b>; si el dato <b>no está o venció</b>, recién ahí lo lee de
+          la base y lo guarda en la caché con su TTL para la próxima consulta. Eso es el patrón <i>cache-aside</i>, y
+          es la base de todo lo que sigue.</p>
           <h3>Cómo evitar informar una tarifa desactualizada tras una corrección</h3>
           <p><b>Invalidación activa en la escritura</b>, no esperar al vencimiento:</p>
           <ol>
-            <li>Cuando el área comercial corrige una tarifa, el Servicio I, <b>en la misma operación</b>, borra
-            (purga) las claves de caché afectadas: <code>tarifas:punto:123</code> y <code>ficha:punto:123</code>, más
-            las claves de la tarifa general si se tocó esa.</li>
+            <li>Cuando el área comercial corrige una tarifa, el Servicio I, <b>en la misma operación</b>, invalida o
+            actualiza directamente la clave de esa tarifa al <b>confirmar la transacción</b>: <code>tarifas:punto:123</code>
+            y <code>ficha:punto:123</code>, más las claves de la tarifa general si se tocó esa.</li>
             <li>La siguiente consulta encuentra un fallo de caché, va a la base y <b>repuebla con el valor nuevo</b>
-            (patrón <i>cache-aside</i> con invalidación en escritura).</li>
+            — el mismo flujo de lectura de arriba, sin nada especial.</li>
             <li>Alternativa equivalente: <b>versionar la clave</b> (<code>punto:123:v8</code>) y subir la versión al
             corregir; las claves viejas quedan huérfanas y vencen solas.</li>
             <li>Si la corrección la hace un servicio distinto del que cachea, el aviso viaja por un <b>evento</b>
             (<code>TarifaCorregida</code>) al que la caché se suscribe.</li>
+            <li><b>Si la ficha también está en la CDN, se purga esa URL</b> en el mismo paso — la invalidación de
+            Redis no alcanza para lo que ya quedó cacheado en el borde.</li>
           </ol>
           <p class="mini"><b>El matiz que vale:</b> el TTL corto <b>acota</b> el problema (como mucho 15 minutos de
           tarifa vieja), la invalidación lo <b>elimina</b>. Se usan los dos: la invalidación como mecanismo principal y
@@ -591,42 +597,70 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
           <b>Servicio II recibe hasta 6 veces</b> su carga habitual, el <b>Servicio I cambia poco</b> y el
           <b>Servicio III</b> maneja datos personales y medios de pago y <b>podría reutilizarse en otros productos</b>.
           Se accede desde web y app móvil (destinatarios), app móvil (transportistas, que operan en
-          <b>subsuelos y estaciones con conectividad inestable</b>) y un panel web (operadores). Los servicios corren
-          en varias instancias detrás de un balanceador.</p>
+          <b>subsuelos y estaciones con conectividad inestable</b>) y un panel web (<b>operadores de PaqueRed y de
+          empresas de logística</b>). Los servicios corren en varias instancias detrás de un balanceador.</p>
         </div>
         <details class="qa">
           <summary>Solución — 2.4a · Monolito modular o microservicios</summary>
-          <p><b>Monolito modular</b>, con tres módulos que respetan los límites ya definidos (Puntos y Lockers,
-          Depósitos y Retiros, Personas y Transportistas) y <b>un esquema de base separado por módulo</b>, preparado
-          para extraer servicios después.</p>
-          <p class="mini">Los dos caminos pueden aprobar si están bien justificados: lo que se corrige es la
-          <b>justificación con atributos definidos</b> y el <b>trade-off</b>, no la palabra elegida. Pero con 5
-          personas y 5 meses para el <b>primer</b> lanzamiento, el monolito modular es lo más defendible.</p>
-          <h3>Tres atributos de calidad, definidos</h3>
+          <div class="callout warn">
+            <div class="callout-title">Leé esto antes de elegir una palabra</div>
+            <p>La cátedra lo aclaró textual al corregir este punto: <b>"NO se tomó como válido nada que no sea un
+            atributo de calidad de la ISO"</b>. "Time to market", <b>el costo</b> y "es lo más moderno" <b>no son
+            atributos</b>. El equipo (5 personas) y el plazo (5 meses) son <b>datos del contexto</b>: se consideran,
+            pero no reemplazan al atributo — van como evidencia dentro de la justificación de un atributo, nunca como
+            el atributo en sí.</p>
+          </div>
+          <p><b>Las dos opciones son defendibles</b> si están bien justificadas con atributos definidos. La cátedra
+          desarrolla las dos; acá van completas, para que entiendas <b>cómo se defiende cada una</b> y no memorices
+          sólo el resultado.</p>
+
+          <h3>Opción A — Servicios de granularidad gruesa (la que propone la cátedra)</h3>
+          <p>Una <b>arquitectura de servicios</b>, pero de <b>granularidad gruesa</b>: los <b>tres servicios que ya
+          están en el enunciado</b> (Puntos y Lockers, Depósitos y Retiros, Personas y Transportistas), <b>sin llegar
+          a nanoservicios</b> — no se parte cada entidad en un servicio aparte, se respeta el corte natural que el
+          propio enunciado ya dio.</p>
           <ul>
-            <li><b>Mantenibilidad</b> — <i>facilidad para entender, modificar y corregir el sistema con el equipo
-            disponible</i>. Con 5 desarrolladores, microservicios imponen despliegues independientes, trazas
-            distribuidas, consistencia eventual y Sagas: trabajo de infraestructura que se come buena parte de los 5
-            meses y que este equipo tendría que sostener solo.</li>
-            <li><b>Escalabilidad</b> — <i>capacidad de sostener más carga agregando recursos</i>. El pico de x6 del
-            Servicio II <b>no obliga a separar</b>: se cubre escalando el monolito <b>horizontalmente</b> (más
-            instancias detrás del balanceador, con autoescalado), más caché para el Servicio I y cola para lo diferido.
-            Es cierto que se escala todo junto y no solo el módulo exigido, y ese es el costo que se acepta.</li>
-            <li><b>Modificabilidad</b> — <i>costo de cambiar el sistema sin romper lo demás</i>. Los módulos con
-            límites por dominio y base separada permiten <b>extraer el Servicio III como servicio independiente</b>
-            más adelante — que es el candidato real, porque maneja datos personales y medios de pago y "podría
-            reutilizarse en otros productos" — sin reescribir el sistema.</li>
+            <li><b>Escalabilidad</b> — <i>capacidad de atender más carga agregando recursos</i>. En campañas, el
+            Servicio II recibe hasta <b>6 veces</b> su carga habitual; se escala <b>horizontalmente sólo ese
+            servicio</b>, sin pagar de más por escalar Puntos y Lockers, que casi no cambia.</li>
+            <li><b>Seguridad</b> — <i>confidencialidad, integridad y disponibilidad de la información</i>. El Servicio
+            III maneja <b>datos personales y medios de pago</b>; aislarlo en su propio proceso y su propia base
+            <b>reduce la exposición</b> y permite controles específicos (red privada, cifrado) que no hace falta
+            aplicarle al resto.</li>
+            <li><b>Reusabilidad / Interoperabilidad</b> — <i>capacidad de usar un componente en otros sistemas</i>. El
+            Servicio III "<b>podría reutilizarse en otros productos</b>" — frase textual del enunciado — y eso sólo es
+            directo si ya es un servicio con su propia API, no un módulo enterrado dentro de un monolito.</li>
+            <li><b>Disponibilidad</b> — <i>capacidad de estar operativo cuando se lo necesita</i>. Una falla en el
+            Servicio I o en el III <b>no debe impedir registrar depósitos</b>: si están separados, un problema en uno
+            no tira abajo a los demás; en un monolito, una excepción no controlada puede afectar al proceso entero.</li>
           </ul>
-          <p class="mini">Si querés un cuarto: <b>seguridad</b> — <i>confidencialidad e integridad de los datos</i> —
-          para argumentar que el Servicio III, por manejar datos personales y medios de pago tokenizados, se aísla
-          desde el día uno en su propio esquema y con control de acceso propio, aunque todavía no sea un proceso
-          aparte.</p>
+          <p class="mini"><b>El costo que hay que reconocer:</b> más infraestructura para operar (tres despliegues,
+          tres bases, observabilidad distribuida), consistencia eventual entre servicios, y la complejidad de red que
+          viene con cualquier llamada entre ellos — todo eso con sólo <b>5 personas</b>.</p>
+
+          <h3>Opción B — Monolito modular (la contrapartida, también válida)</h3>
+          <p><b>Monolito modular</b>, con tres módulos que respetan los mismos límites (Puntos y Lockers, Depósitos y
+          Retiros, Personas y Transportistas) y <b>un esquema de base separado por módulo</b>, preparado para extraer
+          servicios después.</p>
+          <ul>
+            <li><b>Mantenibilidad</b> — <i>facilidad para modificar el sistema</i>. <b>Un único código y un único
+            despliegue</b>: con 5 desarrolladores, coordinar un solo pipeline es muchísimo más simple que coordinar
+            tres servicios independientes.</li>
+            <li><b>Eficiencia de desempeño</b> — <i>uso de recursos para la función que cumple</i>. Las llamadas entre
+            módulos son <b>en memoria</b>, sin la latencia de red que tendría la misma llamada entre microservicios.</li>
+          </ul>
+          <p class="mini"><b>Lo que se reconoce que se pierde, y hay que decirlo:</b> <b>escalabilidad</b> — se escala
+          <b>todo el bloque</b> aunque sólo el Servicio II lo necesite — y <b>disponibilidad</b> — una falla no
+          controlada <b>afecta a todos los módulos</b> a la vez, porque comparten el mismo proceso.</p>
           <div class="callout key">
-            <div class="callout-title">El trade-off, que es lo que cierra el punto</div>
-            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>eficiencia de desempeño</b> (sin latencia de red entre módulos), <b>resignando escalado granular</b>: en campañas escalo todo el monolito aunque solo el
-            Servicio II lo necesite, lo que cuesta más infraestructura de la estrictamente necesaria. Lo acepto porque
-            el costo de operar microservicios con 5 personas es mayor, y dejo los límites marcados para extraer
-            primero el Servicio III."</p>
+            <div class="callout-title">El trade-off de cada una, en una frase</div>
+            <p><b>Servicios:</b> "Gano escalabilidad granular, seguridad por aislamiento y reusabilidad del Servicio
+            III, resignando simplicidad operativa — con 5 personas, sostener tres despliegues es un costo real."</p>
+            <p><b>Monolito modular:</b> "Gano mantenibilidad y eficiencia de desempeño con un equipo chico, resignando
+            escalado granular y aislamiento de fallas — escalo y despliego todo junto, aceptando que eso cuesta más
+            infraestructura de la estrictamente necesaria para el Servicio II."</p>
+            <p class="mini">Cualquiera de las dos frases, completa y con el atributo definido, cierra el punto. Lo que
+            no cierra el punto es elegir una palabra sin decir qué se gana <b>y</b> qué se pierde.</p>
           </div>
         </details>
         <details class="qa">
@@ -651,7 +685,7 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
     BR{{"«broker» RabbitMQ<br/>AMQP 5672"}}
     DB1[("BD Servicio I")]
     DB2[("BD Servicio II<br/>+ replica de lectura")]
-    DB3[("BD Servicio III<br/>cifrada en reposo")]
+    DB3[("BD Servicio III<br/>red privada<br/>cifrada en reposo")]
     OS[("«object storage»<br/>adjuntos y fotos")]
     PG["«externo»<br/>Pasarela de pagos"]
     PV["«externo»<br/>Proveedor SMS y correo"]
@@ -671,75 +705,92 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
     M2 -->|"sincronico<br/>timeout + circuit breaker"| PG
     M3 --> DB3
     M2 --> OS
-    BR --> WK
+    BR -->|"xN, segun<br/>profundidad de cola"| WK
     WK -->|"timeout 3s, reintentos,<br/>circuit breaker"| PV
     BR -.->|"tras N fallos"| DLQ{{"DLQ + alerta"}}`, "Componentes y despliegue — monolito modular")}
           <h3>Qué hay que saber explicar de cada parte</h3>
+          <p class="mini">Esto es lo mínimo que se espera ver en este punto, en el orden en que conviene explicarlo:</p>
           <ul>
-            <li><b>Clientes:</b> cuatro, cada uno con su tipo justificado (ver 2.4c). La app de transportistas es la
-            única con <b>cola local de sincronización</b>, por la conectividad inestable.</li>
-            <li><b>CDN:</b> estáticos, mapa e imágenes. Saca ancho de banda del origen y acerca el contenido.</li>
-            <li><b>Balanceador:</b> reparte entre instancias, HTTPS en el 443, <b>health checks</b> para sacar de
-            rotación la instancia caída. Va duplicado para no ser punto único de falla.</li>
-            <li><b>API Gateway:</b> única puerta, <b>valida el JWT una sola vez</b>, limita pedidos por cliente.</li>
-            <li><b>Instancias de aplicación:</b> <b>stateless</b> (condición para escalar horizontal), con
-            <b>autoescalado</b> para el x6 de las campañas.</li>
-            <li><b>Redis:</b> caché compartida entre instancias (punto 3) y, si hiciera falta, estado de sesión fuera
-            de las instancias.</li>
-            <li><b>RabbitMQ + worker + DLQ:</b> avisos diferidos (punto 2).</li>
-            <li><b>Tres bases separadas</b>, una por módulo, sin FK entre ellas (punto 1.2b). La del Servicio II con
-            <b>réplica de lectura</b> para reportes e indicadores. La del Servicio III <b>cifrada en reposo</b> por los
-            datos personales y los medios de pago.</li>
+            <li><b>Clientes:</b> cuatro — web y app de destinatarios, app de transportistas, panel web — y
+            <b>todos consumen la misma API</b> a través del gateway. Cada uno con su tipo de cliente justificado (ver
+            2.4c). La app de transportistas es la única con <b>almacenamiento local y sincronización</b>, por la
+            conectividad inestable. <i>(Opcional: un <b>BFF</b> por tipo de cliente, si cada uno necesitara una forma
+            muy distinta de los mismos datos — acá no hace falta, los tres piden cosas parecidas.)</i></li>
+            <li><b>Exposición, como único punto de entrada:</b> <b>CDN</b> para estáticos, mapa y la ficha pública ·
+            <b>balanceador L7</b> con HTTPS 443 y <b>health checks</b> · <b>API Gateway</b>, que <b>centraliza
+            autenticación, rate limiting y ruteo</b> — valida el JWT <b>una sola vez</b> y recién ahí reenvía.</li>
+            <li><b>Escalado:</b> <b>cada servicio corre en N instancias stateless</b>, con health checks. El Servicio
+            II escala horizontalmente en campañas (el x6); los <b>workers escalan según la profundidad de la
+            cola</b> — si se acumulan mensajes de avisos, se suman más workers, no más instancias de servicio.</li>
+            <li><b>Como la propuesta es monolito modular, no microservicios:</b> va el <b>balanceador delante de las
+            N instancias del bloque</b> entero (lo que se ve en el diagrama). Si en cambio hubieras elegido
+            microservicios, acá iría un <b>Service Registry</b> (Eureka, Consul) y el balanceo lo haría el gateway
+            consultándolo — ver la Sección 14 del apunte.</li>
+            <li><b>Almacenamiento:</b> <b>una base de datos por servicio, sin FK entre bases</b> (punto 1.2b). La del
+            Servicio II con <b>réplica de lectura</b> para reportes. La del Servicio III en <b>red privada</b>, con
+            sus datos <b>cifrados en reposo</b> y los <b>medios de pago tokenizados</b> — nunca el número real de
+            tarjeta, sólo un token que representa al medio de pago. <b>Caché distribuida (Redis)</b> para el Servicio
+            I (punto 3).</li>
+            <li><b>Integración:</b> las <b>colas de avisos con sus workers</b>, y el <b>proveedor de mensajes como
+            sistema externo</b> — coherente con lo resuelto en el punto 2.2. Pasarela de pagos también como externo,
+            sincrónica, con timeout y circuit breaker.</li>
+            <li><b>Operadores de empresas de logística ven sólo su información:</b> no es un componente nuevo, es una
+            regla de <b>autorización por atributo</b>: el token lleva la <b>empresa</b> a la que pertenece el
+            operador (ver la sección "Qué lleva adentro un JWT" del apunte), y cada consulta del panel se <b>filtra
+            por ese atributo en el servidor</b> — nunca ocultando datos sólo en la pantalla.</li>
             <li><b>Object storage</b> para adjuntos y fotos de entrega: en la base va la dirección, nunca el archivo.</li>
-            <li><b>Externos:</b> pasarela de pagos (sincrónica, con timeout y circuit breaker, y los tres intentos
-            registrados) y proveedor de avisos (asincrónico, vía cola).</li>
           </ul>
           <p class="mini"><b>Si te piden el diagrama a mano:</b> dibujá primero las tres columnas — clientes, borde
           (CDN, balanceador, gateway), aplicación — y recién después bases y externos abajo. Rotulá <b>todos</b> los
-          conectores con el protocolo y el puerto (HTTPS 443, AMQP 5672) y poné el <b>xN</b> en lo que escala.</p>
+          conectores con el protocolo y el puerto (HTTPS 443, AMQP 5672) y poné el <b>xN</b> en lo que escala. Y
+          revisá que tu diagrama sea <b>coherente</b> con lo que respondiste en 2.2, 2.3 y 2.4a — es uno de los puntos
+          que la cátedra marca explícito.</p>
         </details>
         <details class="qa">
           <summary>Solución — 2.4c · Tipo de cliente del panel y de la app de transportistas</summary>
-          <h3>Panel de operadores: cliente pesado (SPA)</h3>
+          <h3>Panel de operadores: cliente pesado (SPA), consumiendo la misma API que las apps</h3>
           <p>El requerimiento 3 pide "auditar el uso de la red y <b>ofrecer indicadores</b>": es un <b>tablero</b> que
-          el operador mira durante toda su jornada, con filtros, gráficos y datos que se refrescan. Atributos:</p>
+          el operador mira durante toda su jornada, con filtros, gráficos y auditoría. Atributos (los tres que
+          desarrolla la cátedra):</p>
           <ul>
-            <li><b>Usabilidad</b> — <i>qué tan cómodo y eficiente resulta operar el sistema</i>. Una SPA actualiza
-            <b>solo la parte que cambió</b> sin recargar la página: con uso intensivo y prolongado, eso es la
-            diferencia entre una herramienta usable y una que parpadea en cada clic.</li>
-            <li><b>Performance percibida</b> — <i>tiempo de respuesta que experimenta el usuario</i>. Después de la
-            primera carga, cambiar de vista o filtrar no exige un viaje al servidor por página: solo viajan datos.</li>
-            <li><b>Interoperabilidad / reutilización</b> — <i>capacidad de que distintos clientes usen la misma
-            interfaz de servicios</i>. La SPA consume la <b>misma API REST</b> que la web y las apps, así que la lógica
-            de negocio no se duplica por canal.</li>
+            <li><b>Usabilidad</b> — <i>facilidad y eficiencia de uso</i>. Una SPA actualiza <b>solo la parte que
+            cambió</b> sin recargas completas: con un tablero tan interactivo (indicadores, filtros, auditoría), la
+            experiencia es mucho más fluida.</li>
+            <li><b>Escalabilidad</b> — <i>atender más usuarios agregando recursos</i>. El <b>armado de la vista lo
+            paga el navegador del operador, no el servidor</b>: sumar operadores no exige sumar capacidad de cómputo
+            del lado del backend para renderizar pantallas.</li>
+            <li><b>Mantenibilidad</b> — <i>facilidad para modificar el sistema</i>. Front y back quedan
+            <b>separados sobre un contrato de API estable</b>, y las reglas de negocio <b>no se duplican</b> entre
+            clientes: viven una sola vez en el backend.</li>
           </ul>
-          <p class="mini"><b>Trade-off:</b> la primera carga es más pesada y el buscador no la indexa — irrelevante en
-          un panel interno detrás de login. Si el panel fuera solo altas, bajas y listados, <b>liviano
-          desacoplado</b> sería la respuesta correcta y más barata; lo que lo inclina a pesado es el tablero de
-          indicadores.</p>
+          <p class="mini"><b>El detalle que suma, y que casi nadie dice:</b> el panel <b>no necesita SEO</b> —es de
+          uso interno, nadie lo busca en Google— así que esa desventaja clásica del cliente pesado <b>acá no
+          aplica</b>. Decirlo muestra que pensaste el trade-off completo, no que descartaste una contra sin mirarla.</p>
+          <p class="mini"><b>Alternativa también válida:</b> <b>cliente liviano desacoplado</b> (vista generada en el
+          servidor, consumiendo la misma API), si priorizás <b>una sola base de código</b> con un equipo tan chico. Lo
+          que inclina hacia pesado acá es específicamente el tablero de indicadores, no una regla fija.</p>
 
-          <h3>App de transportistas: híbrida, con capacidad offline</h3>
-          <p>Lo determinante no es híbrida contra nativa: es que <b>tiene que funcionar sin conexión</b>. Un
-          transportista en un subsuelo no puede quedarse sin poder registrar el depósito.</p>
+          <h3>App de transportistas: híbrida, con diseño offline-first</h3>
+          <p>Lo determinante <b>no es híbrida contra nativa</b>: es el <b>diseño offline</b>. Un transportista en un
+          subsuelo no puede quedarse sin poder registrar el depósito.</p>
           <ul>
-            <li><b>Disponibilidad</b> — <i>proporción del tiempo en que el sistema puede usarse</i>. Con
-            <b>base local</b> en el dispositivo y una <b>cola de sincronización</b>, el transportista opera igual sin
-            señal y los depósitos se envían cuando vuelve la conectividad. Sin esto, la app es inútil justo donde más
-            se usa.</li>
-            <li><b>Portabilidad</b> — <i>capacidad de correr en distintos entornos sin rehacerla</i>. Un solo código
-            para Android e iOS, frente a dos desarrollos separados en nativa.</li>
-            <li><b>Costo / eficiencia de desempeño</b> — <i>esfuerzo y plazo de construcción</i>. Con 5 desarrolladores y 5
-            meses para <b>cuatro</b> clientes más tres módulos, mantener dos bases de código nativas no entra.</li>
+            <li><b>Disponibilidad</b> — <i>capacidad de operar cuando se la necesita</i>. En subsuelos y estaciones
+            sin señal, la app guarda los depósitos en <b>almacenamiento local</b> y los sincroniza al recuperar
+            conectividad. <b>Esto lo resuelve el diseño offline, no la tecnología nativa o híbrida</b> — ojo con esa
+            confusión, porque una app nativa sin diseño offline sigue sin funcionar en el subsuelo.</li>
+            <li><b>Portabilidad</b> — <i>capacidad de ejecutarse en distintas plataformas</i>. Una <b>sola base de
+            código para Android e iOS</b>; con 5 desarrolladores y 5 meses, es la diferencia entre un cronograma que
+            cierra y uno que no.</li>
+            <li><b>Mantenibilidad</b> — <i>facilidad para modificar el sistema</i>. Un <b>solo equipo</b> mantiene la
+            app; los plugins dan acceso a <b>cámara</b> (lectura de códigos), <b>almacenamiento local</b> y
+            <b>notificaciones</b> sin tener que escribir ese acceso dos veces (una por plataforma).</li>
           </ul>
-          <p><b>Cómo funciona la sincronización, que es lo que suma:</b> cada operación offline se guarda localmente
-          con una <b>clave única</b> y se encola; al recuperar señal se reenvía en orden y, como puede reintentarse, el
-          servidor la procesa de forma <b>idempotente</b> (misma clave, mismo resultado, sin depósitos duplicados).
-          Si el mismo casillero cambió de los dos lados, hay <b>conflicto</b> y se resuelve con una regla explícita:
-          acá gana el servidor, porque es la fuente de verdad del estado del casillero.</p>
-          <p class="mini"><b>Trade-off:</b> una híbrida se siente algo menos fluida y accede peor al hardware. Si el
-          flujo dependiera de escaneo intensivo de códigos o de la cámara en condiciones difíciles, la respuesta
-          correcta sería <b>nativa</b>, aceptando el doble de costo. Y en los dos casos hay que proteger los datos
-          guardados en el dispositivo: cifrados y solo los necesarios.</p>
+          <p><b>El detalle que no podés olvidar en la justificación:</b> las operaciones que se reenvían al
+          sincronizar <b>deben ser idempotentes</b> — con un <b>identificador generado en el dispositivo</b> — para no
+          duplicar depósitos si la red falla a mitad de un reenvío.</p>
+          <p class="mini"><b>Cuándo sí conviene nativa:</b> si hiciera falta un acceso a hardware <b>muy exigente o
+          reciente</b> — por ejemplo, abrir el locker por <b>Bluetooth con baja latencia</b> — ahí la capa intermedia
+          de una híbrida empieza a notarse y nativa pasa a ser preferible, aceptando el doble de desarrollo.</p>
         </details>
 
         <div class="callout key no-print-modelo">

@@ -154,6 +154,7 @@
               <li>Cliente pesado y SPA</li>
               <li>Nativa, híbrida y PWA</li>
               <li>Trabajo sin conexión</li>
+              <li>Qué atributo aporta cada cliente</li>
             </ol>
           </div>
           <div>
@@ -202,6 +203,8 @@
             <ol>
               <li>Qué es un atributo de calidad</li>
               <li>Tabla de atributos y tácticas</li>
+              <li>Cómo defender un atributo</li>
+              <li>Granularidad gruesa</li>
               <li>Los seis compromisos</li>
             </ol>
           </div>
@@ -1956,6 +1959,38 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>zonas rurales</b>", "<b>el inspector recorre lugares sin
         cobertura</b>", "<b>el repartidor entra a sótanos</b>".</p>
 
+        <h2>Qué atributo aporta cada tipo de cliente (tabla de referencia)</h2>
+        <p><b>Qué es:</b> cuando el parcial pide "elegí el tipo de cliente y justifique con atributos de calidad
+        (defínalos)", esto es lo primero que tenés que tener resuelto: <b>qué atributo gana con cada opción</b>, en
+        una frase, para no quedarte en blanco armando la definición en el momento.</p>
+        <p><b>Cómo se usa esta tabla:</b> elegís el tipo de cliente que mejor encaja con lo que describe el
+        enunciado y después vas a la fila: ahí tenés 2 o 3 atributos ya definidos y la <b>evidencia típica</b> que
+        los dispara, lista para adaptar a tu caso.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Cliente</th><th>Atributo (definición en una frase)</th><th>Por qué, el mecanismo concreto</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2"><b>Liviano</b><br/>(HTML armado en el servidor)</td><td><b>Portabilidad</b> — corre en cualquier dispositivo, hasta uno viejo</td><td>El navegador sólo dibuja lo que ya le llega armado: no necesita procesar nada pesado</td></tr>
+            <tr><td><b>Seguridad</b> — la lógica no queda expuesta en el cliente</td><td>Todo el código de negocio vive en el servidor; en el navegador no hay nada que un usuario pueda leer o alterar</td></tr>
+            <tr><td rowspan="2"><b>Liviano desacoplado</b><br/>(HTML del servidor + API aparte)</td><td><b>Reutilización / interoperabilidad</b> — la misma API sirve a varios canales</td><td>La API queda expuesta aparte de la vista; mañana una app o un tercero la puede consumir sin tocar nada</td></tr>
+            <tr><td><b>Modificabilidad</b> — cambiás un canal sin tocar el otro</td><td>Vista y lógica de datos están separadas por un contrato de API estable</td></tr>
+            <tr><td rowspan="2"><b>Pesado / SPA</b><br/>(JS arma la vista en el navegador)</td><td><b>Usabilidad</b> — la experiencia es más fluida con uso intensivo</td><td>Actualiza sólo la parte que cambió, sin recargar la página completa en cada clic</td></tr>
+            <tr><td><b>Escalabilidad</b> — se atienden más usuarios sin agregar recursos al servidor</td><td>El armado de la vista lo paga <b>el navegador del usuario</b>, no tu servidor</td></tr>
+            <tr><td><b>Nativa</b><br/>(un código por plataforma)</td><td><b>Performance</b> y <b>acceso al hardware</b> — usa cámara, Bluetooth o GPS al límite</td><td>Habla directo con el sistema operativo, sin una capa intermedia que agregue demora</td></tr>
+            <tr><td rowspan="2"><b>Híbrida</b><br/>(un código para Android e iOS)</td><td><b>Portabilidad</b> — una sola base de código corre en las dos plataformas</td><td>Se compila una vez y se empaqueta para los dos sistemas, en vez de mantener dos proyectos</td></tr>
+            <tr><td><b>Mantenibilidad</b> — un solo equipo la sostiene</td><td>Un cambio se escribe una vez; los plugins dan acceso a cámara, almacenamiento local y notificaciones sin reescribir nada por plataforma</td></tr>
+            <tr><td><b>PWA</b><br/>(web "instalable")</td><td><b>Mantenibilidad</b> — se actualiza sola, como cualquier web</td><td>No pasa por tiendas de aplicaciones ni por revisión: el cambio es efectivo apenas se publica</td></tr>
+            <tr><td><b>Offline-first</b><br/>(cualquier cliente, con base local)</td><td><b>Disponibilidad</b> — opera aunque no haya señal</td><td>Guarda en una base local y <b>sincroniza después</b>; las operaciones reenviadas deben ser <b>idempotentes</b> (clave generada en el dispositivo) para no duplicar nada</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>El error que más resta:</b> nombrar el atributo sin el mecanismo. "Es más escalable"
+        no dice nada; <b>"el armado de la vista lo paga el navegador, no el servidor"</b> sí. El mecanismo es lo que
+        demuestra que entendiste, no sólo que memorizaste el nombre.</p>
+        <p class="mini"><b>Y el aviso que suele regalar medio punto:</b> cuando el enunciado dice "uso administrativo
+        interno" o "panel de operadores", <b>no hace falta SEO</b> — así que esa es una desventaja del cliente
+        pesado que acá <b>no aplica</b>, y conviene decirlo: muestra que pensaste el trade-off y no sólo lo copiaste.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cada vez que haya que elegir un tipo de cliente y "justificar con
+        atributos de calidad (defínalos)" — es prácticamente literal en los dos parciales de 2026.</p>
+
         <h1 class="sec">Sección 11 · Seguridad: quién es y qué puede hacer</h1>
 
         <h2>Autenticación vs. autorización</h2>
@@ -2602,6 +2637,69 @@
         </table></div>
 
         <p class="mini"><b>Sobre el costo y el plazo:</b> son <b>restricciones del proyecto</b>, no atributos. Van en la frase como el <b>precio</b> que pagás ("acepto el costo de duplicar la infraestructura"), nunca como la <b>razón</b> de la decisión. La razón siempre es un atributo.</p>
+
+        <h2>Cómo defender un atributo, pieza por pieza</h2>
+        <p><b>Qué es:</b> la misma mareada que te pasa con las justificaciones del DER te pasa acá, y la solución es
+        la misma: no es que te falte memoria, es que te falta <b>una estructura fija</b> para no improvisar bajo
+        presión. Una frase de atributo que convence tiene <b>siempre</b> las mismas cuatro piezas.</p>
+        <p><b>Ejemplo:</b> un abogado defendiendo un caso. No dice "mi cliente es inocente, créanme" — dice <b>de qué
+        lo acusan</b> (el cargo, definido con precisión), <b>la prueba concreta</b> que tiene a favor, y <b>cómo esa
+        prueba</b> responde exactamente al cargo. Si salta directo a la conclusión sin pasar por la prueba, pierde el
+        caso aunque tenga razón. Con un atributo de calidad es igual: la conclusión ("es más escalable") sin la
+        prueba no convence a nadie, aunque sea cierta.</p>
+        <p><b>La fórmula de las cuatro piezas:</b></p>
+        <div class="callout key">
+          <p style="font-size:1.05em"><b>[Atributo] ([definición en una frase, la de la ISO]): [evidencia textual
+          del enunciado] → [mecanismo concreto de tu arquitectura que lo logra].</b></p>
+        </div>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Elegí sólo los atributos que de verdad cambian de opción a opción.</b> Si las dos alternativas son
+          igual de seguras, nombrar "seguridad" no suma nada — tiene que ser un atributo donde <b>una gana y la otra
+          pierde</b>.</li>
+          <li><b>Definilo en una frase, siempre</b>, aunque te parezca obvio. Es gratis, lo piden textual ("defínalos")
+          y sin la definición el corrector no sabe si entendiste el término o sólo lo memorizaste.</li>
+          <li><b>Citá la frase exacta</b> del enunciado que te da la evidencia — un número, una restricción, una
+          palabra clave. No inventes: si el enunciado no te dio nada, usá el dato de contexto (equipo, plazo) como
+          evidencia, nunca como el atributo en sí.</li>
+          <li><b>Decí el mecanismo</b>: qué hace <b>concretamente</b> tu arquitectura para lograrlo. Esta es la pieza
+          que más se salta, y la que más puntos vale.</li>
+        </ol>
+        <p class="mini"><b>El error que más resta, y es el mismo en el 90% de las respuestas flojas:</b> nombrar el
+        atributo sin el mecanismo. <b>"Es más escalable"</b> no dice nada — es la conclusión sin la prueba.
+        <b>"El armado de la vista lo paga el navegador del usuario, no el servidor"</b> sí dice algo: ahí está el
+        <i>cómo</i>. Si tu frase podría servir para justificar <b>cualquier</b> arquitectura sin cambiar una palabra,
+        le falta el mecanismo.</p>
+
+        <h2>Granularidad gruesa: la opción que no es ni monolito ni microfragmentado</h2>
+        <p><b>Qué es:</b> cuando el enunciado ya te da servicios con nombre y límites claros (Servicio I, II, III),
+        la opción de "servicios" no significa partir cada entidad en un microservicio: significa respetar <b>ese
+        mismo corte</b>, sin ir más abajo.</p>
+        <p><b>Ejemplo:</b> cortar una pizza. El enunciado ya te dio las porciones naturales — <b>tres</b> pedazos
+        grandes. "Granularidad gruesa" es servir esas tres porciones tal cual. El error de sobre-fragmentar es cortar
+        cada porción en diez pedacitos más: nadie come más rápido así, y ahora tenés treinta platitos para lavar en
+        vez de tres.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Mirá los servicios que el <b>propio enunciado</b> ya nombra y separó con un título — ésa es tu
+          granularidad de partida, no la inventes vos.</li>
+          <li><b>No los partas más</b>: un servicio por entidad (uno para "Cliente", otro para "Dirección", otro para
+          "Teléfono") es el antipatrón de <b>nanoservicios</b> — la red y el mantenimiento terminan costando más que
+          lo que se gana.</li>
+          <li>Cada uno de esos servicios <b>ya resuelve una operación de negocio completa</b> por sí solo, sin tener
+          que llamar a diez más para hacer algo simple.</li>
+          <li>Documentalo así: "arquitectura de servicios de granularidad gruesa — los <N> servicios del enunciado,
+          sin llegar a nanoservicios".</li>
+        </ol>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando el enunciado describe varios servicios con nombre propio y
+        preguntan monolito vs. servicios — es casi siempre la respuesta <b>intermedia</b> entre "todo junto" y "todo
+        fragmentado", y suele ser la que espera la cátedra.</p>
+        <p class="mini"><b>Ojo, conecta con:</b> en el parcial de miércoles 2026 (PaqueRed) la cátedra desarrolla
+        exactamente esta opción como la "propuesta razonable": servicios de granularidad gruesa con los <b>tres
+        servicios del enunciado</b>, sin llegar a nanoservicios, justificada con <b>escalabilidad, seguridad,
+        reusabilidad/interoperabilidad y disponibilidad</b> — y presenta el monolito modular como la contrapartida,
+        también válida, justificada con <b>mantenibilidad y eficiencia de desempeño</b>, reconociendo que se pierde
+        escalabilidad y disponibilidad. Las dos están resueltas completas en el parcial resuelto.</p>
 
         <h2>Los seis compromisos que hay que saber de memoria</h2>
         <p><b>Qué es:</b> un <b>compromiso</b> (<i>trade-off</i>) es lo que resignás al mejorar otra cosa. No existe la

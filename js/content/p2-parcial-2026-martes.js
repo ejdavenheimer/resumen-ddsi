@@ -621,9 +621,10 @@ ALTER TABLE sesion_carga ADD COLUMN descuento_plan_aplicado DECIMAL(5,2) NOT NUL
           (stateful), la instancia B <b>no tiene</b> la sesión que creó la instancia A, y el usuario se desloguea al
           azar. Las salidas son tres y conviene nombrarlas para descartar dos:</p>
           <ul>
-            <li><b>Sticky sessions</b> (el balanceador manda siempre a la misma instancia): es un <b>parche malo</b>.
-            Si esa instancia se cae <b>se pierde la sesión igual</b>, y la carga queda mal repartida — justo lo que no
-            querés con un pico de x8.</li>
+            <li><b>Sticky sessions</b> (el balanceador manda siempre a la misma instancia): es un <b>parche malo</b>
+            que atenta contra dos atributos a la vez — <b>escalabilidad horizontal</b> (la carga queda mal repartida,
+            justo lo que no querés con un pico de x8) y <b>disponibilidad</b> (si esa instancia se cae, <b>se pierde la
+            sesión igual</b>).</li>
             <li><b>Sesión en memoria compartida</b> (Redis): funciona y permite revocar al instante, pero agrega
             <b>una consulta de red por cada pedido</b> y convierte a Redis en punto crítico.</li>
             <li><b>JWT</b>: el servidor <b>no guarda nada</b>, los datos viajan con el cliente firmados. Es la que
@@ -635,7 +636,7 @@ ALTER TABLE sesion_carga ADD COLUMN descuento_plan_aplicado DECIMAL(5,2) NOT NUL
             <thead><tr><th>Claim</th><th>Qué lleva</th><th>Para qué, en este sistema</th></tr></thead>
             <tbody>
               <tr><td><code>sub</code></td><td>Id del usuario</td><td>Quién es. <b>El id, no el nombre ni el mail.</b></td></tr>
-              <tr><td><code>roles</code></td><td>CONDUCTOR · OPERADOR · ADMIN</td><td>Autorizar sin consultar al Servicio III</td></tr>
+              <tr><td><code>rol</code></td><td>CONDUCTOR · OPERADOR_RED · OPERADOR_SOCIA</td><td>Autorizar sin consultar al Servicio III. Los dos tipos de operador existen porque el enunciado distingue "operadores de la empresa <b>o de socias</b>"</td></tr>
               <tr><td><code>id_empresa</code></td><td>Empresa a la que pertenece el operador</td><td><b>El requisito de que las socias "solo vean sus estaciones"</b>: el alcance viaja en el token y el servidor filtra por él</td></tr>
               <tr><td><code>plan</code></td><td>Plan de suscripción</td><td>Opcional: evita consultar el descuento en cada tarificación. <b>Con cuidado</b>, porque si cambia el plan el token sigue diciendo el viejo</td></tr>
               <tr><td><code>exp</code></td><td>Vencimiento</td><td><b>5 a 15 minutos.</b> Es la única defensa real contra un token robado</td></tr>
@@ -646,20 +647,24 @@ ALTER TABLE sesion_carga ADD COLUMN descuento_plan_aplicado DECIMAL(5,2) NOT NUL
             </tbody>
           </table></div>
           <p class="mini"><b>Qué NO incluir, que también se evalúa:</b> contraseñas, documentos, <b>medios de pago</b>,
-          patentes, el mail — <b>el payload se lee sin ninguna clave</b>: está <b>firmado, no cifrado</b>. Tampoco
-          datos que cambien seguido ni nada largo, porque el token viaja en una cabecera <b>en cada pedido</b>.</p>
+          patentes, el mail. La razón técnica exacta: el payload de un JWT está <b>codificado en Base64, no
+          cifrado</b> — Base64 es una codificación reversible sin ninguna clave, así que <b>cualquiera que intercepte
+          el token lee el contenido</b> con solo decodificarlo. La firma protege que no se <b>modifique</b> sin que se
+          note, no que se <b>lea</b>. Tampoco datos que cambien seguido ni nada largo, porque el token viaja en una
+          cabecera <b>en cada pedido</b>.</p>
 
           <h3>Cómo lo validan los servicios sin consultar al servicio de usuarios</h3>
-          <p>Con <b>firma asimétrica</b>. Es la respuesta que la pregunta está pidiendo:</p>
+          <p>Con <b>firma asimétrica</b>, por ejemplo con el algoritmo <b>RS256</b>. Es la respuesta que la
+          pregunta está pidiendo:</p>
           <ol>
             <li>El Servicio III (el emisor) firma el token con una <b>clave privada</b> que <b>no comparte con
             nadie</b>.</li>
             <li>Publica <b>una sola vez</b> la <b>clave pública</b> correspondiente en una dirección conocida.</li>
-            <li>Cada servicio <b>se baja esa clave pública al arrancar</b> y la guarda en memoria. Una vez, no por
-            pedido.</li>
-            <li>En cada solicitud, el servicio <b>verifica la firma localmente</b> con la clave pública y chequea
-            <code>exp</code>, <code>iss</code> y <code>aud</code>. Si cierra, lee los roles del payload y autoriza.
-            <b>Cero llamadas de red.</b></li>
+            <li><b>El API Gateway o cada servicio</b> <b>se baja esa clave pública al arrancar</b> y la guarda en
+            memoria, cacheada. Una vez, no por pedido.</li>
+            <li>En cada solicitud, se <b>verifica la firma localmente</b> con la clave pública y se chequea
+            <code>exp</code>, <code>iss</code> y <code>aud</code>. Si cierra, se leen los roles del payload y se
+            autoriza. <b>Cero llamadas de red.</b></li>
           </ol>
           <p>La analogía: es un <b>pasaporte</b>. El oficial de migraciones lo valida <b>mirando el sello</b>, no
           llamando por teléfono al país que lo emitió. Puede hacerlo porque conoce cómo se ve un sello auténtico.</p>

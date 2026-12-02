@@ -1,6 +1,8 @@
 /* ============================================================
    P2 · RECUPERATORIO — RenoRed (drones). Enunciado armado + resuelto.
-   Temas: Modelado de Datos + Arquitectura Parte II
+   Estructura real confirmada contra un recu tomado (BiciMar, 14hs):
+   4 SECCIONES INDEPENDIENTES de 100 puntos cada una (Dominio, Arq I,
+   Datos, Arq II), mínimo 55 ("Regular") para aprobar CADA una.
    ============================================================ */
 (function () {
   "use strict";
@@ -11,18 +13,17 @@
     title: "🔥 Recu · RenoRed (drones)",
     tag: "🔥",
     group: "Exámenes reales resueltos (P2)",
-    resumen: "El contexto del recu con los 4 pilares resueltos: datos, arquitectura II, dominio y arquitectura I",
-    keywords: ["recuperatorio", "renored", "dron", "drone", "base operativa", "telemetria", "controlador de base", "autoridad aeronautica", "offline", "series de tiempo", "dominio", "patrones", "state", "strategy", "adapter", "solid", "capas", "api rest", "secuencia", "der", "3fn", "desnormalizacion", "metricas", "cola", "idempotencia", "cache", "monolito", "despliegue"],
+    resumen: "El recu con su estructura real: 4 secciones de 100 puntos, independientes, mínimo 55 cada una",
+    keywords: ["recuperatorio", "renored", "dron", "drone", "base operativa", "telemetria", "controlador de base", "autoridad aeronautica", "offline", "series de tiempo", "dominio", "patrones", "state", "strategy", "adapter", "solid", "capas", "api rest", "secuencia", "der", "3fn", "desnormalizacion", "metricas", "cola", "idempotencia", "cache", "monolito", "despliegue", "nube", "auditar diagrama", "v f", "webhook", "polling"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
           <div class="page-kicker">Simulacro de recuperatorio</div>
           <h1>RenoRed — entregas con drones</h1>
-          <p class="lead">Un contexto real de examen, con el enunciado <b>armado en el molde exacto</b> de los dos
-          parciales de 2026 y resuelto. Cubre los <b>cuatro pilares</b> que suele tomar un recuperatorio: Modelado de
-          Datos, Arquitectura Parte II, <b>Modelo de Dominio</b> y <b>Arquitectura Parte I</b>. Los dos primeros son los
-          que más se repiten y van primero.</p>
+          <p class="lead">Un contexto real de examen, con el enunciado <b>armado en el molde exacto</b> del
+          recuperatorio y resuelto. La estructura está <b>verificada contra un recu real</b> (BiciMar, turno 14hs):
+          <b>cuatro secciones de 100 puntos</b>, independientes entre sí.</p>
         </div>
 
         <div class="callout key no-print-modelo">
@@ -30,12 +31,15 @@
         </div>
 
         <div class="callout warn no-print-modelo">
-          <div class="callout-title">Leé esto antes</div>
-          <p>El enunciado de los puntos <b>se armó calcando la estructura</b> de los parciales de martes y miércoles de
-          2026 sobre un contexto real. El <b>contexto es real</b>; los puntos son una <b>reconstrucción fundada</b>:
-          los dos parciales de 2026 son la misma plantilla rellenada con otro dominio.</p>
-          <p class="mini"><b>Condición:</b> 60% en <b>cada</b> tema por separado. No se compensan.
-          <b>Resolvé antes de abrir las soluciones.</b> 50 minutos cada tema.</p>
+          <div class="callout-title">Leé esto antes: la estructura real del recu</div>
+          <p><b>No es 50+50 como el parcial regular.</b> Son <b>4 secciones independientes de 100 puntos cada
+          una</b> — Modelado de Dominio, Arquitectura Parte I, Modelado de Datos, Arquitectura Parte II — cada una se
+          aprueba y recupera <b>por separado</b>, con un mínimo de <b>55 puntos ("Regular")</b> para aprobar <b>cada
+          una</b>. Las cuatro valen lo mismo: no hay "pilares bonus". El contexto de abajo es real; los puntos son una
+          reconstrucción fundada sobre ese mismo molde.</p>
+          <p class="mini"><b>Reparto de puntos real por sección</b> (el que trae esta página): Dominio 70+30 ·
+          Arquitectura I 20+30+30+20 · Datos 60+20+20 · Arquitectura II 16+24+24+36. <b>Resolvé antes de abrir las
+          soluciones.</b> 25 minutos por sección, calculando a 100 minutos las 4.</p>
         </div>
 
         <h2>Contexto general</h2>
@@ -59,7 +63,7 @@
           <div class="table-wrap"><table class="data">
             <thead><tr><th>Frase del enunciado</th><th>Qué está pidiendo</th></tr></thead>
             <tbody>
-              <tr><td>"la demanda se <b>multiplica por quince</b>" en 3 semanas</td><td><b>Nube + autoescalado</b>. Comprar hardware para el pico sería pagarlo 11 meses al pedo. Argumento de <b>costo</b> y <b>elasticidad</b>.</td></tr>
+              <tr><td>"la demanda se <b>multiplica por quince</b>" en 3 semanas</td><td><b>Nube + autoescalado</b>. Comprar hardware para el pico sería pagarlo 11 meses al pedo. Argumento de <b>elasticidad y pago por uso</b>.</td></tr>
               <tr><td>"telemetría <b>cada 5 segundos</b>" por dron</td><td><b>Volumen enorme de series de tiempo</b> → base columnar o de series de tiempo, no relacional. Y <b>cola</b> para absorberlo.</td></tr>
               <tr><td>"<b>conectividad intermitente</b>, cortes de horas"</td><td><b>Offline / store-and-forward</b>: cola local en la base, sincronización diferida, idempotencia al reenviar.</td></tr>
               <tr><td>"<b>ningún evento puede perderse</b>"</td><td><b>Cola durable + outbox + ACK posterior + DLQ</b>. Es la frase que pide mensajería asincrónica con garantías.</td></tr>
@@ -82,7 +86,8 @@
           <b>historial de mantenimientos</b> con fecha, tipo, técnico y descripción). Cada dron tiene uno o más
           <b>baterías</b>, de un <b>tipo definido en un catálogo</b> (con capacidad y ciclos máximos) y con su propia
           cantidad de ciclos usados. La <b>disponibilidad se gestiona por dron</b> (disponible, en vuelo, en
-          mantenimiento, fuera de servicio) y <b>debe conocerse el estado que tuvo a lo largo del tiempo</b>.</p>
+          mantenimiento, fuera de servicio) y <b>debe conocerse el estado que tuvo a lo largo del tiempo</b>, así como
+          <b>en qué base estuvo asignado</b> a lo largo del tiempo, si alguna vez se lo reasigna.</p>
           <p>Las <b>tarifas</b> definen el precio por kilómetro y un cargo fijo según el <b>tipo de zona</b> y la
           <b>franja horaria</b> (diurna, nocturna, pico), con <b>vigencia desde-hasta</b> (el hasta es opcional). Hay
           una <b>tarifa general de la red</b> y cada base puede tener <b>tarifas propias, que prevalecen</b>. El área
@@ -94,601 +99,41 @@
           altura, batería restante). Al entregar se solicita el cobro a una <b>pasarela de pagos externa</b> y, si
           falla, se reintenta <b>hasta tres veces conservando el resultado de cada intento</b>. <b>El importe cobrado
           debe poder auditarse tal como se le informó al comercio, incluso años después.</b> Cada vuelo debe
-          <b>reportarse a la Autoridad Aeronáutica</b> mediante su API REST.</p>
+          <b>reportarse a la Autoridad Aeronáutica</b> mediante su API REST, que sólo admite <b>consultas</b> para
+          verificar habilitaciones de espacio aéreo (no ofrece webhooks). Rechaza vuelos de comercios suspendidos por
+          deuda, y remite mensualmente al consorcio de municipios un reporte de entregas y recaudación por zona.</p>
           <p><b>Servicio III — Gestión de Comercios y Destinatarios.</b> Administra comercios adheridos (CUIT, razón
           social, rubro), sus planes de suscripción con descuento sobre la tarifa, destinatarios y medios de pago
           tokenizados.</p>
         </div>
 
-        <h1 class="sec">Punto 1 · Modelado de datos (50 puntos)</h1>
+        <div class="callout key no-print-modelo">
+          <div class="callout-title">¿Se parece a PaqueRed o a VoltaRed? A los dos — y trae algo nuevo</div>
+          <p>El modelado de datos de los dos parciales de 2026 es el <b>mismo molde</b> (catálogos, tarifa con
+          vigencia, grupo repetitivo de cobros, FK cruzada entre servicios). En arquitectura, en cambio, cada parcial
+          tuvo <b>una</b> variante distinta en dos puntos — y el recu real que se tomó combinó <b>las dos</b> en vez de
+          elegir una, además de sumar una variante nueva de la tabla de métricas. Por eso el Punto 4 de esta página
+          trae <b>las tres variantes</b> de la tabla de métricas, y el punto final pide <b>sesiones/token y tipo de
+          cliente juntos</b>, no uno solo.</p>
+        </div>
 
-        <h2>1) Diseñe el modelo de datos del Servicio I (30 puntos)</h2>
+        <h1 class="sec">Sección 1 · Modelado de Dominio (100 puntos)</h1>
+
+        <h2>1) Documente la solución de diseño del Servicio II (70 puntos)</h2>
         <div class="card">
-          <p>Indique los <b>supuestos</b> que considere necesarios y <b>justifique las decisiones más importantes en
-          formato de viñetas, con un renglón como máximo</b> por justificación.</p>
+          <p>Modele el dominio de la operación de vuelo: autorización de despegue y aterrizaje, cálculo del importe y
+          reporte a la Autoridad Aeronáutica. Para ello:</p>
+          <p><b>a)</b> Documente la solución mediante un diagrama de clases UML. <i>(40 puntos)</i></p>
+          <p><b>b)</b> Detalle las decisiones de diseño tomadas, haciendo referencia explícita a: Cualidades de Diseño
+          y Atributos de Calidad; Principios SOLID; Utilización de Patrones de Diseño, <b>incluyendo comparación
+          contra al menos una propuesta alternativa</b>. <i>(20 puntos)</i></p>
+          <p><b>c)</b> Muestre mediante código o pseudocódigo <b>únicamente el método de la capa de servicios</b> que
+          procesa una telemetría que informa una posición para un vuelo en estado <b>En Vuelo</b>. No es necesario
+          detallar la implementación de los objetos de dominio, repositorios ni integraciones externas que invoque.
+          <i>(10 puntos)</i></p>
         </div>
         <details class="qa">
-          <summary>Solución — DER del Servicio I</summary>
-          ${APP.uml(`erDiagram
-    TIPO_ZONA ||--o{ BASE_OPERATIVA : clasifica
-    BASE_OPERATIVA ||--|{ HORARIO_OPERACION : "tiene (1,N)"
-    BASE_OPERATIVA ||--o{ BASE_HABILITACION : posee
-    HABILITACION ||--o{ BASE_HABILITACION : "se otorga en"
-    BASE_OPERATIVA ||--|{ DRON : "aloja (1,N)"
-    BASE_OPERATIVA ||--|| CONTROLADOR_BASE : "tiene (1,1)"
-    DRON ||--o{ MANTENIMIENTO : recibe
-    DRON ||--|{ BATERIA : "equipa (1,N)"
-    TIPO_BATERIA ||--o{ BATERIA : clasifica
-    DRON ||--|{ ESTADO_DRON : "historiza (1,N)"
-    BASE_OPERATIVA ||--o{ TARIFA : "define propia (0,N)"
-    TIPO_ZONA ||--o{ TARIFA : "se tarifa por"
-    FRANJA_HORARIA ||--o{ TARIFA : aplica
-    TIPO_ZONA {
-      int id_tipo_zona PK
-      string nombre "UNIQUE NOT NULL - URBANA, PERIURBANA, RURAL"
-    }
-    BASE_OPERATIVA {
-      int id_base PK
-      int id_tipo_zona FK "NOT NULL"
-      string nombre "NOT NULL"
-      string calle "NOT NULL - direccion EMBEBIDA"
-      string altura
-      string localidad "NOT NULL"
-      string provincia
-      decimal latitud "DECIMAL(9,6) NOT NULL"
-      decimal longitud "DECIMAL(9,6) NOT NULL"
-      string zona_horaria "NOT NULL - IANA"
-      string estado "CHECK (ACTIVA, INACTIVA, EN_OBRA)"
-    }
-    CONTROLADOR_BASE {
-      int id_controlador PK
-      int id_base FK "UNIQUE NOT NULL - relacion 1 a 1"
-      string nro_serie "UNIQUE NOT NULL"
-      string version_firmware
-      datetime ultima_sincronizacion "NULL - ver justificacion"
-      string estado "CHECK (EN_LINEA, FUERA_DE_LINEA, BAJA)"
-    }
-    HORARIO_OPERACION {
-      int id_horario PK
-      int id_base FK "NOT NULL"
-      int dia_semana "CHECK (1..7) NOT NULL"
-      time hora_desde "NOT NULL"
-      time hora_hasta "NOT NULL"
-    }
-    HABILITACION {
-      int id_habilitacion PK
-      string nombre "UNIQUE NOT NULL - VUELO_NOCTURNO, CARGA_PELIGROSA, ZONA_POBLADA"
-      string organismo "Autoridad Aeronautica"
-    }
-    BASE_HABILITACION {
-      int id_base PK "y FK"
-      int id_habilitacion PK "y FK"
-      date vigente_desde "NOT NULL"
-      date vigente_hasta "NULL - habilitacion abierta"
-    }
-    DRON {
-      int id_dron PK
-      string matricula "UNIQUE NOT NULL - clave natural"
-      int id_base FK "NOT NULL - base de asiento"
-      string modelo "NOT NULL"
-      int autonomia_minutos "NOT NULL"
-      decimal carga_maxima_kg "NOT NULL"
-      string estado_operativo "CHECK (OPERATIVO, EN_REPARACION, BAJA)"
-      date fecha_alta
-    }
-    MANTENIMIENTO {
-      int id_mantenimiento PK
-      int id_dron FK "NOT NULL"
-      datetime fecha "NOT NULL"
-      string tipo "CHECK (PREVENTIVO, CORRECTIVO) NOT NULL"
-      string tecnico "NOT NULL - ver supuesto 2"
-      string descripcion
-    }
-    TIPO_BATERIA {
-      int id_tipo_bateria PK
-      string codigo "UNIQUE NOT NULL"
-      decimal capacidad_wh "NOT NULL"
-      int ciclos_maximos "NOT NULL"
-    }
-    BATERIA {
-      int id_bateria PK
-      string nro_serie "UNIQUE NOT NULL"
-      int id_dron FK "NOT NULL"
-      int id_tipo_bateria FK "NOT NULL"
-      int ciclos_usados "NOT NULL DEFAULT 0 - propio de la bateria"
-      string estado "CHECK (EN_USO, EN_CARGA, DESCARTADA)"
-    }
-    ESTADO_DRON {
-      int id_estado PK
-      int id_dron FK "NOT NULL"
-      string disponibilidad "CHECK (DISPONIBLE, EN_VUELO, EN_MANTENIMIENTO, FUERA_SERVICIO) NOT NULL"
-      datetime desde "NOT NULL"
-      datetime hasta "NULL si es el estado vigente"
-      string motivo
-    }
-    FRANJA_HORARIA {
-      int id_franja PK
-      string nombre "UNIQUE NOT NULL - DIURNA, NOCTURNA, PICO"
-      time hora_desde
-      time hora_hasta
-    }
-    TARIFA {
-      int id_tarifa PK
-      int id_base FK "NULL - si es NULL es la tarifa GENERAL de la red"
-      int id_tipo_zona FK "NOT NULL"
-      int id_franja FK "NOT NULL"
-      decimal precio_km "NOT NULL"
-      decimal cargo_fijo "NOT NULL"
-      date vigente_desde "NOT NULL"
-      date vigente_hasta "NULL - vigencia abierta"
-    }`, "Servicio I — Bases y Flota")}
-
-          <h3>Supuestos</h3>
-          <ul>
-            <li>Un dron tiene una <b>base de asiento</b> fija; si pudiera reasignarse entre bases, haría falta un historial de asignación.</li>
-            <li>El técnico del mantenimiento se guarda en el Servicio I; si fuera personal de la empresa sería del Servicio III y no se referencia con FK entre bases.</li>
-            <li>No puede haber dos tarifas vigentes a la vez para la misma base, tipo de zona y franja.</li>
-            <li>Las habilitaciones las otorga la Autoridad Aeronáutica y vencen, por eso llevan vigencia.</li>
-            <li>Los horarios de operación se repiten todas las semanas; los feriados no se modelan.</li>
-          </ul>
-
-          <h3>Justificaciones (una línea cada una)</h3>
-          <ul>
-            <li><b>HORARIO_OPERACION es entidad propia</b> porque el enunciado dice "una o más franjas por día": varias filas por base y día.</li>
-            <li><b>Habilitaciones en catálogo + tabla intermedia</b> porque son "de un catálogo" y una base tiene varias (N:M).</li>
-            <li><b>La tabla intermedia lleva vigencia desde-hasta</b> porque una habilitación aeronáutica vence y se renueva: es un atributo <b>de la relación</b>, no de la habilitación.</li>
-            <li><b>TIPO_ZONA es entidad y no texto</b> porque la tarifa se define "según el tipo de zona": necesita ser referenciable con una FK.</li>
-            <li><b>TIPO_BATERIA es catálogo</b> (capacidad y ciclos máximos) para que esos datos no se repitan en cada batería.</li>
-            <li><b>ciclos_usados va en BATERIA</b>, no en el tipo: es el desgaste propio de cada unidad física.</li>
-            <li><b>ESTADO_DRON con desde/hasta</b> porque pide "conocer el estado que tuvo a lo largo del tiempo".</li>
-            <li><b>CONTROLADOR_BASE es entidad 1 a 1 con la base</b> porque es un equipo físico con número de serie y firmware propios, que se mantiene y se reemplaza.</li>
-            <li><b>ultima_sincronizacion en el controlador</b> para detectar bases con conectividad caída, que es un requisito operativo del enunciado.</li>
-            <li><b>MANTENIMIENTO es entidad separada</b> porque es un "historial": varios por dron.</li>
-            <li><b>matricula UNIQUE con PK subrogada</b>, para que un cambio de matrícula no se propague a todas las FK.</li>
-            <li><b>TARIFA con id_base NULL = tarifa general de la red</b>: una sola entidad resuelve general y propias.</li>
-            <li><b>La precedencia de la tarifa de la base es lógica de negocio</b>, no del modelo.</li>
-            <li><b>La telemetría NO está en el Servicio I</b>: pertenece al vuelo, o sea al Servicio II, y por volumen va a una base de series de tiempo.</li>
-            <li><b>Sin FK a otros servicios</b>: cada servicio tiene su propia base.</li>
-          </ul>
-
-          <div class="callout warn">
-            <div class="callout-title">Los cinco errores que te pueden costar el punto</div>
-            <ul>
-              <li>Meter <b>capacidad y ciclos máximos en BATERIA</b> en vez del tipo: redundancia, rompe 3FN.</li>
-              <li>Guardar <b>un solo horario por base y día</b>: dice "una o más franjas".</li>
-              <li>Guardar <b>solo el estado actual</b> del dron: pide el histórico.</li>
-              <li>Olvidar el <b>Controlador de Base</b>: está nombrado en el contexto, es infraestructura, y va en el Servicio I.</li>
-              <li>Poner la <b>vigencia de la habilitación en HABILITACION</b> en vez de en la tabla intermedia: la habilitación es un catálogo, lo que vence es la de <b>esa base</b>.</li>
-            </ul>
-          </div>
-        </details>
-
-        <h2>2) Sobre el DER del Servicio II (10 puntos)</h2>
-        <div class="card">
-          <p>Dado el DER del Servicio II, responda <b>Sí o No y justifique brevemente</b> (1 o 2 renglones).
-          <b>a)</b> ¿Se encuentra <code>VUELO</code> en tercera forma normal? <b>b)</b> ¿Es correcto que las entidades
-          de este servicio tengan claves foráneas hacia <code>DRON</code>, <code>TARIFA</code> y
-          <code>COMERCIO</code>?</p>
-          <p class="mini"><b>El DER que te van a dar va a tener esto</b> (es lo que tuvieron los dos parciales):
-          <code>VUELO</code> con <code>cuit_comercio</code>, <code>razon_social_comercio</code>,
-          <code>rubro_comercio</code>, y <code>cobro_intento1_fecha</code>, <code>cobro_intento1_resultado</code>,
-          <code>cobro_intento2_…</code>, <code>cobro_intento3_…</code></p>
-        </div>
-        <details class="qa">
-          <summary>Solución — 2a y 2b</summary>
-          <h3>a) ¿VUELO en 3FN? NO — dos violaciones, hay que dar las dos</h3>
-          <ol>
-            <li><b>Dependencia transitiva (viola 3FN).</b> <code>razon_social_comercio</code> y
-            <code>rubro_comercio</code> no dependen de <code>id_vuelo</code>: dependen de
-            <code>cuit_comercio</code>, que es un atributo <b>no clave</b>. Si el mismo comercio hace mil envíos, la
-            razón social se repite mil veces y una corrección deja filas contradictorias (<b>anomalía de
-            modificación</b>). <b>Solución:</b> entidad <code>COMERCIO</code> — que el enunciado ya ubica en el
-            <b>Servicio III</b>, así que en VUELO queda el CUIT como dato, sin FK por ser de otra base.</li>
-            <li><b>Grupo repetitivo (ni siquiera llega a 1FN).</b> Los tres <code>cobro_intentoN</code> son el mismo
-            atributo repetido con un número pegado al nombre. Si no cumple 1FN, no puede cumplir 3FN.
-            <b>Solución:</b> entidad <code>INTENTO_COBRO</code> (id, id_vuelo FK, nro_intento, fecha, resultado), que
-            además saca el límite de tres del esquema.</li>
-          </ol>
-          <p class="mini"><b>En dos renglones:</b> "No. Razón social y rubro dependen de cuit_comercio, que no es
-          clave — dependencia transitiva, van a la entidad COMERCIO. Además los tres cobro_intentoN son un grupo
-          repetitivo que viola 1FN y deben ser la entidad INTENTO_COBRO."</p>
-          <p class="mini"><b>Otros candidatos que pueden meter en este DER:</b> si <code>VUELO</code> trae
-          <code>modelo_dron</code> o <code>autonomia_dron</code>, también es dependencia transitiva (dependen de la
-          matrícula). Y si la telemetría trae <code>id_comercio</code>, es redundante: se deduce del vuelo.</p>
-
-          <h3>b) ¿FK hacia DRON, TARIFA y COMERCIO? NO</h3>
-          <p>El enunciado dice que <b>cada servicio tiene su propia base de datos</b>. Una FK es una restricción de
-          integridad referencial que el motor <b>solo puede verificar dentro de una misma base</b>. DRON y TARIFA son
-          del Servicio I, COMERCIO del Servicio III.</p>
-          <ul>
-            <li>Se guarda el identificador como <b>un dato más</b>, <b>sin FK</b> ni integridad declarada.</li>
-            <li>Se <b>copian los datos necesarios</b> al momento del vuelo — lo que pide el punto 3.</li>
-            <li>Se consulta por <b>API</b> cuando hace falta el dato actual, o se mantiene una copia local por
-            <b>eventos</b>, aceptando consistencia eventual.</li>
-            <li>La integridad pasa a ser responsabilidad de <b>la aplicación</b>.</li>
-          </ul>
-          <p class="mini"><b>No digas "ninguna FK es válida":</b> las que quedan <b>dentro</b> del Servicio II
-          (RESERVA → VUELO, TELEMETRIA → VUELO, INTENTO_COBRO → VUELO) <b>sí son correctas</b>. Si dos servicios se
-          referencian con FK, es un <b>monolito distribuido</b>: el acople del monolito más la complejidad de la
-          red.</p>
-        </details>
-
-        <h2>3) Tarifa corregida y comprobante que cambia (10 puntos)</h2>
-        <div class="card">
-          <p>El 10/12 un comercio envió un paquete y la app le informó que el kilómetro costaba <b>$500</b>. El 20/12
-          el área comercial corrigió esa tarifa a <b>$650</b>, manteniendo su identificación. El 21/12 el comprobante
-          del envío del 10/12 muestra el importe calculado a $650 por km. ¿Qué problema de modelado lo explica? ¿Qué
-          datos agregaría y en qué entidad? ¿Desnormalización por consistencia o por performance? Justifique.</p>
-        </div>
-        <details class="qa">
-          <summary>Solución — 3</summary>
-          <h3>Qué problema lo explica</h3>
-          <p><code>VUELO</code> guarda <b>una referencia</b> a la tarifa (<code>id_tarifa</code>) y no <b>el valor que
-          se le aplicó al comercio</b>. El comprobante <b>recalcula</b> leyendo la tarifa por su id, y como la
-          corrección mantuvo la misma identificación, la fila que lee hoy ya no dice lo que decía el 10/12. El dato
-          histórico quedó <b>atado a un dato mutable</b>.</p>
-          <p class="mini">Versionar la tarifa <b>no alcanza</b>: versionar sirve cuando cada cambio crea una fila
-          nueva, pero el enunciado dice que se <b>corrige manteniendo la identificación</b>. Ese camino está cerrado
-          por diseño, así que la única salida es guardar el valor del lado del vuelo.</p>
-          <h3>Qué agregaría y en qué entidad</h3>
-          ${APP.code(`ALTER TABLE vuelo ADD COLUMN precio_km_aplicado      DECIMAL(10,2) NOT NULL;
-ALTER TABLE vuelo ADD COLUMN cargo_fijo_aplicado     DECIMAL(10,2) NOT NULL;
-ALTER TABLE vuelo ADD COLUMN franja_aplicada         VARCHAR(20)   NOT NULL;
-ALTER TABLE vuelo ADD COLUMN tipo_zona_aplicado      VARCHAR(20)   NOT NULL;
-ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
--- km_recorridos e importe_total ya existen: con estas columnas el importe
--- se RECALCULA y VERIFICA sin leer TARIFA nunca mas.`, { lang: "sql", label: "Columnas a agregar en VUELO" })}
-          <p class="mini"><b>La columna que casi nadie pone:</b> el Servicio III tiene "planes de suscripción
-          <b>con descuento sobre la tarifa</b>". Ese descuento también cambia, así que el <b>porcentaje aplicado</b>
-          hay que congelarlo igual. Si no, el comprobante se rompe por el otro lado.</p>
-          <h3>¿Consistencia o performance? Por CONSISTENCIA</h3>
-          <ul>
-            <li>No se duplica para <b>evitar un join ni para acelerar</b>: se duplica para que el valor histórico <b>no
-            cambie</b> cuando cambia la fuente.</li>
-            <li>El enunciado lo pide textual: "<b>el importe cobrado debe poder auditarse tal como se le informó al
-            comercio, incluso años después</b>".</li>
-            <li>La diferencia operativa: una desnormalización por <b>performance</b> <b>debe</b> mantenerse
-            sincronizada; esta es un <b>snapshot inmutable</b> que <b>jamás</b> se actualiza. Si alguien la
-            "sincroniza", rompe lo que vino a resolver.</li>
-          </ul>
-        </details>
-
-        <h1 class="sec">Punto 2 · Arquitectura Parte II (50 puntos)</h1>
-
-        <h2>1) Tabla de métricas (8 puntos)</h2>
-        <div class="card">
-          <p>El Servicio de Envíos y Vuelos corre con varias instancias detrás de un balanceador. El 23/12 a las
-          19:30 los comercios reclaman. Interprete la evolución de cada señal, diga si es un problema de demanda y
-          cuál señal anticipó el problema.</p>
-          <p class="mini"><b>Van a darte una de estas dos tablas.</b> Entrená las dos: son las dos que tomaron.</p>
-        </div>
-        <details class="qa">
-          <summary>Solución — los dos casos posibles, y cómo distinguirlos</summary>
-          <p><b>Mirá SIEMPRE la columna de tráfico primero.</b> Es la que decide si la causa es externa o interna, y
-          de eso sale toda la respuesta.</p>
-          <div class="table-wrap"><table class="data">
-            <thead><tr><th></th><th>Caso A · el tráfico <b>cae</b></th><th>Caso B · el tráfico está <b>plano</b></th></tr></thead>
-            <tbody>
-              <tr><td>Latencia y errores</td><td><b>Mejoran</b> (y es mentira)</td><td><b>Empeoran</b></td></tr>
-              <tr><td>Por qué pasa</td><td>Se mide sobre <b>casi ninguna</b> solicitud: sin cola, el p95 baja; sin pedidos, no hay 5xx</td><td>Misma carga, peor respuesta → la causa es <b>interna</b></td></tr>
-              <tr><td>¿Problema de demanda?</td><td><b>No: no llega demanda</b></td><td><b>No: la demanda es la misma</b></td></tr>
-              <tr><td>Dónde está la falla</td><td><b>Aguas arriba</b>: red, DNS, balanceador, certificado vencido, o <b>las bases sin conectividad</b></td><td><b>Adentro</b>: el servicio o su base de datos</td></tr>
-              <tr><td>Señal que lo delata</td><td><b>Tráfico</b></td><td><b>Saturación</b>, que <b>anticipa</b></td></tr>
-              <tr><td>Por qué no sonó la alarma</td><td>Los umbrales son <b>superiores</b> y todo baja. Hace falta alarma por <b>caída respecto de la línea base</b> + <b>pruebas sintéticas</b></td><td>Debería sonar si hay alarma de saturación; si no la hay, se entera el usuario primero</td></tr>
-              <tr><td>Primera acción</td><td>Prueba sintética desde afuera y revisar el borde</td><td><b>Rollback</b> si hubo despliegue; después trazas y consultas lentas</td></tr>
-            </tbody>
-          </table></div>
-          <p><b>El orden que hay que saber (caso B):</b> primero <b>satura</b> el recurso, después sube la
-          <b>latencia</b>, al final aparecen los <b>errores</b> (los pedidos que superan el timeout). Por eso la
-          <b>saturación es la señal predictiva</b>: es la única que avisa cuando todavía se puede hacer algo, y es
-          donde conviene poner la alarma.</p>
-          <p class="mini"><b>Lo específico de RenoRed, que suma:</b> si el tráfico cae <b>el 23/12</b>, que es un día
-          de pico declarado, la hipótesis más fuerte no es que la gente dejó de pedir: es que <b>las bases perdieron
-          conectividad</b> (tormenta de verano) y la telemetría y los eventos no están llegando. Ahí la respuesta
-          correcta no es tocar el servicio: es verificar que los Controladores de Base estén <b>acumulando
-          localmente</b> y que al volver la conexión descarguen la cola. Un buen monitoreo tendría una métrica de
-          <b>bases sin sincronizar hace más de N minutos</b>.</p>
-          <p class="mini"><b>Ojo con la respuesta fácil del caso B:</b> "agrandar el pool" o "agregar instancias"
-          <b>no</b> es la respuesta. Más instancias abren más conexiones contra <b>la misma base</b> y la saturan
-          antes.</p>
-        </details>
-
-        <h2>2) Integración con un externo intermitente (12 puntos)</h2>
-        <div class="card">
-          <p>Cada vuelo debe <b>reportarse a la Autoridad Aeronáutica</b> mediante su API REST, que no puede
-          modificarse. El organismo es intermitente: responde con errores y a veces tarda más de 30 segundos; el
-          servicio agotó sus hilos de atención y hubo <b>reportes duplicados</b>. El negocio aceptó que el reporte sea
-          diferido. ¿Qué mecanismo propondría? Describa el flujo e indique cómo resuelve (i) la intermitencia, (ii) la
-          falla de quien procesa en medio del procesamiento, (iii) los duplicados y (iv) los que nunca pueden
-          procesarse.</p>
-          <p class="mini">El mismo punto puede venir con la <b>pasarela de pagos</b> en vez del organismo. La
-          respuesta es idéntica.</p>
-        </div>
-        <details class="qa">
-          <summary>Solución — 2.2</summary>
-          <h3>Mecanismo</h3>
-          <p><b>Mensajería asincrónica con un broker de colas</b> (RabbitMQ) más un <b>worker</b> separado, con
-          <b>patrón Outbox</b>. La llamada al organismo sale del camino sincrónico: no hay motivo para que un dron
-          espere a un tercero intermitente para despegar.</p>
-          ${APP.uml(`flowchart LR
-    CB["Controlador de Base<br/>cola local si no hay red"] -->|"HTTPS"| S["Servicio II<br/>Envios y Vuelos"]
-    S -->|"1. guarda vuelo + outbox<br/>misma transaccion"| DB[("BD Servicio II")]
-    S -->|"2. publica VueloFinalizado<br/>AMQP 5672"| B{{"«broker» RabbitMQ<br/>cola reportes"}}
-    B -->|"3. consume"| W["Worker de reportes<br/>xN instancias"]
-    W -->|"4. POST /vuelos  Idempotency-Key<br/>timeout 3s + backoff + circuit breaker"| AA["«externo»<br/>Autoridad Aeronautica"]
-    W -->|"5. ACK recien tras exito"| B
-    B -.->|"tras N fallos"| DLQ{{"DLQ reportes<br/>+ alerta"}}`, "Flujo del reporte diferido")}
-          <ol>
-            <li>Termina el vuelo. El servicio lo <b>guarda</b> y, en la <b>misma transacción</b>, escribe el reporte
-            en una tabla <b>outbox</b>. O se confirman los dos o ninguno: imposible que quede un vuelo sin su
-            reporte pendiente.</li>
-            <li>Responde al instante. El dron queda libre.</li>
-            <li>Un <b>job programado</b> (tipo cron) lee el outbox y publica en la cola. Si hay <b>varios destinos</b> (organismo y pasarela), va <b>una cola por cada uno</b>, para que cada uno se reintente por separado y un reintento no repita el que ya salió.</li>
-            <li>El worker consume y llama a la API del organismo.</li>
-            <li>Si sale bien, <b>da el ACK</b> y el broker borra el mensaje.</li>
-          </ol>
-          <h3>(i) La intermitencia al llamarlo</h3>
-          <ul>
-            <li><b>Timeout corto y explícito</b> (3 a 5 s, nunca los 30 que tarda). <b>Esto resuelve el agotamiento de
-            hilos</b>: ningún hilo queda bloqueado medio minuto.</li>
-            <li><b>Reintentos con espera creciente</b> (1, 2, 4, 8 s), para no rematar a un servicio en problemas.</li>
-            <li><b>Circuit breaker</b>: tras muchos fallos seguidos se abre y deja de llamar un rato; después prueba
-            con una sola llamada. Corta la <b>falla en cascada</b>.</li>
-            <li>De fondo: aunque el organismo tarde 30 s, <b>eso ya no le pega a la operación</b>, porque la espera
-            está en el worker.</li>
-          </ul>
-          <h3>(ii) Si el worker falla en medio</h3>
-          <ul>
-            <li><b>ACK manual y posterior</b>: se confirma <b>recién después</b> de que el organismo respondió.</li>
-            <li>Si el worker muere antes del ACK, el broker <b>reentrega</b> el mensaje a otro. <b>Nada se pierde</b>,
-            que es literalmente lo que exige el enunciado.</li>
-            <li>Mensajes <b>persistentes</b> y cola <b>durable</b>, para sobrevivir a un reinicio del broker.</li>
-          </ul>
-          <h3>(iii) Los duplicados</h3>
-          <ul>
-            <li><b>Idempotencia</b>, obligatoria <b>por culpa de (ii)</b>: el broker garantiza <b>al menos una</b>
-            entrega, no exactamente una.</li>
-            <li><b>Clave de idempotencia</b> por reporte (<code>id_vuelo</code>) con restricción <b>UNIQUE</b>. Antes
-            de llamar, el worker verifica; si ya se reportó, descarta y da el ACK.</li>
-            <li>Y se <b>envía esa clave al organismo</b> en la cabecera <code>Idempotency-Key</code>, para que él
-            mismo reconozca el reenvío. Doble protección.</li>
-          </ul>
-          <h3>(iv) Los que nunca pueden procesarse</h3>
-          <ul>
-            <li>Tras <b>N reintentos</b>, el mensaje va a la <b>DLQ</b> en vez de reintentarse para siempre.</li>
-            <li>Así <b>no bloquea la cola</b> y el resto sigue saliendo.</li>
-            <li><b>Alerta cuando la DLQ tiene mensajes</b>, con revisión manual y reproceso. Acá son <b>reportes
-            obligatorios a un organismo estatal</b>: una DLQ sin mirar es un problema regulatorio, no técnico.</li>
-            <li>Casos típicos: matrícula no registrada, habilitación vencida. No se arreglan reintentando.</li>
-          </ul>
-          <p class="mini"><b>Y lo propio de RenoRed:</b> el mismo patrón se aplica <b>un escalón antes</b>, entre el
-          <b>Controlador de Base</b> y el central. Con cortes de horas, la base guarda los eventos en una <b>cola
-          local</b> (store-and-forward) y los envía cuando vuelve la red, con la misma clave de idempotencia. Decir
-          esto es lo que demuestra que leíste el contexto y no copiaste una respuesta genérica.</p>
-        </details>
-
-        <h2>3) Caché (12 puntos)</h2>
-        <div class="card">
-          <p>La app y la web muestran un mapa con las bases y la <b>disponibilidad de drones</b>. La ficha de cada
-          base (datos, horarios, habilitaciones, tipos de dron y tarifas vigentes) y la cantidad de drones
-          disponibles se consultan <b>decenas de miles de veces por minuto</b> en los picos del 23 y 24/12, casi
-          siempre sobre las mismas bases, y la base del Servicio I supera el 80% de CPU. La ficha cambia pocas veces
-          por semana, las tarifas una vez por mes (aunque pueden corregirse en cualquier momento) y la disponibilidad
-          en segundos. La app también muestra <b>"Mis envíos"</b>, con datos del comercio y el código de seguimiento.
-          ¿Qué cachearía y qué no, con qué expiración? ¿Dónde? ¿Cómo evita informar una tarifa desactualizada tras
-          una corrección? ¿Cómo comprueba que funciona?</p>
-        </div>
-        <details class="qa">
-          <summary>Solución — 2.3</summary>
-          <h3>a) Qué cachear y con qué expiración</h3>
-          <div class="table-wrap"><table class="data">
-            <thead><tr><th>Dato</th><th>¿Se cachea?</th><th>Expiración</th><th>Por qué</th></tr></thead>
-            <tbody>
-              <tr><td><b>Ficha de la base</b> (datos, horarios, habilitaciones)</td><td><b>Sí</b></td><td><b>1 a 24 h</b></td><td>"Cambia pocas veces por semana": muchísima lectura, casi nada de escritura.</td></tr>
-              <tr><td><b>Tarifas vigentes</b></td><td><b>Sí</b></td><td><b>5 a 15 min + invalidación</b></td><td>Cambian una vez por mes pero "pueden corregirse en cualquier momento": el TTL acota, la invalidación elimina.</td></tr>
-              <tr><td><b>Drones disponibles por base</b></td><td><b>NO</b></td><td>—</td><td><b>Cambia en cuestión de segundos.</b> Refrescarla todo el tiempo es mucho procesamiento <b>sin ganancia real</b>, y con un TTL mayor el mapa mostraría como <b>disponible un dron ya en vuelo</b>. Se consulta siempre la <b>fuente de verdad</b>.</td></tr>
-              <tr><td><b>Validación de una reserva o un vuelo</b></td><td><b>NO</b></td><td>—</td><td>Siempre contra la fuente de verdad.</td></tr>
-              <tr><td><b>Lista de bases del mapa</b> (id, nombre, coordenadas)</td><td><b>Sí</b></td><td><b>Horas, en CDN</b></td><td>Prácticamente estática y la pide todo el mundo: se sirve desde el borde.</td></tr>
-              <tr><td><b>"Mis envíos"</b> y el código de seguimiento</td><td><b>NO</b></td><td>—</td><td><b>Dato del comercio y distinto por usuario</b>: no se gana nada (no se repite) y se arriesga una fuga. Respuesta marcada como privada y sin almacenamiento.</td></tr>
-              <tr><td><b>Telemetría en vivo</b></td><td><b>NO</b></td><td>—</td><td>Cambia cada 5 s y es dato operativo de seguridad: una posición vieja es peor que ninguna.</td></tr>
-            </tbody>
-          </table></div>
-          <p><b>El cálculo que conviene escribir:</b> si el 85% de las consultas va a las 100 bases más pedidas y se
-          cachean 1 hora, esas bases generan <b>100 consultas por hora</b> contra la base en vez de decenas de miles
-          por minuto. Ahí cae el 80% de CPU. Esa es la justificación, no "mejora la performance".</p>
-          <h3>b) Dónde, y la tarifa desactualizada</h3>
-          <ul>
-            <li><b>Caché compartida en memoria (Redis)</b> como componente aparte. Clave: los servicios corren en
-            <b>varias instancias</b>; una caché local por instancia tendría <b>N copias distintas</b> y la
-            invalidación sería imposible de garantizar.</li>
-            <li><b>CDN</b> para lo público y estático: mapa, imágenes, código de la app. <b>Nada personalizado</b> en
-            CDN.</li>
-          </ul>
-          <p><b>Para la tarifa: invalidación activa en la escritura</b>, no esperar al vencimiento. Al corregir, el
-          Servicio I <b>en la misma operación</b> purga <code>tarifas:base:45</code> y <code>ficha:base:45</code> (y
-          las de la general si se tocó esa); la próxima consulta da fallo, va a la base y repuebla
-          (<i>cache-aside</i>). Equivalente: <b>versionar la clave</b>. Si quien corrige es otro servicio, viaja un
-          <b>evento</b> <code>TarifaCorregida</code>. El TTL corto <b>acota</b> el problema; la invalidación lo
-          <b>elimina</b>: se usan los dos.</p>
-          <h3>c) Cómo comprobarlo, y los riesgos</h3>
-          <ul>
-            <li><b>Tasa de aciertos</b> (<i>hit ratio</i>) &gt; 90% · <b>CPU de la base</b> bajando del 80% ·
-            <b>consultas/min</b> contra la base cayendo órdenes de magnitud · <b>latencia p95</b> de la ficha. Medir
-            <b>antes y después</b> en el mismo horario pico.</li>
-            <li><b>Riesgos:</b> datos obsoletos (TTL por tipo + invalidación) · <b>estampida</b> al vencer una clave
-            muy pedida, justo en el pico del 24/12 (que <b>una sola</b> solicitud repueble, y TTL con variación
-            aleatoria) · la caché como nuevo punto único de falla (Redis replicado y que la app <b>degrade</b> contra
-            la base si no responde) · fuga de datos si se cachea lo privado.</li>
-          </ul>
-        </details>
-
-        <h2>4) Arquitectura del lanzamiento (18 puntos)</h2>
-        <div class="card">
-          <p>Primer lanzamiento con un equipo chico y pocos meses. En la temporada el Servicio II recibe <b>hasta 15
-          veces</b> su carga habitual, el Servicio I cambia poco y el Servicio III maneja datos personales y medios de
-          pago y podría reutilizarse. Se accede desde web y app móvil (comercios), app móvil (destinatarios para
-          seguimiento) y el <b>Controlador de Base</b> en campo. <b>a)</b> ¿Monolito modular o microservicios?
-          Justifique con al menos tres atributos de calidad (defínalos). <b>b)</b> Diagrama de Componentes y
-          Despliegue. <b>c)</b> ¿Qué tipo de cliente para el Controlador de Base, considerando que debe autorizar
-          aterrizajes <b>sin conexión</b>? / o bien: ¿cómo manejaría las sesiones y qué llevaría el token?</p>
-        </div>
-        <details class="qa">
-          <summary>Solución — 4a · Monolito modular</summary>
-          <p><b>Monolito modular</b>, con tres módulos que respetan los límites ya definidos y <b>un esquema de base
-          separado por módulo</b>.</p>
-          <ul>
-            <li><b>Mantenibilidad</b> — <i>facilidad para entender, modificar y corregir el sistema con el equipo
-            disponible</i>. Con un equipo chico, microservicios imponen despliegues independientes, trazas
-            distribuidas, consistencia eventual y Sagas: infraestructura que se come el plazo.</li>
-            <li><b>Escalabilidad</b> — <i>capacidad de sostener más carga agregando recursos</i>. El <b>x15</b> de
-            temporada <b>no obliga a separar</b>: se cubre escalando el monolito <b>horizontalmente</b> con
-            autoescalado, más caché para el Servicio I y cola para la telemetría y los reportes. Y como son <b>tres
-            semanas al año</b>, la nube con <b>pago por uso</b> es el argumento decisivo: comprar hardware para el
-            pico sería pagarlo los otros once meses sin usarlo.</li>
-            <li><b>Modificabilidad</b> — <i>costo de cambiar el sistema sin romper lo demás</i>. Los módulos con
-            límites por dominio permiten <b>extraer el Servicio III</b> más adelante — maneja datos personales y
-            medios de pago y "podría reutilizarse" — sin reescribir.</li>
-          </ul>
-          <p class="mini"><b>El matiz propio de RenoRed:</b> hay <b>una parte que sí conviene separar desde el día
-          uno</b>, y decirlo suma mucho: la <b>ingesta de telemetría</b>. Son 12 lecturas por minuto por dron, de
-          estructura simple, que no comparten nada con el resto y tienen un perfil de carga completamente distinto.
-          Separarla como un componente de ingesta con su propia base de series de tiempo <b>no es hacer
-          microservicios</b>: es evitar que el volumen de telemetría tire abajo la operación transaccional.</p>
-          <div class="callout key">
-            <div class="callout-title">El trade-off, que es lo que cierra el punto</div>
-            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>eficiencia de desempeño</b>, <b>resignando
-            escalado granular</b>: en temporada escalo todo aunque solo el Servicio II lo necesite. Lo acepto porque
-            operar microservicios con este equipo cuesta más, y dejo los límites marcados. La excepción es la
-            <b>ingesta de telemetría</b>, que separo desde el inicio por tener un perfil de carga incompatible con el
-            resto."</p>
-          </div>
-        </details>
-        <details class="qa">
-          <summary>Solución — 4b · Diagrama de componentes y despliegue</summary>
-          ${APP.uml(`flowchart TB
-    subgraph CAMPO["Bases operativas — conectividad intermitente"]
-      CB["«nodo» Controlador de Base<br/>«cliente pesado» autonomo<br/>BD local + cola de sincronizacion"]
-      DR["«dispositivo» Dron<br/>telemetria cada 5s por radio"]
-    end
-    subgraph CLI["Clientes"]
-      WC["Sitio web comercios<br/>«liviano desacoplado»"]
-      AC["App movil comercios<br/>«hibrida»"]
-      AD["App seguimiento<br/>destinatarios"]
-      PO["Panel operadores<br/>«pesado / SPA»"]
-    end
-    CDN["«CDN»<br/>mapa, estaticos"]
-    LB["«balanceador»<br/>HTTPS 443, health checks"]
-    GW["«API Gateway»<br/>valida JWT, rate limit"]
-    subgraph APP["Nodo de aplicacion — N instancias, autoescalado x15"]
-      M1["Modulo I<br/>Bases y Flota"]
-      M2["Modulo II<br/>Envios y Vuelos"]
-      M3["Modulo III<br/>Comercios y Destinatarios"]
-    end
-    ING["Ingesta de telemetria<br/>componente separado xN"]
-    WK["Worker de reportes<br/>y cobros xN"]
-    RD[("«cache» Redis")]
-    BR{{"«broker» RabbitMQ<br/>AMQP 5672"}}
-    DB1[("BD Servicio I")]
-    DB2[("BD Servicio II<br/>+ replica de lectura")]
-    DB3[("BD Servicio III<br/>cifrada en reposo")]
-    TS[("«serie de tiempo»<br/>telemetria")]
-    AA["«externo»<br/>Autoridad Aeronautica"]
-    PG["«externo»<br/>Pasarela de pagos"]
-    DR -->|"radio"| CB
-    CB -->|"HTTPS + reenvio diferido<br/>store and forward"| LB
-    WC --> CDN
-    AC --> CDN
-    AD --> CDN
-    PO --> CDN
-    CDN --> LB
-    LB --> GW
-    GW --> M1
-    GW --> M2
-    GW --> M3
-    GW --> ING
-    M1 --> RD
-    M1 --> DB1
-    M2 --> DB2
-    M2 --> BR
-    M3 --> DB3
-    ING --> BR
-    BR --> TS
-    BR --> WK
-    WK -->|"timeout, reintentos,<br/>circuit breaker, Idempotency-Key"| AA
-    WK --> PG
-    BR -.->|"tras N fallos"| DLQ{{"DLQ + alerta"}}`, "Componentes y despliegue — RenoRed")}
-          <p><b>Lo que no puede faltar, y por qué:</b></p>
-          <ul>
-            <li><b>El Controlador de Base como nodo propio en campo</b>, con <b>base local</b> y <b>cola de
-            sincronización</b>. Es lo más específico de este enunciado: si no está, no leíste el contexto.</li>
-            <li><b>El dron conectado por radio al controlador</b>, no al central. La telemetría va dron → base →
-            central, como dice el enunciado.</li>
-            <li><b>Ingesta de telemetría separada</b> y <b>base de series de tiempo</b>, por volumen.</li>
-            <li><b>Broker + worker + DLQ</b> para reportes y cobros.</li>
-            <li><b>Autoescalado x15</b> escrito en el nodo de aplicación.</li>
-            <li><b>Tres bases, una por módulo</b>, sin FK entre ellas. Réplica de lectura para indicadores. La del
-            Servicio III cifrada en reposo.</li>
-            <li><b>Todos los conectores rotulados</b> con protocolo y puerto.</li>
-          </ul>
-        </details>
-        <details class="qa">
-          <summary>Solución — 4c · El Controlador de Base (y la variante del token)</summary>
-          <h3>Tipo de cliente: PESADO, y es la única respuesta posible</h3>
-          <p>El enunciado lo decide solo: "los drones en vuelo <b>deben poder aterrizar en su base aun sin conexión
-          con el sistema central</b>". Un cliente liviano <b>no puede</b> cumplir eso, porque sin red no tiene a quién
-          preguntarle. La autorización de despegue y aterrizaje es una <b>decisión crítica de seguridad</b> que tiene
-          que tomarse <b>localmente</b>.</p>
-          <ul>
-            <li><b>Disponibilidad</b> — <i>proporción del tiempo en que el sistema puede usarse</i>. Con <b>base de
-            datos local</b> y lógica de autorización en el controlador, la base sigue operando durante cortes de
-            horas. Sin esto, una tormenta deja drones en el aire sin poder aterrizar: no es una molestia, es un
-            riesgo.</li>
-            <li><b>Tolerancia a fallos</b> — <i>capacidad de seguir funcionando ante la falla de un componente</i>. El
-            controlador <b>degrada</b>: sin central, autoriza con las reglas y los datos que tiene cacheados
-            localmente (habilitaciones de la base, drones asignados, estados) y <b>encola</b> todo lo que hay que
-            informar.</li>
-            <li><b>Performance</b> — <i>tiempo de respuesta</i>. Una autorización de aterrizaje no puede esperar un
-            viaje de ida y vuelta por una red intermitente: se resuelve en milisegundos, local.</li>
-          </ul>
-          <p><b>Cómo sincroniza:</b> cada evento (despegue, aterrizaje, entrega, telemetría) se guarda local con una
-          <b>clave única</b> y se encola. Al recuperar la conexión se reenvía <b>en orden</b>, y el central lo procesa
-          de forma <b>idempotente</b> (misma clave, mismo resultado), así un reenvío no duplica entregas ni cobros.
-          Los <b>conflictos</b> se resuelven con una regla explícita: para el estado del dron <b>gana el controlador
-          de la base</b>, porque es la fuente de verdad de lo que pasa físicamente en el campo.</p>
-          <p class="mini"><b>Trade-off:</b> hay lógica y datos <b>duplicados</b> en cada base, que hay que actualizar
-          y mantener versionada en decenas de equipos en campo (se mitiga con actualización remota y versión del
-          firmware registrada), y hay <b>datos sensibles en un equipo físico</b> expuesto (se mitiga cifrando el disco
-          y guardando solo lo necesario). Se acepta porque la alternativa es no poder aterrizar.</p>
-
-          <h3>Variante: si en cambio preguntan por las sesiones y el token</h3>
-          <p><b>JWT firmado</b>, porque con varias instancias detrás de un balanceador la sesión en memoria obliga a
-          <b>sticky sessions</b>, que no sobreviven la caída de una instancia — justo lo que no querés con el x15.</p>
-          <p><b>Qué lleva:</b> <code>sub</code> (id de usuario) · <code>roles</code> (COMERCIO, OPERADOR, CONTROLADOR)
-          · <code>id_base</code> o <code>id_comercio</code> como <b>alcance</b>, para que cada uno vea solo lo suyo ·
-          <code>exp</code> corto (5-15 min) · <code>iat</code>, <code>iss</code>, <code>aud</code>, <code>jti</code>.
-          <b>Nunca</b> datos sensibles: está <b>firmado, no cifrado</b>, y cualquiera lo lee.</p>
-          <p><b>Cómo lo validan sin consultar al servicio de usuarios:</b> <b>firma asimétrica</b>. El Servicio III
-          firma con su <b>clave privada</b> y publica la <b>clave pública</b>; cada servicio la descarga <b>al
-          arrancar</b> y verifica la firma <b>localmente</b> en cada pedido, más <code>exp</code>, <code>iss</code> y
-          <code>aud</code>. Cero llamadas de red. Con firma simétrica (clave compartida) también anda, pero cualquier
-          servicio comprometido <b>podría emitir</b> tokens, no solo validarlos.</p>
-          <p class="mini"><b>El costo:</b> un JWT <b>no se puede revocar</b>. Se mitiga con vencimiento corto más
-          <b>refresh token</b> guardado del lado del servidor y por lo tanto revocable. Y para el Controlador de Base
-          hay un matiz: como puede estar horas sin conexión, necesita un token de <b>vida más larga</b> o
-          credenciales de dispositivo, aceptando explícitamente ese riesgo mayor.</p>
-        </details>
-
-        <h1 class="sec">Punto 3 · Modelo de Dominio</h1>
-        <p class="mini">Según el recuperatorio, este pilar puede no tocarte, pero va completo porque varias decisiones
-        acá se defienden con lo mismo que se usa en datos y arquitectura.</p>
-
-        <h2>Diagrama de clases</h2>
-        <div class="card">
-          <p>Modele el dominio de la operación de vuelo: autorización de despegue y aterrizaje, cálculo del importe
-          y reporte al organismo. Aplique y <b>justifique</b> los patrones que correspondan.</p>
-        </div>
-        <details class="qa">
-          <summary>Solución — clases y patrones</summary>
+          <summary>Solución — a) y b): clases, patrones, SOLID y la comparación con una alternativa</summary>
           ${APP.uml(`classDiagram
     class Vuelo {
       -codigoSeguimiento
@@ -705,6 +150,7 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
       <<interface>>
       +autorizarDespegue(Vuelo)
       +registrarAterrizaje(Vuelo)
+      +procesarTelemetria(Vuelo, Telemetria)
       +puedeCancelar() bool
     }
     class Planificado
@@ -765,127 +211,318 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
           <div class="table-wrap"><table class="data">
             <thead><tr><th>Patrón</th><th>Dónde</th><th>Por qué, atado al enunciado</th></tr></thead>
             <tbody>
-              <tr><td><b>State</b></td><td><code>EstadoVuelo</code></td><td>El vuelo <b>cambia de comportamiento</b> según su estado: planificado puede despegar, en vuelo solo puede aterrizar o abortar, entregado no puede nada. Sin State, esto es un <code>switch</code> gigante repetido en cada método. Lo mismo vale para el estado del <b>dron</b>.</td></tr>
-              <tr><td><b>Strategy</b></td><td><code>CalculoTarifa</code></td><td>El precio se calcula <b>distinto</b> según tipo de zona y franja horaria. Agregar una franja nueva es <b>agregar una clase</b>, no modificar el cálculo: eso es <b>abierto/cerrado</b>.</td></tr>
+              <tr><td><b>State</b></td><td><code>EstadoVuelo</code></td><td>El vuelo <b>cambia de comportamiento</b> según su estado: planificado puede despegar, en vuelo sólo puede aterrizar, abortar o procesar telemetría de forma distinta, entregado no puede nada. Sin State, esto es un <code>switch</code> gigante repetido en cada método. Lo mismo vale para el estado del <b>dron</b>.</td></tr>
+              <tr><td><b>Strategy</b></td><td><code>CalculoTarifa</code></td><td>El precio se calcula <b>distinto</b> según tipo de zona y franja horaria. Agregar una franja nueva es <b>agregar una clase</b>, no modificar el cálculo: eso es OCP.</td></tr>
               <tr><td><b>Decorator</b></td><td><code>Descuento</code> / <code>RecargoPorClima</code></td><td>Los ajustes sobre el importe se <b>combinan</b>: descuento por plan más recargo por clima más lo que venga. Con herencia harías una clase por combinación; con Decorator los envolvés en cadena.</td></tr>
-              <tr><td><b>Adapter</b></td><td><code>AdapterAutoridadAeronautica</code></td><td><b>El patrón estrella de este enunciado.</b> La API del organismo "no puede modificarse" y habla su propio formato. El Adapter traduce entre tu dominio y el de ellos, y el resto del sistema depende de la <b>interfaz</b> <code>ReporteOrganismo</code>, no del organismo. Si mañana cambia la API, tocás una clase.</td></tr>
-              <tr><td><b>Command</b></td><td>Órdenes al dron</td><td>Despegar, aterrizar y abortar como objetos permite <b>encolarlas</b> — que es exactamente lo que necesita el Controlador de Base cuando no hay conexión — y además registrarlas para auditoría.</td></tr>
+              <tr><td><b>Adapter</b></td><td><code>AdapterAutoridadAeronautica</code></td><td><b>El patrón estrella de este enunciado.</b> La API del organismo "no puede modificarse" y habla su propio formato. El Adapter traduce entre tu dominio y el de ellos, y el resto del sistema depende de la <b>interfaz</b> <code>ReporteOrganismo</code>, no del organismo.</td></tr>
+              <tr><td><b>Command</b></td><td>Órdenes al dron</td><td>Despegar, aterrizar y abortar como objetos permite <b>encolarlas</b> — justo lo que necesita el Controlador de Base cuando no hay conexión — y registrarlas para auditoría.</td></tr>
               <tr><td><b>Observer</b></td><td>Telemetría</td><td>Cada lectura dispara varios interesados (tablero, alertas, estadísticas) que <b>no se conocen entre sí</b>. Agregar un consumidor nuevo no toca al emisor.</td></tr>
               <tr><td><b>Template Method</b></td><td>Proceso de autorización</td><td>Los pasos son siempre los mismos (verificar habilitación, batería, clima, espacio aéreo) pero alguno varía según el tipo de zona. El esqueleto queda fijo y se redefine el paso que cambia.</td></tr>
             </tbody>
           </table></div>
+
+          <div class="callout key">
+            <div class="callout-title">La comparación con una alternativa, que ahora piden explícita</div>
+            <p>No alcanza con nombrar Strategy: hay que decir <b>contra qué lo comparaste</b>. <i>"Para
+            <code>CalculoTarifa</code> evalué dos alternativas: (A) <b>subclases de Vuelo</b> por tipo de zona
+            (<code>VueloUrbano</code>, <code>VueloRural</code>), y (B) <b>Strategy</b> con una interfaz
+            <code>CalculoTarifa</code> inyectada en Vuelo. Descarté (A) porque la zona <b>no cambia qué es</b> un
+            vuelo — es un dato que varía, no un tipo distinto —, y con subclases cualquier combinación nueva de zona
+            y franja exigiría una clase por combinación. Elegí (B) porque agregar una tarifa nueva es agregar una
+            clase, sin tocar <code>Vuelo</code> (OCP), y porque <code>Vuelo</code> puede cambiar de estrategia en
+            tiempo de ejecución si la zona del domicilio se recalcula."</i></p>
+          </div>
+
           <p class="mini"><b>Qué NO poner:</b> <b>Singleton</b> salvo que lo pidan — se descuenta más de lo que suma,
-          porque esconde dependencias y complica las pruebas. Y <b>Composite</b> solo si hay una jerarquía
-          todo-parte real (acá no la hay: base → dron → batería es composición simple, no recursiva).</p>
+          porque esconde dependencias y complica las pruebas. Y <b>Composite</b> sólo si hay una jerarquía todo-parte
+          real (acá no la hay: base → dron → batería es composición simple, no recursiva).</p>
 
           <h3>SOLID aplicado a este dominio</h3>
           <ul>
             <li><b>SRP:</b> <code>Vuelo</code> no calcula tarifas ni habla con el organismo. Delega. Una clase, una razón para cambiar.</li>
             <li><b>OCP:</b> una franja horaria nueva o un descuento nuevo se agregan con una clase, <b>sin tocar</b> el código existente. Eso lo habilitan Strategy y Decorator.</li>
             <li><b>LSP:</b> cualquier <code>EstadoVuelo</code> se puede usar donde se espera uno; ninguno rompe el contrato lanzando excepciones inesperadas.</li>
-            <li><b>ISP:</b> <code>ReporteOrganismo</code> expone solo <code>reportar()</code>, no la API entera del organismo.</li>
+            <li><b>ISP:</b> <code>ReporteOrganismo</code> expone sólo <code>reportar()</code>, no la API entera del organismo.</li>
             <li><b>DIP:</b> <code>Vuelo</code> depende de la <b>interfaz</b> <code>ReporteOrganismo</code>, no de <code>AdapterAutoridadAeronautica</code>. Por eso se puede probar sin el organismo real.</li>
           </ul>
           <p class="mini"><b>Entidad vs. value object:</b> <code>Vuelo</code> y <code>Dron</code> son <b>entidades</b>
           (tienen identidad: dos vuelos con los mismos datos son vuelos distintos). <code>Importe</code>,
-          <code>Coordenada</code> y <code>Direccion</code> son <b>value objects</b>: se comparan por valor, son
-          inmutables y no llevan id. Por eso en el DER la dirección va <b>embebida</b> y no como tabla.</p>
+          <code>Coordenada</code> y <code>Dirección</code> son <b>value objects</b>: se comparan por valor, son
+          inmutables y no llevan id.</p>
+        </details>
+        <details class="qa">
+          <summary>Solución — c) el método de la capa de servicios</summary>
+          <p>Pide <b>sólo</b> el método que procesa la telemetría — no la implementación de <code>Vuelo</code> ni del
+          repositorio. Se muestra la orquestación, delegando el comportamiento específico al estado:</p>
+          ${APP.code(`// Capa de SERVICIOS (no es el dominio ni el repositorio)
+class ServicioDeTelemetria {
+
+    RepositorioVuelos repositorioVuelos;      // interfaz, inyectada
+    ServicioAlertas servicioAlertas;          // interfaz, inyectada
+
+    void procesarTelemetria(String codigoSeguimiento, Telemetria telemetria) {
+
+        Vuelo vuelo = repositorioVuelos.buscarPorCodigo(codigoSeguimiento);
+        if (vuelo == null) {
+            throw new VueloNoEncontradoException(codigoSeguimiento);
+        }
+
+        // Delega en el ESTADO actual: "En Vuelo" sabe qué hacer con una
+        // posición; "Disponible" haría otra cosa (detectar robo); etc.
+        // Esto es lo que evita un switch gigante acá.
+        vuelo.procesarTelemetria(telemetria);
+
+        repositorioVuelos.guardar(vuelo);
+    }
+}`, { label: "Capa de servicios — sin detalle de dominio ni de persistencia" })}
+          <p class="mini"><b>Por qué conviene así:</b> el método es corto porque <b>delega</b> en
+          <code>vuelo.procesarTelemetria()</code>, que es polimórfico según el <code>EstadoVuelo</code> — ahí adentro
+          está la lógica de "si sale de la zona habilitada, limitar velocidad y avisar" o "si informa movimiento sin
+          haber despegado, posible robo", no acá. Mostrar la capa de servicios <b>sin</b> esa lógica es exactamente lo
+          que el enunciado pide.</p>
         </details>
 
-        <h1 class="sec">Punto 4 · Arquitectura Parte I</h1>
-        <p class="mini">Este pilar también puede no tocarte según el recuperatorio, pero la ingesta de telemetría y el
-        diseño de la API son los dos puntos que más se repiten, y se apoyan en lo mismo que ya viste antes.</p>
-
-        <h2>a) Capas y responsabilidades</h2>
+        <h2>2) Dado el siguiente diagrama propuesto para Servicio II, responda Sí/No (30 puntos)</h2>
+        <div class="card">
+          <p>El equipo de desarrollo propuso el siguiente diagrama de clases para calcular y cobrar un vuelo.
+          Responda Sí o No y justifique brevemente (1 o 2 renglones), haciendo referencia a cualidades de diseño,
+          principios o patrones según corresponda <i>(10 puntos cada inciso)</i>:</p>
+          ${APP.uml(`classDiagram
+    class Vuelo {
+      -id
+      -zona
+      -km
+      +calcularImporte() Importe
+      +cobrar()
+      +generarReporteMensualOrganismo(mes) Reporte
+    }
+    class VueloUrbano
+    class VueloPeriurbano
+    class VueloRural
+    class ClienteAutoridadAeronauticaRest {
+      +reportar(json) RespuestaHttp
+    }
+    Vuelo <|-- VueloUrbano
+    Vuelo <|-- VueloPeriurbano
+    Vuelo <|-- VueloRural
+    Vuelo --> ClienteAutoridadAeronauticaRest`, "Propuesta a auditar")}
+          <p><b>a)</b> ¿Es adecuado modelar las distintas zonas mediante subclases de Vuelo?</p>
+          <p><b>b)</b> ¿Es adecuado que Vuelo dependa directamente de ClienteAutoridadAeronauticaRest para reportar?</p>
+          <p><b>c)</b> ¿Es correcto que la generación del reporte mensual al organismo sea responsabilidad de Vuelo?</p>
+        </div>
         <details class="qa">
-          <summary>Solución — la división en capas</summary>
+          <summary>Solución — las tres son NO, y por motivos distintos</summary>
+          <p><b>a) NO.</b> La zona <b>no cambia qué es</b> un vuelo — es un dato que varía, no un tipo distinto. Un
+          vuelo urbano y uno rural se comportan igual en todo salvo en <b>cómo se calcula el precio</b>. Modelarlo con
+          subclases obliga a crear una clase nueva por cada combinación futura (zona × franja × lo que venga) y
+          <b>mezcla</b> identidad con comportamiento variable. Corresponde <b>Strategy</b>: una interfaz
+          <code>CalculoTarifa</code> inyectada en <code>Vuelo</code>, no una jerarquía de herencia. Es el mismo error
+          que usar herencia donde la relación real es "tiene un comportamiento que varía", no "es un tipo distinto".</p>
+          <p><b>b) NO.</b> Viola <b>DIP</b>: <code>Vuelo</code>, que es dominio, depende de una clase
+          <b>concreta</b> de infraestructura (un cliente REST). Si cambia el organismo o su API, hay que tocar el
+          dominio. Corresponde que <code>Vuelo</code> dependa de una <b>interfaz</b> propia
+          (<code>ReporteOrganismo</code>) y que <code>ClienteAutoridadAeronauticaRest</code> la implemente como un
+          <b>Adapter</b> en la capa de integración.</p>
+          <p><b>c) NO.</b> Viola <b>SRP</b>: generar un reporte mensual agregado para un tercero <b>no es una
+          responsabilidad de un vuelo individual</b> — un vuelo no tiene por qué saber sumar la recaudación de un mes
+          entero. Esa lógica de agregación pertenece a un servicio de aplicación (o a un componente de reportes) que
+          consulta varios vuelos, no a la entidad <code>Vuelo</code>.</p>
+          <p class="mini"><b>El patrón del punto, para cualquier variante:</b> dan un diagrama con <b>tres errores
+          distintos</b> — uno de herencia mal usada (debería ser Strategy/composición), uno de dependencia directa a
+          un detalle técnico (viola DIP, falta un Adapter) y uno de responsabilidad mal puesta (viola SRP). Es el
+          mismo trío de trampas que auditar un DER por normalización, pero aplicado a un diagrama de clases.</p>
+        </details>
+
+        <h1 class="sec">Sección 2 · Arquitectura Parte I (100 puntos)</h1>
+
+        <h2>1) Verdadero o falso — sin justificar (20 puntos)</h2>
+        <div class="card">
+          <p>Indicar con una cruz si cada afirmación es Verdadera o Falsa. No se requiere justificación <i>(5 puntos
+          cada ítem)</i>.</p>
+          <p><b>A.</b> Que un Controlador de Base se haya autenticado correctamente contra el sistema central es
+          condición suficiente para que pueda autorizar despegues en cualquier base de la red.</p>
+          <p><b>B.</b> Si el Servicio III publica el evento "Comercio suspendido por deuda" en un broker de
+          mensajería, puede incorporarse un nuevo consumidor (por ejemplo, un servicio de cobranzas) sin modificar el
+          Servicio III.</p>
+          <p><b>C.</b> Dado que distintos empleados acceden a varios sistemas internos de la empresa, conviene que
+          cada sistema mantenga su propio registro de usuarios y contraseñas, para que una falla en uno no afecte a
+          los demás.</p>
+          <p><b>D.</b> Si el Controlador de Base reenvía los eventos acumulados al restablecerse la conexión, el
+          sistema central necesita identificar unívocamente cada evento para poder descartar los que ya procesó.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — A: Falso · B: Verdadero · C: Falso · D: Verdadero</summary>
+          <p><b>A. Falso.</b> Autenticarse es sólo <b>"¿quién sos?"</b>. Que esté <b>autorizado</b> a autorizar
+          despegues en <b>esa</b> base específica es otra verificación — un Controlador puede estar autenticado y
+          aun así no tener permiso sobre una base que no es la suya. Confundir autenticación con autorización es la
+          trampa clásica.</p>
+          <p><b>B. Verdadero.</b> Es la ventaja central de <b>pub/sub</b>: el publicador no conoce a sus
+          consumidores. Agregar uno nuevo (cobranzas) es suscribirlo al evento existente, <b>sin tocar</b> el Servicio
+          III que lo publica. Cumple OCP a nivel de integración.</p>
+          <p><b>C. Falso</b> — y es la contratrampa del grupo. Mantener registros de usuarios <b>duplicados</b> por
+          sistema es peor, no mejor: hay que sincronizarlos a mano, quedan desactualizados entre sí y un empleado dado
+          de baja puede seguir activo en un sistema que no se actualizó. Lo correcto es <b>centralizar</b> la
+          identidad (un IDM/SSO) para que un alta o una baja tenga efecto en todos los sistemas a la vez.</p>
+          <p><b>D. Verdadero.</b> El broker entrega <b>al menos una vez</b>; si el Controlador reenvía algo que ya
+          había llegado, el central necesita una <b>clave de idempotencia</b> por evento para descartar el
+          duplicado y no procesar dos veces la misma telemetría o el mismo vuelo.</p>
+        </details>
+
+        <h2>2) Integración con conectividad intermitente (30 puntos)</h2>
+        <div class="card">
+          <p>Considerando la conectividad intermitente de las bases y de los drones:</p>
+          <p><b>a)</b> Diseñe el flujo de integración mediante el cual los eventos de despegue, aterrizaje y la
+          telemetría generados en campo llegan al sistema central y quedan disponibles para el Servicio II. Indique
+          quién inicia cada comunicación, cómo se preservan los eventos durante un corte y cómo se reanuda su envío
+          al restablecerse la conexión. <i>(20 puntos)</i></p>
+          <p><b>b)</b> ¿Qué lógica e información deberían residir en el Controlador de Base para que los drones
+          puedan aterrizar sin conexión con el sistema central? ¿Cómo y con qué frecuencia se mantendría actualizada
+          esa información? Justifique en términos de atributos de calidad. <i>(10 puntos)</i></p>
+        </div>
+        <details class="qa">
+          <summary>Solución — a) el flujo completo</summary>
+          ${APP.uml(`flowchart LR
+    D["Dron<br/>telemetria cada 5s por radio"] --> CB["Controlador de Base"]
+    CB -->|"1. agrupa por lote<br/>y guarda en BD local"| LDB[("BD local<br/>del Controlador")]
+    CB -->|"2. si hay red:<br/>HTTPS + Idempotency-Key"| ING["Ingesta central"]
+    ING -->|"3. guarda + outbox"| DB[("BD Servicio II")]
+    ING -->|"4. publica"| BR{{"«broker»<br/>cola eventos"}}
+    BR --> CONS["Consumidores<br/>(disponibilidad, alertas)"]
+    LDB -.->|"si NO hay red:<br/>queda pendiente"| LDB
+    LDB -->|"al reconectar:<br/>reenvia en orden,<br/>misma clave"| CB`, "Store-and-forward: base → central")}
+          <ol>
+            <li><b>Quién inicia:</b> siempre el <b>Controlador de Base</b> hacia el central — nunca al revés. El central no le "pide" datos a una base que puede estar sin red.</li>
+            <li><b>Mientras hay conexión:</b> el Controlador agrupa las lecturas de los 5 segundos en <b>lotes</b> (no manda una por una) y las envía por HTTPS, cada una con una <b>clave de idempotencia</b> generada en el dispositivo.</li>
+            <li><b>Durante un corte:</b> el Controlador <b>no descarta nada</b>: guarda cada evento en su <b>base de datos local</b>, en orden, marcado como pendiente de envío.</li>
+            <li><b>Al reconectar:</b> reenvía los pendientes <b>en el mismo orden</b> en que se generaron, con sus claves originales. El central, al recibir una clave que ya procesó, la <b>descarta</b> sin duplicar (idempotencia otra vez).</li>
+          </ol>
+          <p class="mini"><b>Lo que no se acepta acá:</b> una llamada <b>sincrónica</b> que, si falla, <b>descarta el
+          evento</b> y sólo registra el error en un log local. Eso viola directamente "ningún evento puede
+          perderse" — el log no es persistencia recuperable, es sólo un rastro para humanos.</p>
+        </details>
+        <details class="qa">
+          <summary>Solución — b) qué debe residir en el Controlador</summary>
+          <p>El Controlador necesita, <b>cacheado localmente</b>, todo lo que hace falta para decidir <b>sin
+          preguntarle a nadie</b>:</p>
+          <ul>
+            <li>Las <b>habilitaciones vigentes</b> de su base (vuelo nocturno, carga peligrosa, zona poblada).</li>
+            <li>El <b>estado y la autonomía</b> de cada dron asignado a esa base, y el estado de sus baterías.</li>
+            <li>Las <b>reglas de autorización</b> mismas (el algoritmo, no sólo los datos): verificar habilitación, batería y clima antes de autorizar un despegue o aterrizaje.</li>
+          </ul>
+          <p><b>Cómo se mantiene actualizada:</b> el central le <b>empuja</b> (o el Controlador <b>consulta</b>
+          periódicamente, cada pocos minutos, cuando hay conexión) los cambios a esos datos — una habilitación nueva,
+          un dron reasignado. <b>No hace falta que sea instantáneo</b>: una demora de minutos en enterarse de una
+          habilitación nueva es aceptable, porque lo crítico (autorizar en el momento) ya está resuelto localmente.</p>
+          <p><b>Atributos de calidad:</b> <b>Disponibilidad</b> — el Controlador sigue operando durante el corte,
+          porque no depende del central para la decisión crítica. <b>Consistencia eventual</b> — se acepta que la
+          copia local esté unos minutos desactualizada, a cambio de poder operar sin red. Es el mismo trade-off de una
+          réplica de lectura: se resigna "siempre al día" por "siempre disponible".</p>
+        </details>
+
+        <h2>3) Auditar tres decisiones de una consultora externa (30 puntos)</h2>
+        <div class="card">
+          <p>Una consultora externa presentó una propuesta inicial para RenoRed. Para cada decisión, indique si es
+          adecuada o no y justifique brevemente <i>(10 puntos cada una)</i>:</p>
+          <p><b>D1.</b> Los Controladores de Base envían cada evento de despegue o aterrizaje mediante una llamada
+          REST sincrónica al Servicio II; si la llamada falla, el evento se descarta y se registra el error en un log
+          local.</p>
+          <p><b>D2.</b> El reporte mensual al consorcio de municipios se genera y remite mediante una tarea
+          programada, sin intervención de los usuarios.</p>
+          <p><b>D3.</b> La restricción de que un técnico de mantenimiento sólo opere drones de su zona se resuelve
+          ocultando, en la aplicación del técnico, los drones de otras zonas.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — D1 NO, D2 SÍ, D3 NO</summary>
+          <p><b>D1. NO es adecuada.</b> Es exactamente la decisión que <b>viola</b> "ningún evento puede perderse":
+          una llamada sincrónica que descarta el evento ante una falla de red es garantía de pérdida de datos en
+          cuanto haya un corte de horas, que el propio enunciado dice que va a pasar. Un log local no es
+          recuperación: es sólo evidencia de que algo se perdió. Corresponde <b>asincronía con store-and-forward</b>
+          (punto 2a).</p>
+          <p><b>D2. SÍ es adecuada.</b> Un reporte periódico que no depende de que un usuario lo dispare es
+          exactamente lo que es una <b>tarea programada (cron)</b>: se ejecuta sola, a una hora fija, sin que nadie
+          tenga que acordarse de pedirlo.</p>
+          <p><b>D3. NO es adecuada.</b> Ocultar algo en la interfaz es una medida de <b>usabilidad</b>, no de
+          <b>seguridad</b>. Cualquiera que llame directo a la API (sin pasar por esa pantalla) podría operar drones de
+          otra zona. La autorización por zona tiene que <b>validarse en el servidor</b>, en cada pedido — por
+          ejemplo, con un claim <code>zona</code> en el token y una verificación explícita antes de ejecutar el
+          comando, nunca confiando en que el cliente no muestre la opción.</p>
+        </details>
+
+        <h2>4) Webhook vs. polling, con argumento económico (20 puntos)</h2>
+        <div class="card">
+          <p>La pasarela de pagos ofrece el endpoint <code>GET /pagos/{id}</code> para consultar el estado de un
+          cobro, y <b>cobra un cargo por cada 10 consultas</b> que recibe. Además, acepta cualquier otra forma de
+          comunicación que se mantenga simple, basada en llamadas REST. ¿Cómo debería el Servicio II enterarse de que
+          un cobro fue confirmado? Indique quién inicia la comunicación, qué interfaz debe exponer el sistema (método,
+          recurso e información recibida), qué procesamiento realiza a continuación y qué ocurre si la misma
+          confirmación se recibe dos veces. Compárelo con el mecanismo que propondría para las alertas del servicio
+          meteorológico externo, que sólo admite consultas.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — webhook para la pasarela, polling para el meteorológico</summary>
+          <h3>Pasarela de pagos: webhook</h3>
+          <p>"Acepta cualquier otra forma de comunicación basada en REST" es la pista: la pasarela puede <b>llamar a
+          RenoRed</b> en vez de que RenoRed la consulte. Eso es un <b>webhook</b>.</p>
+          <ul>
+            <li><b>Quién inicia:</b> la <b>pasarela</b>, no RenoRed. Se invierte el sentido habitual del cliente.</li>
+            <li><b>Interfaz que expone RenoRed:</b> <code>POST /webhooks/pagos</code>, que recibe <code>id_vuelo</code> (o una referencia equivalente), el <code>estado</code> del cobro y una <b>firma</b> para verificar que el llamado viene realmente de la pasarela.</li>
+            <li><b>Procesamiento:</b> valida la firma, busca el vuelo por la referencia, y si el estado es "confirmado", marca el cobro como exitoso.</li>
+            <li><b>Si llega dos veces:</b> idempotencia otra vez — una clave única (el <code>id_vuelo</code>, por ejemplo) con restricción UNIQUE evita procesar el mismo cobro dos veces.</li>
+          </ul>
+          <p class="mini"><b>El argumento económico, que es lo que pide la pregunta:</b> si RenoRed <b>consultara</b>
+          (polling) cada pocos segundos el estado de cada cobro pendiente, pagaría un cargo cada 10 consultas —
+          multiplicado por miles de vuelos en temporada, eso es un costo que <b>crece con el tráfico sin necesidad</b>.
+          El webhook es <b>gratis</b> en comparación: la pasarela avisa <b>una sola vez</b>, cuando realmente cambia
+          el estado. No es sólo una decisión de arquitectura más elegante: es la que no te cobran de más por
+          preguntar.</p>
+          <h3>Servicio meteorológico: polling, porque no hay otra opción</h3>
+          <p>Acá <b>no hay elección</b>: el servicio "sólo admite consultas". No ofrece webhook, así que RenoRed tiene
+          que <b>preguntar</b> periódicamente (por ejemplo, cada 15-30 minutos) si hay alertas de viento o tormenta
+          para cada zona con bases. Como no cobra por consulta (a diferencia de la pasarela), el único costo es el de
+          la propia llamada, y conviene cachear la respuesta el tiempo que dure su validez.</p>
+          <p class="mini"><b>La comparación que cierra el punto:</b> <i>"uso webhook con la pasarela porque ella
+          puede empujarme el resultado y cada consulta mía tiene costo; uso polling con el meteorológico porque no me
+          da otra opción, y lo hago con la frecuencia mínima que el caso de uso tolera, para no generar carga
+          innecesaria."</i></p>
+        </details>
+
+        <div class="callout key no-print-modelo">
+          <div class="callout-title">Si también preguntan por capas, API REST o el diagrama de secuencia</div>
+          <p>Son preguntas que aparecieron en otras variantes del recu y conviene tener resueltas igual, aunque esta
+          vez no sumen puntos propios:</p>
+        </div>
+        <details class="qa">
+          <summary>Extra — Capas y responsabilidades</summary>
           <div class="table-wrap"><table class="data">
             <thead><tr><th>Capa</th><th>Qué va</th><th>Qué NO va</th></tr></thead>
             <tbody>
               <tr><td><b>Presentación</b></td><td>Web, app móvil, panel, y la interfaz del Controlador de Base</td><td>Reglas de negocio. Validar en el cliente es por comodidad; <b>se revalida en el servidor</b></td></tr>
               <tr><td><b>Servicios / API</b></td><td>Endpoints REST, autenticación, validación de entrada, traducción a objetos del dominio</td><td>Cálculos de tarifa ni decisiones de autorización</td></tr>
-              <tr><td><b>Dominio</b></td><td><code>Vuelo</code>, <code>Dron</code>, estados, estrategias de tarifa. <b>El corazón</b></td><td>SQL, HTTP, nombres de tablas. No sabe que existe una base</td></tr>
+              <tr><td><b>Dominio</b></td><td><code>Vuelo</code>, <code>Dron</code>, estados, estrategias de tarifa</td><td>SQL, HTTP, nombres de tablas. No sabe que existe una base</td></tr>
               <tr><td><b>Persistencia</b></td><td>Repositorios y DAO, el ORM, las consultas</td><td>Reglas de negocio metidas en un <code>SELECT</code></td></tr>
               <tr><td><b>Integración</b></td><td>Adapters a la Autoridad Aeronáutica y a la pasarela de pagos</td><td>Que el dominio conozca el formato del tercero</td></tr>
             </tbody>
           </table></div>
           <p><b>La regla:</b> las dependencias apuntan <b>hacia adentro</b>. El dominio no conoce a nadie; la
-          persistencia y la integración <b>implementan interfaces que define el dominio</b>. Eso es <b>inversión de
-          dependencias</b>, y es lo que permite cambiar de motor o de organismo tocando una sola capa.</p>
+          persistencia y la integración <b>implementan interfaces que define el dominio</b> (DIP).</p>
         </details>
-
-        <h2>b) La API REST del Servicio I</h2>
         <details class="qa">
-          <summary>Solución — endpoints</summary>
+          <summary>Extra — API REST del Servicio I</summary>
           <div class="table-wrap"><table class="data">
             <thead><tr><th>Método</th><th>Ruta</th><th>Qué hace</th><th>Respuesta</th></tr></thead>
             <tbody>
-              <tr><td>GET</td><td><code>/bases?zona=rural&amp;lat=&amp;lng=&amp;radio=</code></td><td>Lista bases, filtrada y paginada</td><td>200</td></tr>
-              <tr><td>GET</td><td><code>/bases/{id}</code></td><td>Ficha completa</td><td>200 · 404 si no existe</td></tr>
+              <tr><td>GET</td><td><code>/bases?zona=rural</code></td><td>Lista bases, filtrada y paginada</td><td>200</td></tr>
               <tr><td>GET</td><td><code>/bases/{id}/drones?estado=disponible</code></td><td>Drones de la base</td><td>200</td></tr>
               <tr><td>POST</td><td><code>/bases</code></td><td>Alta de base</td><td><b>201</b> + <code>Location</code></td></tr>
-              <tr><td>PUT</td><td><code>/drones/{id}</code></td><td>Reemplaza el dron completo</td><td>200 · 404</td></tr>
-              <tr><td>PATCH</td><td><code>/drones/{id}/estado</code></td><td>Cambia solo el estado</td><td>200 · <b>409</b> si la transición es inválida</td></tr>
-              <tr><td>DELETE</td><td><code>/bases/{id}</code></td><td>Baja lógica</td><td>204</td></tr>
+              <tr><td>PATCH</td><td><code>/drones/{id}/estado</code></td><td>Cambia sólo el estado</td><td>200 · <b>409</b> si la transición es inválida</td></tr>
             </tbody>
           </table></div>
-          <p><b>Las reglas que se corrigen:</b></p>
-          <ul>
-            <li><b>Sustantivos en plural, nunca verbos:</b> <code>/bases</code> sí, <code>/crearBase</code> no. El
-            verbo lo pone el <b>método HTTP</b>.</li>
-            <li><b>Jerarquía por la ruta</b> cuando el recurso es hijo: <code>/bases/5/drones</code>.</li>
-            <li><b>Filtros por query string</b>, no por ruta.</li>
-            <li><b>Los códigos correctos:</b> <b>200</b> ok · <b>201</b> creado, con <code>Location</code> ·
-            <b>204</b> hecho y sin contenido · <b>400</b> pedido mal formado · <b>401</b> no sé quién sos ·
-            <b>403</b> sé quién sos y no podés · <b>404</b> no existe · <b>409</b> conflicto de estado ·
-            <b>429</b> demasiados pedidos · <b>500</b> se rompió el servidor.</li>
-            <li><b>Idempotencia por método:</b> GET, PUT y DELETE son idempotentes (repetirlos da el mismo
-            resultado); <b>POST no lo es</b>, y por eso lleva <code>Idempotency-Key</code> cuando crea algo que no se
-            puede duplicar — como un vuelo reenviado por el Controlador de Base tras un corte.</li>
-            <li><b>Paginar</b> todo lo que pueda crecer. La telemetría <b>siempre</b> paginada y acotada por rango de
-            fechas.</li>
-          </ul>
+          <p class="mini">Sustantivos en plural, el verbo lo pone el método HTTP, jerarquía por la ruta cuando el
+          recurso es hijo, filtros por query string. <b>POST</b> no es idempotente: por eso lleva
+          <code>Idempotency-Key</code> cuando crea algo que no se puede duplicar.</p>
         </details>
-
-        <h2>c) La ingesta de telemetría</h2>
-        <div class="card">
-          <p>Cada dron reporta cada 5 segundos. Diseñe la ingesta y justifique si es sincrónica o asincrónica.</p>
-        </div>
         <details class="qa">
-          <summary>Solución — el cálculo primero, la decisión después</summary>
-          <p><b>Empezá por el número</b>, porque es lo que justifica todo lo demás:</p>
-          <ul>
-            <li>1 dron = <b>12 lecturas por minuto</b> (una cada 5 s).</li>
-            <li>500 drones en vuelo = <b>6.000 por minuto</b> = <b>100 por segundo</b> = <b>8,6 millones por
-            día</b>.</li>
-            <li>En temporada, con el x15, el pico se va a <b>decenas de miles por minuto</b>.</li>
-          </ul>
-          <p><b>Asincrónica, sin ninguna duda.</b> Tres razones:</p>
-          <ol>
-            <li><b>Nadie espera la respuesta.</b> El dron no necesita que el central le confirme para seguir volando:
-            la condición de "no perder nada" la cumple la cola, no la respuesta inmediata.</li>
-            <li><b>Amortigua el pico.</b> La cola absorbe la ráfaga y los consumidores procesan al ritmo que puedan.
-            Sin cola, un pico tira abajo la base.</li>
-            <li><b>Desacopla.</b> Si el almacenamiento se cae, los mensajes <b>esperan</b> en lugar de perderse.</li>
-          </ol>
-          <p><b>El camino completo:</b> dron → <b>radio</b> → Controlador de Base (que <b>agrupa</b> las lecturas y
-          las manda por lote, no de a una, y las <b>encola localmente</b> si no hay red) → componente de
-          <b>ingesta</b> → <b>cola</b> → consumidores → <b>base de series de tiempo</b>.</p>
-          <p class="mini"><b>Las cuatro decisiones que hay que nombrar:</b> (1) <b>agrupar por lote</b> en la base,
-          porque 12 pedidos HTTP por minuto por dron es un desperdicio de red — mandá 1 cada minuto con 12 lecturas;
-          (2) <b>base de series de tiempo o columnar</b>, no relacional: son millones de registros de estructura
-          simple que solo se consultan por rango; (3) <b>retención</b>: detalle 30 días y después agregados por
-          minuto o por hora, porque guardar todo para siempre es impagable; (4) <b>la telemetría no se cachea</b>
-          — una posición vieja es peor que ninguna.</p>
-          <p class="mini"><b>Y la excepción que te pueden preguntar:</b> la <b>autorización de aterrizaje sí es
-          sincrónica</b>, pero <b>local</b>, contra el Controlador de Base. Es una decisión de seguridad que necesita
-          respuesta inmediata y no puede depender de la red. Distinguir "esto va asincrónico, esto no" es lo que se
-          evalúa.</p>
-        </details>
-
-        <h2>d) Diagrama de secuencia: un vuelo completo</h2>
-        <details class="qa">
-          <summary>Solución — secuencia</summary>
+          <summary>Extra — Diagrama de secuencia de un vuelo completo</summary>
           ${APP.uml(`sequenceDiagram
     participant C as Comercio
     participant API as Servicio II
@@ -912,9 +549,440 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
     API->>BR: publica VueloFinalizado (outbox)
     BR->>AA: reporte (worker, reintentos)
     AA-->>BR: ACK`, "Secuencia de un vuelo")}
-          <p class="mini"><b>Lo que tiene que estar y casi nadie pone:</b> la nota de que la autorización es
-          <b>local</b> · el bucle de telemetría · la rama de "sin red, encola y reenvía" · que el reporte al organismo
-          sale por el <b>broker</b> y no sincrónico desde la API.</p>
+        </details>
+
+        <h1 class="sec">Sección 3 · Modelado de Datos (100 puntos)</h1>
+
+        <h2>1) Diseñe el modelo de datos del Servicio I (60 puntos)</h2>
+        <div class="card">
+          <p>Indique los supuestos que considere necesarios y justifique las decisiones más importantes en formato de
+          viñetas, con un renglón como máximo por justificación.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — DER del Servicio I</summary>
+          ${APP.uml(`erDiagram
+    TIPO_ZONA ||--o{ BASE_OPERATIVA : clasifica
+    BASE_OPERATIVA ||--|{ HORARIO_OPERACION : "tiene (1,N)"
+    BASE_OPERATIVA ||--o{ BASE_HABILITACION : posee
+    HABILITACION ||--o{ BASE_HABILITACION : "se otorga en"
+    BASE_OPERATIVA ||--|{ DRON : "aloja (1,N)"
+    BASE_OPERATIVA ||--|{ ASIGNACION_DRON : "historiza (1,N)"
+    DRON ||--|{ ASIGNACION_DRON : "historiza (1,N)"
+    DRON ||--o{ MANTENIMIENTO : recibe
+    DRON ||--|{ BATERIA : "equipa (1,N)"
+    TIPO_BATERIA ||--o{ BATERIA : clasifica
+    DRON ||--|{ ESTADO_DRON : "historiza (1,N)"
+    BASE_OPERATIVA ||--o{ TARIFA : "define propia (0,N)"
+    TIPO_ZONA ||--o{ TARIFA : "se tarifa por"
+    FRANJA_HORARIA ||--o{ TARIFA : aplica
+    TIPO_ZONA {
+      int id_tipo_zona PK
+      string nombre "UNIQUE NOT NULL - URBANA, PERIURBANA, RURAL"
+    }
+    BASE_OPERATIVA {
+      int id_base PK
+      int id_tipo_zona FK "NOT NULL"
+      string nombre "NOT NULL"
+      string calle "NOT NULL - direccion EMBEBIDA"
+      string localidad "NOT NULL"
+      decimal latitud "DECIMAL(9,6) NOT NULL"
+      decimal longitud "DECIMAL(9,6) NOT NULL"
+      string zona_horaria "NOT NULL - IANA"
+      string estado "CHECK (ACTIVA, INACTIVA, EN_OBRA)"
+    }
+    HORARIO_OPERACION {
+      int id_horario PK
+      int id_base FK "NOT NULL"
+      int dia_semana "CHECK (1..7) NOT NULL"
+      time hora_desde "NOT NULL"
+      time hora_hasta "NOT NULL"
+    }
+    HABILITACION {
+      int id_habilitacion PK
+      string nombre "UNIQUE NOT NULL - VUELO_NOCTURNO, CARGA_PELIGROSA, ZONA_POBLADA"
+    }
+    BASE_HABILITACION {
+      int id_base PK "y FK"
+      int id_habilitacion PK "y FK"
+      date vigente_desde "NOT NULL"
+      date vigente_hasta "NULL - habilitacion abierta"
+    }
+    DRON {
+      int id_dron PK
+      string matricula "UNIQUE NOT NULL - clave natural"
+      string modelo "NOT NULL"
+      int autonomia_minutos "NOT NULL"
+      decimal carga_maxima_kg "NOT NULL"
+      string estado_operativo "CHECK (OPERATIVO, EN_REPARACION, BAJA)"
+    }
+    ASIGNACION_DRON {
+      int id_asignacion PK
+      int id_dron FK "NOT NULL"
+      int id_base FK "NOT NULL"
+      datetime desde "NOT NULL"
+      datetime hasta "NULL si es la asignacion vigente"
+    }
+    MANTENIMIENTO {
+      int id_mantenimiento PK
+      int id_dron FK "NOT NULL"
+      datetime fecha "NOT NULL"
+      string tipo "CHECK (PREVENTIVO, CORRECTIVO) NOT NULL"
+      string tecnico "NOT NULL"
+      string descripcion
+    }
+    TIPO_BATERIA {
+      int id_tipo_bateria PK
+      string codigo "UNIQUE NOT NULL"
+      decimal capacidad_wh "NOT NULL"
+      int ciclos_maximos "NOT NULL"
+    }
+    BATERIA {
+      int id_bateria PK
+      string nro_serie "UNIQUE NOT NULL"
+      int id_dron FK "NOT NULL"
+      int id_tipo_bateria FK "NOT NULL"
+      int ciclos_usados "NOT NULL DEFAULT 0 - propio de la bateria"
+      string estado "CHECK (EN_USO, EN_CARGA, DESCARTADA)"
+    }
+    ESTADO_DRON {
+      int id_estado PK
+      int id_dron FK "NOT NULL"
+      string disponibilidad "CHECK (DISPONIBLE, EN_VUELO, EN_MANTENIMIENTO, FUERA_SERVICIO) NOT NULL"
+      datetime desde "NOT NULL"
+      datetime hasta "NULL si es el estado vigente"
+    }
+    FRANJA_HORARIA {
+      int id_franja PK
+      string nombre "UNIQUE NOT NULL - DIURNA, NOCTURNA, PICO"
+    }
+    TARIFA {
+      int id_tarifa PK
+      int id_base FK "NULL - si es NULL es la tarifa GENERAL de la red"
+      int id_tipo_zona FK "NOT NULL"
+      int id_franja FK "NOT NULL"
+      decimal precio_km "NOT NULL"
+      decimal cargo_fijo "NOT NULL"
+      date vigente_desde "NOT NULL"
+      date vigente_hasta "NULL - vigencia abierta"
+    }`, "Servicio I — Bases y Flota")}
+
+          <h3>Supuestos</h3>
+          <ul>
+            <li>Un dron puede <b>reasignarse</b> entre bases, y hay que conocer en cuál estuvo en cada momento.</li>
+            <li>El técnico del mantenimiento se guarda como dato en el Servicio I; no se referencia con FK a otro servicio.</li>
+            <li>No puede haber dos tarifas vigentes a la vez para la misma base, tipo de zona y franja.</li>
+          </ul>
+
+          <h3>Justificaciones (una línea cada una)</h3>
+          <ul>
+            <li><b>ASIGNACION_DRON con desde/hasta</b> — el enunciado pide conocer en qué base estuvo cada dron a lo largo del tiempo: una FK simple <code>DRON.id_base</code> sólo guardaría la asignación actual.</li>
+            <li><b>ESTADO_DRON con desde/hasta</b> — igual razón, pero para la disponibilidad: una sola columna <code>estado</code> se sobrescribe y pierde la historia.</li>
+            <li><b>HORARIO_OPERACION es entidad propia</b> — "una o más franjas por día": una sola columna no alcanza.</li>
+            <li><b>Habilitaciones en catálogo + tabla intermedia con vigencia</b> — es N:M (una base tiene varias) y cada habilitación otorgada vence y se renueva: la vigencia es un atributo de <b>la relación</b>, no de la habilitación.</li>
+            <li><b>matricula UNIQUE con PK subrogada</b> — si la matrícula se corrige, no hay que propagar el cambio a todas las FK.</li>
+            <li><b>TARIFA con id_base NULL = tarifa general</b> — una sola entidad resuelve general y propias, sin duplicar estructura.</li>
+            <li><b>Sin FK a otros servicios</b> — cada servicio tiene su propia base.</li>
+          </ul>
+        </details>
+
+        <h2>2) Dado el siguiente diagrama para Servicio II, responda Sí/No (20 puntos)</h2>
+        <div class="card">
+          <p>Responda Sí o No y justifique brevemente (1 o 2 renglones) cada inciso <i>(5 puntos cada uno)</i>. El DER
+          tiene <code>VUELO</code> con <code>id_dron FK</code>, <code>tipo_dron VARCHAR(30)</code>,
+          <code>autonomia_minutos INT</code> (ambos derivables de <code>id_dron</code>), <code>despegue</code>,
+          <code>aterrizaje NOT NULL</code>, <code>km_recorridos NOT NULL</code>, <code>importe NOT NULL</code>,
+          <code>cobro_intento1_fecha</code>, <code>cobro_intento1_resultado</code>, <code>cobro_intento2_…</code>,
+          <code>cobro_intento3_…</code>.</p>
+          <p><b>a)</b> Si el área operativa corrige la autonomía de un modelo de dron, ¿alcanza con actualizar un único registro de este servicio?</p>
+          <p><b>b)</b> ¿Es adecuado que VUELO tenga claves foráneas hacia DRON y hacia COMERCIO (del Servicio III)?</p>
+          <p><b>c)</b> ¿Es correcto que aterrizaje, km_recorridos e importe se definan como NOT NULL?</p>
+        </div>
+        <details class="qa">
+          <summary>Solución</summary>
+          <p><b>a) NO.</b> <code>tipo_dron</code> y <code>autonomia_minutos</code> están <b>duplicados</b>: ya son
+          derivables a través de <code>id_dron</code> hacia el Servicio I. Si se corrige la autonomía en el catálogo
+          de drones, los <b>vuelos ya registrados</b> que guardaron el valor viejo <b>no se actualizan solos</b> — es
+          una dependencia transitiva igual que la del comercio remitente en PaqueRed, salvo que acá no hay ninguna
+          frase del enunciado que justifique congelarlo a propósito (no es un snapshot declarado como el del
+          importe). Corresponde sacarlo: <code>VUELO</code> no debería tener esas columnas, se consultan al Servicio I
+          cuando hagan falta.</p>
+          <p><b>b) NO.</b> Cada servicio tiene su propia base de datos; no existe integridad referencial entre bases
+          distintas. Se guardan los IDs como referencias lógicas, sin FK.</p>
+          <p><b>c) NO.</b> Esos tres campos sólo se conocen <b>cuando el vuelo termina</b>. Mientras el vuelo está
+          <b>en curso</b> (estado <code>EnVuelo</code>), no hay aterrizaje, ni kilómetros finales, ni importe
+          calculado todavía — forzarlos a NOT NULL impediría registrar un vuelo que recién despegó. Tienen que ser
+          <b>nullable</b>, y completarse recién al registrar el aterrizaje.</p>
+          <p class="mini"><b>Y de yapa, el de siempre:</b> los tres <code>cobro_intentoN</code> son un grupo
+          repetitivo que viola 1FN — corresponde la entidad <code>INTENTO_COBRO</code>.</p>
+        </details>
+
+        <h2>3) Snapshot y desnormalización (20 puntos)</h2>
+        <div class="card">
+          <p><b>a)</b> El 10/12 un comercio envió un paquete y la app informó que el kilómetro costaba $500. El 20/12
+          el área comercial corrigió esa tarifa a $650, manteniendo su identificación. Hoy, al consultar el
+          comprobante del 10/12, el Servicio II muestra el importe recalculado a $650. ¿Qué problema explica esto?
+          ¿Qué agregaría y en qué entidad? ¿Consistencia o performance? <i>(10 puntos)</i></p>
+          <p><b>b)</b> El panel de operadores muestra, para cada base, la cantidad de drones disponibles. Hoy se
+          obtiene contando el historial de estados (millones de registros) y, en temporada alta, la consulta demora
+          más de 6 segundos. Proponga una desnormalización: qué dato almacenaría, en qué entidad, y cómo lo
+          mantendría actualizado. ¿Qué tipo de desnormalización es y qué riesgo introduce? <i>(10 puntos)</i></p>
+        </div>
+        <details class="qa">
+          <summary>Solución — a) por consistencia</summary>
+          <p><code>VUELO</code> guarda una <b>referencia</b> a la tarifa y el importe se recalcula leyéndola; al
+          corregirse manteniendo la identificación, el comprobante viejo cambia solo. Se agregan en
+          <code>VUELO</code> los valores <b>congelados al finalizar</b>: <code>precio_km_aplicado</code>,
+          <code>cargo_fijo_aplicado</code>, <code>franja_aplicada</code>. Es desnormalización <b>por consistencia</b>:
+          no se duplica para acelerar nada, se duplica para que el comprobante sea fiel a lo informado — el
+          enunciado lo pide textual ("debe poder auditarse tal como se informó, incluso años después").</p>
+        </details>
+        <details class="qa">
+          <summary>Solución — b) por performance</summary>
+          <p>Se agrega una columna <code>cantidad_disponibles</code> en <code>BASE_OPERATIVA</code> (o una tabla
+          resumen <code>BASE_DISPONIBILIDAD</code> si se quiere por tipo de dron), que se <b>incrementa o decrementa</b>
+          cada vez que se cierra una fila en <code>ESTADO_DRON</code> hacia o desde "Disponible" — en la misma
+          transacción, o mediante un evento que un consumidor aplica. Es desnormalización <b>por performance</b>: el
+          objetivo es evitar contar millones de filas en cada consulta del panel, no preservar un valor histórico.
+          <b>Riesgo:</b> el contador puede <b>desincronizarse</b> del historial real si algún cambio de estado no
+          actualiza el contador (un bug, una transacción que falla a medias) — se mitiga con una <b>reconciliación
+          periódica</b> que recalcula el contador desde el historial y corrige la deriva.</p>
+        </details>
+
+        <h1 class="sec">Sección 4 · Arquitectura Parte II (100 puntos)</h1>
+
+        <h2>1) Tabla de métricas (16 puntos)</h2>
+        <div class="card">
+          <p>El Servicio de Envíos y Vuelos corre con tres instancias fijas detrás de un balanceador. El 23/12 a las
+          19:30 los comercios reportan que la app "queda cargando". No hubo despliegues desde el 20/12.</p>
+          <p><b>a)</b> Interprete la evolución de cada una de las cuatro señales <i>(8 puntos)</i>. <b>b)</b> El
+          equipo propone agregar dos instancias. ¿Resolvería el problema? ¿Por qué? ¿Qué acción inmediata tomaría?
+          <i>(4 puntos)</i>. <b>c)</b> ¿Qué alerta configuraría para detectarlo antes que los usuarios? Indique señal
+          y criterio de disparo <i>(4 puntos)</i>.</p>
+          <p class="mini"><b>Las tres tablas que te pueden dar, y cómo distinguirlas en 5 segundos.</b> Mirá siempre
+          la columna de <b>tráfico</b> primero.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — los tres casos posibles</summary>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th></th><th>Caso A · tráfico <b>cae</b></th><th>Caso B · tráfico <b>plano</b></th><th>Caso C · tráfico <b>crece de verdad</b></th></tr></thead>
+            <tbody>
+              <tr><td>Latencia y errores</td><td><b>Mejoran</b> (mentira)</td><td><b>Empeoran</b></td><td><b>Empeoran</b>, más rápido que el tráfico</td></tr>
+              <tr><td>¿Problema de demanda?</td><td>No: no llega demanda</td><td>No: la demanda es la misma</td><td><b>Sí, es demanda real</b> — no hubo despliegue, nada cambió salvo la carga</td></tr>
+              <tr><td>Dónde está la falla</td><td>Aguas arriba: red, DNS, el borde</td><td>Adentro: el servicio o su base</td><td>Capacidad <b>insuficiente</b> para el pico, o un <b>cuello de botella que no escala linealmente</b></td></tr>
+              <tr><td>Señal que anticipa</td><td>Tráfico</td><td>Saturación</td><td><b>Saturación</b>, igual que en B</td></tr>
+              <tr><td>¿Agregar instancias resuelve?</td><td>No aplica</td><td><b>No</b>, si el cuello es la base compartida</td><td><b>Puede no alcanzar</b>: si la latencia crece <i>más rápido</i> que el tráfico (acá: tráfico x3,5, latencia x8), hay un recurso que no escala linealmente con más instancias — típicamente la base de datos. Agregar instancias de aplicación ayuda, pero no soluciona el cuello de fondo.</td></tr>
+              <tr><td>Acción inmediata</td><td>Prueba sintética, revisar el borde</td><td>Rollback si hubo deploy</td><td><b>Autoescalar ya</b> como paliativo, y en paralelo medir con trazas <b>dónde</b> está el cuello (probablemente la base) antes de prometer que 2 instancias más alcanzan</td></tr>
+            </tbody>
+          </table></div>
+          <p><b>b) Respuesta completa para el Caso C:</b> agregar dos instancias <b>alivia pero no garantiza
+          resolver</b> el problema, porque si el 85-99% de saturación es de <b>CPU de la base</b> (no de las
+          instancias de aplicación), sumar aplicación no le quita presión a la base — puede incluso empeorar, porque
+          más instancias abren más conexiones contra el mismo recurso. <b>Acción inmediata:</b> activar autoescalado
+          ahora mismo como paliativo de corto plazo, y en paralelo revisar <b>trazas distribuidas</b> y consultas
+          lentas para confirmar si el cuello es la base, antes de invertir en más instancias de aplicación que no
+          resuelvan nada.</p>
+          <p><b>c) Alerta:</b> sobre la <b>saturación</b> (CPU o conexiones a la base), con un umbral del
+          <b>70-80% sostenido durante varios minutos</b> — porque es la señal que <b>anticipa</b>: subió antes que la
+          latencia y mucho antes que los errores.</p>
+        </details>
+
+        <h2>2) Integración con un externo intermitente (24 puntos)</h2>
+        <div class="card">
+          <p>Cada vuelo debe <b>reportarse a la Autoridad Aeronáutica</b> mediante su API REST, que no puede
+          modificarse. El organismo es intermitente: responde con errores y a veces tarda más de 30 segundos; el
+          servicio agotó sus hilos de atención y hubo <b>reportes duplicados</b>. El negocio aceptó que el reporte sea
+          diferido. ¿Qué mecanismo propondría? Describa el flujo e indique cómo resuelve (i) la intermitencia, (ii) la
+          falla de quien procesa en medio del procesamiento, (iii) los duplicados y (iv) los que nunca pueden
+          procesarse.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — cola + outbox + idempotencia + DLQ</summary>
+          ${APP.uml(`flowchart LR
+    CB["Controlador de Base<br/>cola local si no hay red"] -->|"HTTPS"| S["Servicio II<br/>Envios y Vuelos"]
+    S -->|"1. guarda vuelo + outbox<br/>misma transaccion"| DB[("BD Servicio II")]
+    S -->|"2. publica VueloFinalizado<br/>AMQP 5672"| B{{"«broker» RabbitMQ<br/>cola reportes"}}
+    B -->|"3. consume"| W["Worker de reportes<br/>xN instancias"]
+    W -->|"4. POST /vuelos  Idempotency-Key<br/>timeout 3s + backoff + circuit breaker"| AA["«externo»<br/>Autoridad Aeronautica"]
+    W -->|"5. ACK recien tras exito"| B
+    B -.->|"tras N fallos"| DLQ{{"DLQ reportes<br/>+ alerta"}}`, "Flujo del reporte diferido")}
+          <ol>
+            <li>Termina el vuelo. El servicio lo <b>guarda</b> y, en la <b>misma transacción</b>, escribe el reporte en una tabla <b>outbox</b>.</li>
+            <li>Responde al instante. El dron queda libre.</li>
+            <li>Un <b>job programado</b> lee el outbox y publica en la cola.</li>
+            <li>El worker consume y llama a la API del organismo.</li>
+            <li>Si sale bien, <b>da el ACK</b> y el broker borra el mensaje.</li>
+          </ol>
+          <p><b>(i) Intermitencia:</b> timeout corto (3-5 s, nunca 30), reintentos con backoff (1, 2, 4, 8 s),
+          circuit breaker tras fallos seguidos. <b>(ii) Falla a mitad de camino:</b> ACK manual y posterior; si el
+          worker muere antes, el broker reentrega a otro — mensajes persistentes, cola durable. <b>(iii)
+          Duplicados:</b> clave de idempotencia por <code>id_vuelo</code> con UNIQUE, y se envía también al organismo
+          como <code>Idempotency-Key</code>. <b>(iv) Los que nunca pueden procesarse:</b> tras N reintentos, a la
+          <b>DLQ</b>, con alerta — acá son reportes obligatorios a un organismo estatal, así que una DLQ sin mirar es
+          un problema regulatorio.</p>
+          <p class="mini"><b>Lo propio de RenoRed:</b> el mismo patrón se aplica un escalón antes, entre el
+          Controlador de Base y el central (Sección 2, punto 2).</p>
+        </details>
+
+        <h2>3) Auditar tres decisiones de caché (24 puntos)</h2>
+        <div class="card">
+          <p>La app y la web muestran un mapa con las bases y la disponibilidad de drones, consultadas decenas de
+          miles de veces por minuto en los picos, 85% sobre las mismas 100 bases, con la base del Servicio I sobre el
+          80% de CPU. La ficha cambia poco por temporada, las tarifas semanalmente (con correcciones posibles en
+          cualquier momento) y la disponibilidad en segundos. La app también muestra "Mis envíos", con datos del
+          comercio. Para reducir la carga, el equipo propone incorporar una caché distribuida con estas decisiones:</p>
+          <p><b>C1.</b> Almacenar la ficha completa de cada base, <b>incluidas las tarifas</b>, con una expiración de
+          24 horas.</p>
+          <p><b>C2.</b> Almacenar la disponibilidad de drones de cada base con la <b>misma expiración que su
+          ficha</b>.</p>
+          <p><b>C3.</b> Almacenar la respuesta de "Mis envíos" usando como clave <b>la URL de la consulta, sin
+          incluir al comercio</b>.</p>
+          <p><b>a)</b> Indique si cada decisión es adecuada o no; para las que no lo sean, explique el problema y
+          proponga una alternativa <i>(12 puntos)</i>. <b>b)</b> ¿Incorporaría algún otro nivel de caché (por ejemplo,
+          en el cliente o una CDN)? ¿Para qué datos? <i>(6 puntos)</i>. <b>c)</b> ¿Qué métricas observaría para
+          comprobar que la caché cumple su objetivo? <i>(6 puntos)</i></p>
+        </div>
+        <details class="qa">
+          <summary>Solución — C1 y C2 no, C3 no (y por qué cada una)</summary>
+          <p><b>C1. NO es adecuada.</b> Mezcla en <b>una sola entrada con un solo TTL</b> dos datos de volatilidad
+          distinta: la ficha cambia poco (24h está bien para eso) pero las <b>tarifas pueden corregirse en cualquier
+          momento</b> — con esta decisión, una corrección no se reflejaría hasta 24 horas después, y no hay ninguna
+          invalidación mencionada. <b>Alternativa:</b> separar la ficha (TTL largo, 24h) de las tarifas (TTL corto,
+          5-15 min, <b>más invalidación activa</b> al corregir: el Servicio I purga la clave de esa tarifa en la
+          misma operación de la corrección).</p>
+          <p><b>C2. NO es adecuada.</b> La disponibilidad cambia <b>en segundos</b>; una expiración de 24 horas
+          mostraría drones <b>disponibles que ya están en vuelo</b>, o viceversa — es un dato operativo, no uno de
+          referencia. <b>Alternativa:</b> no cachear la disponibilidad, o cachearla con un TTL de pocos segundos, y
+          siempre <b>revalidar contra la fuente de verdad</b> antes de confirmar una reserva.</p>
+          <p><b>C3. NO es adecuada, y es la más grave de las tres.</b> Si la clave de caché es <b>sólo la URL</b> y
+          no incluye al comercio, dos comercios distintos consultando "Mis envíos" por la <b>misma ruta</b>
+          recibirían <b>la misma respuesta cacheada</b> — es decir, el comercio B vería los envíos del comercio A.
+          Es una <b>fuga de datos personales</b>, no sólo un dato viejo. <b>Alternativa:</b> no cachear "Mis envíos"
+          en una caché compartida; si hiciera falta, la clave tiene que incluir el <b>identificador del comercio</b>
+          (o usar caché privada del lado del cliente, nunca compartida entre usuarios).</p>
+          <p><b>b)</b> Sí: una <b>CDN</b> para la lista de bases del mapa (estática, pública) y para los recursos
+          estáticos de la app. Caché del navegador para assets versionados. Nada personalizado va en ninguna de las
+          dos.</p>
+          <p><b>c)</b> <b>Tasa de aciertos</b> (hit ratio) por tipo de dato · <b>CPU de la base</b> del Servicio I
+          bajando del 80% · <b>consultas por minuto</b> contra la base, antes y después · <b>latencia p95</b> de la
+          ficha.</p>
+        </details>
+
+        <h2>4) Arquitectura del lanzamiento (36 puntos)</h2>
+        <div class="card">
+          <p>Primer lanzamiento con un equipo chico y pocos meses. En temporada el Servicio II recibe <b>hasta 15
+          veces</b> su carga habitual; <b>fuera de temporada la demanda es mínima</b>. El Servicio I cambia poco y el
+          Servicio III (datos personales y medios de pago) podría reutilizarse en otros productos. Clientes: web y
+          app (comercios), app de seguimiento (destinatarios), panel web (operadores y auditores externos — estos
+          últimos sólo deben ver datos agregados, nunca envíos individuales) y el Controlador de Base en campo.</p>
+          <p><b>a)</b> ¿Monolito (modular) o arquitectura de servicios? ¿Lo desplegaría en la nube o on-premise?
+          Justifique con al menos tres atributos de calidad (defínalos) <i>(10 puntos)</i>. <b>b)</b> Genere el
+          Diagrama de Componentes y Despliegue <i>(12 puntos)</i>. <b>c)</b> ¿Cómo manejaría las sesiones con
+          servidores stateless? ¿Qué incluiría el token y cómo lo validarían los servicios sin consultar al que
+          administra usuarios en cada solicitud? <i>(7 puntos)</i>. <b>d)</b> ¿Qué tipo de cliente para el panel
+          (liviano, liviano desacoplado o pesado) y qué tipo de app (nativa o híbrida) para el Controlador de Base?
+          Justifique con atributos de calidad <i>(7 puntos)</i>.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — a) Monolito modular, en la nube</summary>
+          <p><b>Monolito modular</b>, con tres módulos que respetan los límites ya definidos, <b>desplegado en la
+          nube</b> (no on-premise).</p>
+          <ul>
+            <li><b>Mantenibilidad</b> — <i>facilidad para modificar el sistema con el equipo disponible</i>. Con un equipo chico, microservicios imponen despliegues independientes y consistencia eventual: infraestructura que se come el plazo.</li>
+            <li><b>Elasticidad</b> — <i>capacidad de ajustar recursos a la demanda, pagando sólo lo que se usa</i>. "Fuera de temporada la demanda es mínima": comprar y mantener hardware propio para atender un pico de 3 semanas al año, y que el resto del tiempo esté ocioso, es exactamente lo que la nube evita — se escala hacia arriba en diciembre y hacia abajo el resto del año, pagando por uso. <b>Esto decide nube sobre on-premise</b>: on-premise obliga a comprar para el pico y sostener ese costo los 11 meses restantes.</li>
+            <li><b>Escalabilidad</b> — <i>capacidad de sostener más carga agregando recursos</i>. El x15 se cubre escalando el monolito horizontalmente con autoescalado, más caché y cola para la telemetría.</li>
+          </ul>
+          <p class="mini"><b>El matiz propio de RenoRed:</b> la <b>ingesta de telemetría</b> conviene separarla desde
+          el día uno — perfil de carga incompatible con el resto — sin que eso signifique microservicios.</p>
+        </details>
+        <details class="qa">
+          <summary>Solución — b) Diagrama de componentes y despliegue</summary>
+          ${APP.uml(`flowchart TB
+    subgraph CAMPO["Bases operativas — conectividad intermitente"]
+      CB["«nodo» Controlador de Base<br/>«cliente pesado» autonomo<br/>BD local + cola de sincronizacion"]
+      DR["«dispositivo» Dron<br/>telemetria cada 5s por radio"]
+    end
+    subgraph CLI["Clientes"]
+      WC["Sitio web comercios<br/>«liviano desacoplado»"]
+      AC["App movil comercios<br/>«hibrida»"]
+      AD["App seguimiento<br/>destinatarios"]
+      PO["Panel operadores y auditores<br/>«pesado / SPA»"]
+    end
+    CDN["«CDN»<br/>mapa, estaticos"]
+    LB["«balanceador»<br/>HTTPS 443, health checks"]
+    GW["«API Gateway»<br/>valida JWT, rate limit"]
+    subgraph NUBE["Nube — N instancias, autoescalado x15"]
+      M1["Modulo I<br/>Bases y Flota"]
+      M2["Modulo II<br/>Envios y Vuelos"]
+      M3["Modulo III<br/>Comercios y Destinatarios"]
+    end
+    ING["Ingesta de telemetria<br/>componente separado xN"]
+    WK["Worker de reportes<br/>y cobros xN"]
+    RD[("«cache» Redis")]
+    BR{{"«broker» RabbitMQ<br/>AMQP 5672"}}
+    DB1[("BD Servicio I")]
+    DB2[("BD Servicio II<br/>+ replica de lectura")]
+    DB3[("BD Servicio III<br/>cifrada en reposo")]
+    TS[("«serie de tiempo»<br/>telemetria")]
+    AA["«externo»<br/>Autoridad Aeronautica"]
+    PG["«externo»<br/>Pasarela de pagos"]
+    DR -->|"radio"| CB
+    CB -->|"HTTPS + reenvio diferido"| LB
+    WC --> CDN
+    AC --> CDN
+    AD --> CDN
+    PO --> CDN
+    CDN --> LB
+    LB --> GW
+    GW --> M1
+    GW --> M2
+    GW --> M3
+    GW --> ING
+    M1 --> RD
+    M1 --> DB1
+    M2 --> DB2
+    M2 --> BR
+    M3 --> DB3
+    ING --> BR
+    BR --> TS
+    BR --> WK
+    WK -->|"timeout, reintentos, circuit breaker"| AA
+    WK --> PG
+    BR -.->|"tras N fallos"| DLQ{{"DLQ + alerta"}}`, "Componentes y despliegue — RenoRed")}
+          <p class="mini">Lo que no puede faltar: el Controlador de Base como nodo propio en campo con BD local y
+          cola · dron conectado por radio al controlador, no al central · ingesta de telemetría separada con base de
+          series de tiempo · broker + worker + DLQ · autoescalado x15 escrito explícito · tres bases sin FK entre
+          ellas · todos los conectores rotulados con protocolo y puerto.</p>
+        </details>
+        <details class="qa">
+          <summary>Solución — c) Sesiones y token</summary>
+          <p><b>JWT firmado</b>: con varias instancias detrás de un balanceador, la sesión en memoria obliga a
+          sticky sessions, que no sobreviven la caída de una instancia — justo lo que no querés con el x15.</p>
+          <p><b>Qué lleva el token:</b> <code>sub</code> (id de usuario) · <code>rol</code> (COMERCIO, OPERADOR,
+          <b>AUDITOR</b>, CONTROLADOR) · <code>alcance</code> (<code>id_base</code> o <code>id_comercio</code>, para
+          filtrar lo que ve cada uno — el rol <b>AUDITOR</b> lleva un alcance que lo limita a <b>vistas agregadas</b>,
+          nunca a envíos individuales ni datos personales) · <code>exp</code> corto (5-15 min) ·
+          <code>iss</code>, <code>aud</code>, <code>jti</code>. Nunca datos sensibles: el payload va codificado en
+          Base64, no cifrado.</p>
+          <p><b>Validación sin consultar al servicio de usuarios:</b> <b>firma asimétrica</b>. El Servicio III firma
+          con su clave privada y publica la pública; cada servicio la descarga al arrancar y verifica la firma
+          localmente, más <code>exp</code>, <code>iss</code> y <code>aud</code>. Cero llamadas de red.</p>
+          <p class="mini"><b>El costo:</b> un JWT no se puede revocar — se mitiga con vencimiento corto más refresh
+          token revocable del lado del servidor.</p>
+        </details>
+        <details class="qa">
+          <summary>Solución — d) Tipo de cliente del panel y app del Controlador</summary>
+          <p><b>Panel de operadores y auditores: cliente pesado (SPA).</b> <b>Usabilidad</b> — tablero interactivo con
+          indicadores que se actualizan sin recargar la página completa. <b>Escalabilidad</b> — el armado de la vista
+          lo paga el navegador, no el servidor. <b>Mantenibilidad</b> — consume la misma API que el resto de los
+          clientes, sin duplicar lógica de negocio.</p>
+          <p><b>Controlador de Base: cliente pesado, autónomo — no es una elección entre nativa o híbrida, es la
+          única opción posible.</b> El enunciado lo decide solo: "deben poder aterrizar aun sin conexión". Un cliente
+          liviano no puede cumplir eso, porque sin red no tiene a quién preguntarle.</p>
+          <ul>
+            <li><b>Disponibilidad</b> — con base de datos local y lógica de autorización en el propio controlador, sigue operando durante cortes de horas.</li>
+            <li><b>Tolerancia a fallos</b> — degrada: sin central, autoriza con lo que tiene cacheado y encola lo que hay que informar.</li>
+            <li><b>Performance</b> — una autorización de aterrizaje se resuelve en milisegundos, local, sin esperar un viaje de ida y vuelta por una red intermitente.</li>
+          </ul>
         </details>
 
         <div class="callout key no-print-modelo">

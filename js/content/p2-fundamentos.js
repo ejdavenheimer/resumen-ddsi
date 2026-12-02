@@ -193,6 +193,7 @@
               <li>Nodo y artefacto</li>
               <li>Cola y broker</li>
               <li>Lista de control del diagrama</li>
+              <li>Ejemplo completo con todos los componentes</li>
             </ol>
           </div>
           <div>
@@ -2370,6 +2371,76 @@
         <p class="mini"><b>Si te queda un minuto:</b> poné una leyenda chiquita al costado explicando los
         estereotipos. Y revisá que <b>no haya ninguna flecha sin rótulo</b>, porque cada una sin rotular es medio
         punto que regalás.</p>
+
+        <h2>Ejemplo completo: todos los componentes juntos</h2>
+        <p><b>Qué es:</b> un único diagrama de referencia con <b>todo</b> lo que suele aparecer en un parcial, para
+        que tengas un molde armado la primera vez que te sientas a dibujar algo así: navegador, CDN, balanceador, API
+        Gateway, un proveedor de identidad externo, varias instancias de servicio, una base <b>relacional</b>, una
+        <b>NoSQL</b>, un <b>broker</b> y un worker — con <b>cada conector rotulado</b> por el protocolo que usa.</p>
+        ${APP.uml(`flowchart TB
+    NAV["🖥️ Navegador<br/>(cliente)"]
+    CDN["«CDN»<br/>estáticos, imágenes, JS/CSS"]
+    LB["«balanceador»<br/>Load Balancer<br/>health checks"]
+    GW["«API Gateway»<br/>valida token, rate limit"]
+    AUTH["«externo»<br/>Auth0<br/>Identity Provider"]
+    subgraph APPS["Instancias de la aplicación — xN, autoescalado"]
+      S1["Servicio de Pedidos"]
+      S2["Servicio de Catálogo"]
+    end
+    MYSQL[("MySQL<br/>«relacional»<br/>pedidos, stock")]
+    MONGO[("MongoDB<br/>«documentos»<br/>catálogo de productos")]
+    RMQ{{"«broker» RabbitMQ<br/>cola de notificaciones"}}
+    WK["Worker de notificaciones<br/>xN"]
+    NAV -->|"HTTP/HTTPS<br/>(TCP 443)"| CDN
+    NAV -->|"HTTP/HTTPS<br/>(TCP 443)"| LB
+    LB -->|"HTTP<br/>(TCP)"| GW
+    GW -->|"HTTPS<br/>(TCP 443) · OAuth2/OIDC"| AUTH
+    GW -->|"HTTP<br/>(TCP)"| S1
+    GW -->|"HTTP<br/>(TCP)"| S2
+    S1 -->|"TCP 3306<br/>protocolo MySQL"| MYSQL
+    S2 -->|"TCP 27017<br/>protocolo MongoDB"| MONGO
+    S1 -->|"AMQP<br/>(TCP 5672)"| RMQ
+    RMQ -->|"AMQP<br/>(TCP 5672)"| WK
+    style AUTH fill:#fef3c7,stroke:#b45309,color:#0f172a
+    style CDN fill:#e0f2fe,stroke:#0284c7,color:#0f172a`, "Arquitectura de referencia, con todos los protocolos rotulados")}
+        <p><b>Cómo se lee, componente por componente:</b></p>
+        <ul>
+          <li><b>Navegador:</b> es el cliente. Le habla <b>directo a la CDN</b> para lo estático (imágenes, JS, CSS) y
+          <b>al balanceador</b> para todo lo dinámico. Dos caminos separados a propósito: lo estático no debería
+          pasar por tu backend.</li>
+          <li><b>CDN:</b> sirve contenido cacheado desde el nodo más cercano, sin tocar tu infraestructura.</li>
+          <li><b>Load Balancer:</b> primer punto de tu infraestructura propia. Reparte entre réplicas del gateway (o
+          directo a las instancias, si no hay gateway) y saca de rotación lo que no responde al health check.</li>
+          <li><b>API Gateway:</b> única puerta de entrada a los servicios. Acá se <b>valida el token</b> antes de
+          reenviar, y por eso habla con Auth0.</li>
+          <li><b>Auth0:</b> un <b>proveedor de identidad externo</b> (estereotipo <code>«externo»</code>, porque no es
+          tuyo). El gateway le pregunta si un token es válido, o redirige ahí el login. Es exactamente lo mismo que
+          harías con un <b>IAM/SSO propio</b>, pero tercerizado.</li>
+          <li><b>Instancias de la aplicación:</b> <b>stateless</b>, en N copias, escalando horizontal. Cada servicio es
+          dueño de su propia base — acá hay dos, y <b>son de dos motores distintos</b> a propósito.</li>
+          <li><b>MySQL:</b> para lo que necesita <b>transacciones y consistencia fuerte</b> — pedidos, stock, dinero.
+          Es <b>relacional</b>.</li>
+          <li><b>MongoDB:</b> para lo que tiene <b>forma variable</b> y se lee mucho más de lo que se escribe — un
+          catálogo de productos con atributos distintos según la categoría. Es <b>de documentos</b> (NoSQL).</li>
+          <li><b>RabbitMQ:</b> para lo que <b>no necesita respuesta inmediata</b> — mandar una notificación. El
+          servicio publica y se olvida; el worker la consume cuando puede.</li>
+        </ul>
+        <div class="callout key">
+          <div class="callout-title">Las tres familias de protocolo, que es lo que hay que distinguir</div>
+          <p>Todo en este diagrama viaja sobre <b>TCP</b> — es el transporte de abajo de todo — pero <b>encima de
+          TCP</b> se habla uno de tres lenguajes distintos, y eso es lo que hay que rotular en el conector:</p>
+          <ul>
+            <li><b>HTTP/HTTPS</b> (típicamente puerto 80/443): el lenguaje de la <b>web y las API REST</b>. Navegador
+            ↔ CDN/balanceador, balanceador ↔ gateway, gateway ↔ servicios, gateway ↔ Auth0.</li>
+            <li><b>El protocolo propio de cada base de datos</b>, cada uno con su puerto estándar: <b>MySQL usa el
+            3306</b>, <b>MongoDB usa el 27017</b> (Postgres usaría 5432). No son HTTP: son protocolos binarios
+            propios, hablados por un <b>driver</b> (JDBC para MySQL, el driver nativo de Mongo).</li>
+            <li><b>AMQP</b> (puerto 5672): el lenguaje de <b>RabbitMQ</b>. Lo hablan el que publica y el que consume,
+            cada uno con el broker — nunca entre ellos directamente.</li>
+          </ul>
+          <p class="mini">En el parcial, escribir <b>"TCP 3306"</b> en el conector a MySQL suma más que escribir
+          solo "conexión a la base": muestra que sabés que no es HTTP. Es un detalle chico que se nota.</p>
+        </div>
 
         <h1 class="sec">Sección 15 · Atributos de calidad: el idioma del parcial</h1>
 

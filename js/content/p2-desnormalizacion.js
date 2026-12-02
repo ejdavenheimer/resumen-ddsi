@@ -1,6 +1,6 @@
 /* ============================================================
    P2 · Desnormalización (por consistencia y por performance)
-   Tomado en el parcial del 17/11/2026
+   Tema recurrente en los parciales reales de 2026
    ============================================================ */
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
         <div class="page-head">
           <div class="page-kicker">Persistencia · 2º Parcial</div>
           <h1>Desnormalización de Datos</h1>
-          <p class="lead">Fue el último punto del parcial del 17/11. Es el tema donde más fácil se nota si entendiste o si estás repitiendo: la clave es saber <b>cuál de las dos desnormalizaciones</b> estás usando.</p>
+          <p class="lead">Es un punto fijo en los parciales reales recientes. Es el tema donde más fácil se nota si entendiste o si estás repitiendo: la clave es saber <b>cuál de las dos desnormalizaciones</b> estás usando.</p>
         </div>
 
         <div class="callout key">

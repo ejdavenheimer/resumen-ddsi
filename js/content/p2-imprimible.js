@@ -9,7 +9,7 @@
     id: "p2-imprimible",
     title: "🖨️ Resumen imprimible P2",
     tag: "🖨️",
-    group: "Parcial 2 (práctica)",
+    group: "Para imprimir (P2)",
     resumen: "Todo el 2º parcial en hojas A4 para llevar en papel",
     keywords: ["imprimible", "resumen", "p2", "segundo parcial", "pdf", "a4", "chuleta", "papel"],
     render(el) {

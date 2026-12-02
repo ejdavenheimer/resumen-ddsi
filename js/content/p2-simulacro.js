@@ -1,5 +1,5 @@
 /* ============================================================
-   P2 · Simulacro: parcial 2025 (PetGuardian) + parcial 17/11/2026
+   P2 · Simulacro: parcial 2025 (PetGuardian) + un parcial real de 2026
    ============================================================ */
 (function () {
   "use strict";
@@ -9,8 +9,8 @@
     id: "p2-simulacro",
     title: "Simulacro: parciales reales resueltos",
     tag: "📝",
-    group: "Parcial 2 (práctica)",
-    resumen: "PetGuardian 2025 completo + el parcial del 17/11/2026",
+    group: "Modelos de práctica (P2)",
+    resumen: "PetGuardian 2025 completo + un parcial real de noviembre 2026",
     keywords: ["simulacro", "parcial", "petguardian", "resuelto", "modelo de respuesta", "bicicletero", "2025", "practica"],
     render(el) {
       el.innerHTML = `
@@ -29,7 +29,7 @@
           excelente y dos vacías.</p>
         </div>
 
-        <h2>Parcial del 17/11/2026 (lo que tomaron hoy a la mañana)</h2>
+        <h2>Parcial de referencia · noviembre 2026</h2>
         <div class="card">
           <ol>
             <li><b>Armar el DER de un servicio, con justificación.</b></li>

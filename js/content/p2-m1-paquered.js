@@ -1,5 +1,5 @@
 /* ============================================================
-   P2 · Modelo 1 — PaqueRed (contexto real del parcial 18/11/2026)
+   P2 · Modelo 1 — PaqueRed (contexto real de un parcial reciente)
    ============================================================ */
 (function () {
   "use strict";
@@ -9,16 +9,16 @@
     id: "p2-m1-paquered",
     title: "Modelo 1 · PaqueRed (lockers)",
     tag: "📦",
-    group: "Parcial 2 (práctica)",
-    resumen: "Tu contexto: DER + auditar 3FN + desnormalización + arquitectura, resuelto",
+    group: "Modelos de práctica (P2)",
+    resumen: "Un contexto real: DER + auditar 3FN + desnormalización + arquitectura, resuelto",
     keywords: ["paquered", "locker", "casillero", "paquete", "modelo", "parcial", "simulacro", "der", "formas normales", "desnormalizacion", "monolito", "microservicios", "cdn", "ttl", "circuit breaker"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
-          <div class="page-kicker">Modelo 1 · tu contexto</div>
+          <div class="page-kicker">Modelo 1 · PaqueRed</div>
           <h1>PaqueRed — red de lockers inteligentes</h1>
-          <p class="lead">Armado sobre el <b>contexto real que te dieron</b> y la estructura que reportaron los turnos anteriores: un <b>DER con justificación</b>, un <b>DER dado para auditar contra las 3FN</b>, un punto de <b>desnormalización</b> y arquitectura con <b>métricas/logs, circuit breaker, CDN y caché con TTL, diagrama de despliegue</b> y la decisión <b>monolito vs. servicios</b>.</p>
+          <p class="lead">Armado sobre un <b>contexto real de examen</b> y la estructura que se repite en los parciales recientes: un <b>DER con justificación</b>, un <b>DER dado para auditar contra las 3FN</b>, un punto de <b>desnormalización</b> y arquitectura con <b>métricas/logs, circuit breaker, CDN y caché con TTL, diagrama de despliegue</b> y la decisión <b>monolito vs. servicios</b>.</p>
         </div>
 
         <div class="callout key no-print-modelo">
@@ -89,8 +89,8 @@
         </div>
 
         <div class="callout key">
-          <div class="callout-title">🎧 Calibrado con lo que contó tu compañero</div>
-          <p>Por cómo relató su resolución, el DER que tomaron fue el del <b>servicio de gestión de la red</b> (no el
+          <div class="callout-title">🎧 Cómo se calibró este modelo</div>
+          <p>Según el relato de un estudiante que rindió este contexto, el DER que tomaron fue el del <b>servicio de gestión de la red</b> (no el
           transaccional), y lo que lo hacía grande era: una <b>jerarquía anidada de tres niveles</b>, <b>una relación
           N:M</b> resuelta con tabla intermedia (los servicios complementarios), <b>horarios de atención</b> como tabla
           hija, <b>historiales</b> (de mantenimiento y de disponibilidad), el <b>técnico</b> sacado a su propia tabla, y

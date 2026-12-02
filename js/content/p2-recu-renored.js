@@ -10,19 +10,19 @@
     id: "p2-recu-renored",
     title: "🔥 Recu · RenoRed (drones)",
     tag: "🔥",
-    group: "Parcial 2 (práctica)",
+    group: "Exámenes reales resueltos (P2)",
     resumen: "El contexto del recu con los 4 pilares resueltos: datos, arquitectura II, dominio y arquitectura I",
     keywords: ["recuperatorio", "renored", "dron", "drone", "base operativa", "telemetria", "controlador de base", "autoridad aeronautica", "offline", "series de tiempo", "dominio", "patrones", "state", "strategy", "adapter", "solid", "capas", "api rest", "secuencia", "der", "3fn", "desnormalizacion", "metricas", "cola", "idempotencia", "cache", "monolito", "despliegue"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
-          <div class="page-kicker">Recuperatorio · lo que rendís</div>
+          <div class="page-kicker">Simulacro de recuperatorio</div>
           <h1>RenoRed — entregas con drones</h1>
-          <p class="lead">El contexto real del recu, con el enunciado <b>armado en el molde exacto</b> de los dos
-          parciales de 2026 y resuelto. Cubre los <b>cuatro pilares</b> que toma el recu: Modelado de Datos,
-          Arquitectura Parte II, <b>Modelo de Dominio</b> y <b>Arquitectura Parte I</b> — los dos primeros son los
-          que rendís vos, y van primero.</p>
+          <p class="lead">Un contexto real de examen, con el enunciado <b>armado en el molde exacto</b> de los dos
+          parciales de 2026 y resuelto. Cubre los <b>cuatro pilares</b> que suele tomar un recuperatorio: Modelado de
+          Datos, Arquitectura Parte II, <b>Modelo de Dominio</b> y <b>Arquitectura Parte I</b>. Los dos primeros son los
+          que más se repiten y van primero.</p>
         </div>
 
         <div class="callout key no-print-modelo">
@@ -31,14 +31,14 @@
 
         <div class="callout warn no-print-modelo">
           <div class="callout-title">Leé esto antes</div>
-          <p>El enunciado de los puntos <b>lo armé yo</b> a partir del contexto que te dieron, calcando la estructura
-          de los parciales de martes y miércoles de 2026. El <b>contexto es el real</b>; los puntos son mi
-          predicción, muy fundada: los dos parciales de 2026 son la misma plantilla rellenada con otro dominio.</p>
+          <p>El enunciado de los puntos <b>se armó calcando la estructura</b> de los parciales de martes y miércoles de
+          2026 sobre un contexto real. El <b>contexto es real</b>; los puntos son una <b>reconstrucción fundada</b>:
+          los dos parciales de 2026 son la misma plantilla rellenada con otro dominio.</p>
           <p class="mini"><b>Condición:</b> 60% en <b>cada</b> tema por separado. No se compensan.
           <b>Resolvé antes de abrir las soluciones.</b> 50 minutos cada tema.</p>
         </div>
 
-        <h2>Contexto general (el que te dieron)</h2>
+        <h2>Contexto general</h2>
         <div class="enunciado">
           <p><b>RenoRed</b> es una plataforma de <b>entregas en el día con drones</b>: los comercios adheridos envían
           regalos y pedidos a domicilios del Área Metropolitana y localidades cercanas. Los drones despegan desde
@@ -679,8 +679,8 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
         </details>
 
         <h1 class="sec">Punto 3 · Modelo de Dominio</h1>
-        <p class="mini"><b>No lo rendís vos</b>, pero va completo porque el recu lo toma y porque varias decisiones de
-        acá se defienden con lo mismo que usás en datos y arquitectura.</p>
+        <p class="mini">Según el recuperatorio, este pilar puede no tocarte, pero va completo porque varias decisiones
+        acá se defienden con lo mismo que se usa en datos y arquitectura.</p>
 
         <h2>Diagrama de clases</h2>
         <div class="card">
@@ -793,8 +793,8 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
         </details>
 
         <h1 class="sec">Punto 4 · Arquitectura Parte I</h1>
-        <p class="mini"><b>Tampoco lo rendís vos</b>, pero la ingesta de telemetría y el diseño de la API son los dos
-        puntos que más se repiten, y se apoyan en lo mismo que ya sabés.</p>
+        <p class="mini">Este pilar también puede no tocarte según el recuperatorio, pero la ingesta de telemetría y el
+        diseño de la API son los dos puntos que más se repiten, y se apoyan en lo mismo que ya viste antes.</p>
 
         <h2>a) Capas y responsabilidades</h2>
         <details class="qa">

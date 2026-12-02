@@ -9,16 +9,16 @@
     id: "p2-m2-paquered-b",
     title: "Modelo 2 · PaqueRed (otro turno)",
     tag: "📦",
-    group: "Parcial 2 (práctica)",
+    group: "Modelos de práctica (P2)",
     resumen: "Mismo contexto, otros 3 servicios: contratos, logística y reclamos",
     keywords: ["paquered", "modelo 2", "contratos", "planes", "facturacion", "logistica", "hoja de ruta", "reclamos", "sla", "arca", "soap", "seo", "expand and contract", "nube"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
-          <div class="page-kicker">Modelo 2 · tu contexto, otro turno</div>
+          <div class="page-kicker">Modelo 2 · PaqueRed, otro turno</div>
           <h1>PaqueRed — segundo modelo</h1>
-          <p class="lead">El <b>mismo universo de lockers</b>, pero con <b>otros tres servicios</b>. El enunciado real te va a describir tres servicios y pedirte el DER de uno: la idea es que hayas modelado <b>seis dominios distintos</b> de PaqueRed antes de entrar, para que ninguno te resulte nuevo.</p>
+          <p class="lead">El <b>mismo universo de lockers</b>, pero con <b>otros tres servicios</b>. El enunciado real describe tres servicios y pide el DER de uno: la idea es que hayas modelado <b>seis dominios distintos</b> de PaqueRed antes de entrar, para que ninguno te resulte nuevo.</p>
         </div>
 
         <div class="callout key no-print-modelo">

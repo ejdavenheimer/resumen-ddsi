@@ -9,16 +9,16 @@
     id: "p2-m2-voltared",
     title: "Modelo 3 · VoltaRed (otro contexto)",
     tag: "⚡",
-    group: "Parcial 2 (práctica)",
+    group: "Modelos de práctica (P2)",
     resumen: "Extra: el contexto del otro turno, mismo formato de parcial",
     keywords: ["voltared", "estacion de carga", "conector", "vehiculo electrico", "reserva", "sesion de carga", "modelo", "simulacro", "der", "formas normales", "desnormalizacion"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
-          <div class="page-kicker">Modelo 3 · extra, otro contexto</div>
+          <div class="page-kicker">Modelo 3 · VoltaRed, otro contexto</div>
           <h1>VoltaRed — red de estaciones de carga</h1>
-          <p class="lead">El contexto que le tomaron a tu compañero, con <b>la misma estructura de puntos</b>. Hacelo <b>al final</b>, después de los dos modelos de PaqueRed: sirve para comprobar que el método funciona <b>sobre un dominio que no venís practicando</b>, que es exactamente lo que va a pasar en el parcial.</p>
+          <p class="lead">Otro contexto real de examen, con <b>la misma estructura de puntos</b>. Hacelo <b>al final</b>, después de los dos modelos de PaqueRed: sirve para comprobar que el método funciona <b>sobre un dominio que no venís practicando</b>, que es exactamente lo que va a pasar en el parcial.</p>
         </div>
 
         <div class="callout key no-print-modelo">
@@ -77,8 +77,8 @@
         </div>
 
         <div class="callout key">
-          <div class="callout-title">🎧 Calibrado con lo que contó tu compañero</div>
-          <p>Según el relato de cómo resolvió su parcial, el DER que tomaron fue el del <b>servicio de gestión de la
+          <div class="callout-title">🎧 Cómo se calibró este modelo</div>
+          <p>Según el relato de un estudiante que rindió este contexto, el DER que tomaron fue el del <b>servicio de gestión de la
           red</b> (no el transaccional), y lo que lo hacía “grande” era esto: una <b>jerarquía anidada de tres
           niveles</b> (estación → <b>cargadores</b> → conectores), <b>dos relaciones N:M</b> resueltas con tablas
           intermedias (servicios complementarios y horarios), <b>historiales</b> (de mantenimiento y de disponibilidad

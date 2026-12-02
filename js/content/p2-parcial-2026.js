@@ -9,7 +9,7 @@
     id: "p2-parcial-2026",
     title: "⭐ Parcial 2026 · Miércoles (PaqueRed)",
     tag: "⭐",
-    group: "Parcial 2 (práctica)",
+    group: "Exámenes reales resueltos (P2)",
     resumen: "El segundo parcial 2026 (PaqueRed) resuelto punto por punto, con DER y diagramas",
     keywords: ["parcial 2026", "paquered", "locker", "casillero", "der", "tercera forma normal", "3fn", "desnormalizacion", "snapshot", "tarifa", "metricas", "caida de trafico", "cola", "idempotencia", "dlq", "cache", "ttl", "monolito modular", "despliegue", "offline"],
     render(el) {

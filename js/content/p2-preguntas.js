@@ -9,7 +9,7 @@
     id: "p2-preguntas",
     title: "Banco de preguntas P2",
     tag: "❓",
-    group: "Parcial 2 (práctica)",
+    group: "Autoevaluación (P2)",
     resumen: "40 preguntas de teoría con filtro por tema",
     keywords: ["preguntas", "teoria", "verdadero falso", "banco", "repaso", "autoevaluacion"],
     render(el) {

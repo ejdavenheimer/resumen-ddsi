@@ -9,7 +9,7 @@
     id: "p2-guia",
     title: "⏱️ Cómo estudiar esto en un día",
     tag: "⏱️",
-    group: "Parcial 2 (práctica)",
+    group: "Apunte y guía (P2)",
     resumen: "Plan por bloques, qué memorizar y qué entender",
     cuenta: false,
     keywords: ["guia", "estudiar", "plan", "repaso", "tecnica", "recall", "memorizar", "prioridades", "estrategia", "examen"],
@@ -18,12 +18,12 @@
         <div class="page-head">
           <div class="page-kicker">Parcial 2 · Estrategia</div>
           <h1>Cómo estudiar esto en un día</h1>
-          <p class="lead">Rendís mañana. No alcanza para leer todo dos veces, así que el plan no es “leer más”: es <b>producir respuestas</b>. Lo que se evalúa es <b>escribir una justificación</b>, no reconocer una opción.</p>
+          <p class="lead">Si te queda poco tiempo antes del parcial, este es el orden que más rinde. No alcanza para leer todo dos veces, así que el plan no es “leer más”: es <b>producir respuestas</b>. Lo que se evalúa es <b>escribir una justificación</b>, no reconocer una opción.</p>
         </div>
 
         <div class="callout key">
           <div class="callout-title">📋 Ya sabés la estructura del parcial — practicá ESO</div>
-          <p>Por los turnos anteriores, el modelo de datos viene en tres puntos: <b>(1)</b> armar el <b>DER de un
+          <p>En los parciales reales recientes, el modelo de datos viene en tres puntos: <b>(1)</b> armar el <b>DER de un
           servicio con justificación</b>; <b>(2)</b> te dan un <b>DER ya hecho de otro servicio</b> y hay que decir
           <b>si cumple las 3 formas normales</b>, sí o no, y explicar el problema <b>en dos renglones</b>; <b>(3)</b> un
           punto de <b>desnormalización</b>. Y arquitectura: <b>métricas y logs</b>, <b>circuit breaker</b>, <b>CDN,
@@ -31,7 +31,7 @@
           restricciones de equipo y plazo.</p>
           <p><b>Tenés los dos modelos armados con esa estructura exacta y resueltos:</b>
           <a class="inline" data-go="p2-m1-paquered">Modelo 1</a> y
-          <a class="inline" data-go="p2-m2-paquered-b">Modelo 2</a>, los dos <b>sobre tu contexto de lockers</b> y con
+          <a class="inline" data-go="p2-m2-paquered-b">Modelo 2</a>, los dos <b>sobre el mismo contexto de lockers</b> y con
           <b>tres servicios distintos cada uno</b> (son seis dominios resueltos), más el
           <a class="inline" data-go="p2-m2-voltared">Modelo 3</a> sobre otro contexto. <b>Son la práctica de mayor rendimiento
           que podés hacer ahora:</b> resolvelos en papel con el reloj corriendo antes de abrir las soluciones.</p>
@@ -57,12 +57,12 @@
           <tbody>
             <tr>
               <td><b>1 · 45 min<br>Datos: el núcleo</b></td>
-              <td>Es el tema con más puntos y el que tomaron hoy. Leé y, sin mirar, <b>escribí</b>: (a) las 3 formas normales en una línea cada una; (b) las 3 anomalías; (c) la diferencia entre desnormalizar <b>por consistencia</b> y <b>por performance</b>.</td>
+              <td>Es el tema con más puntos y el que más se repite en los parciales reales. Leé y, sin mirar, <b>escribí</b>: (a) las 3 formas normales en una línea cada una; (b) las 3 anomalías; (c) la diferencia entre desnormalizar <b>por consistencia</b> y <b>por performance</b>.</td>
               <td><a class="inline" data-go="p2-normalizacion">Formas Normales</a> · <a class="inline" data-go="p2-desnormalizacion">Desnormalización</a></td>
             </tr>
             <tr>
               <td><b>2 · 60 min<br>Hacer un DER y auditar otro</b></td>
-              <td><b>Con lápiz y papel</b>, resolvé los tres puntos de datos del <b>Modelo 1 (PaqueRed)</b> —tu contexto— <b>antes</b> de mirar la solución: el DER del servicio de envíos, la auditoría del DER dado contra las 3FN y el punto de desnormalización. Después compará y repetí con el <b>Modelo 2</b>, que tiene otros tres servicios del mismo contexto.</td>
+              <td><b>Con lápiz y papel</b>, resolvé los tres puntos de datos del <b>Modelo 1 (PaqueRed)</b> <b>antes</b> de mirar la solución: el DER del servicio de envíos, la auditoría del DER dado contra las 3FN y el punto de desnormalización. Después compará y repetí con el <b>Modelo 2</b>, que tiene otros tres servicios del mismo contexto.</td>
               <td><a class="inline" data-go="p2-m1-paquered">Modelo 1</a> · <a class="inline" data-go="p2-m2-paquered-b">Modelo 2</a> · <a class="inline" data-go="p2-der">DER paso a paso</a></td>
             </tr>
             <tr>
@@ -97,18 +97,18 @@
             </tr>
             <tr>
               <td><b>9 · 30 min<br>Cierre activo</b></td>
-              <td>Hacé el <a class="inline" data-go="p2-preguntas">banco de preguntas</a> completo y el punto de arquitectura de los dos modelos. Lo que falles, anotalo <b>a mano</b> en una hoja: esa hoja es tu repaso de mañana a la mañana (no vuelvas al sitio).</td>
+              <td>Hacé el <a class="inline" data-go="p2-preguntas">banco de preguntas</a> completo y el punto de arquitectura de los dos modelos. Lo que falles, anotalo <b>a mano</b> en una hoja: esa hoja es tu repaso de último momento (no vuelvas al sitio).</td>
               <td><a class="inline" data-go="p2-preguntas">Preguntas</a> · <a class="inline" data-go="p2-m1-paquered">Modelo 1</a></td>
             </tr>
             <tr>
               <td><b>10 · 10 min<br>Imprimir</b></td>
-              <td>Bajá el <a class="inline" data-go="p2-imprimible">resumen imprimible</a> en PDF y <b>dejalo impreso antes de dormir</b> (no a la mañana, cuando la impresora falla).</td>
+              <td>Bajá el <a class="inline" data-go="p2-imprimible">resumen imprimible</a> en PDF y <b>dejalo impreso con anticipación</b> (no a último momento, cuando puede fallar la impresora o la conexión).</td>
               <td><a class="inline" data-go="p2-imprimible">Imprimible</a></td>
             </tr>
           </tbody>
         </table></div>
         <div class="callout tip">
-          <p><b>Si sólo te quedan 3 horas:</b> <b>Modelo 1 completo</b> (es el parcial entero con tu contexto) +
+          <p><b>Si sólo te quedan 3 horas:</b> <b>Modelo 1 completo</b> (es un parcial entero resuelto) +
           bloques 1 y 3 + el imprimible. Son el 70% del puntaje.</p>
         </div>
 
@@ -164,7 +164,7 @@
           </tbody>
         </table></div>
 
-        <h2>Mañana, en el parcial</h2>
+        <h2>El día del parcial</h2>
         <div class="card">
           <ol>
             <li><b>Leé el enunciado completo antes de escribir nada</b> y marcá con lápiz las frases que disparan

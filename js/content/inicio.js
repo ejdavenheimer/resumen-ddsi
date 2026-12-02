@@ -53,6 +53,25 @@
         mapa[g].push(s);
       });
 
+      /* El mismo mapeo de grupo → recorrido que arma el menú lateral, para
+         que el índice de "Todo el contenido" se lea en el mismo orden. */
+      const RECORRIDOS = [
+        { label: "2º parcial — Modelado de datos y arquitectura distribuida", clase: "track-p2",
+          grupos: ["Apunte y guía (P2)", "Persistencia (P2)", "Arquitectura Web II (P2)",
+                   "Arquitecturas Distribuidas (P2)", "Exámenes reales resueltos (P2)",
+                   "Modelos de práctica (P2)", "Autoevaluación (P2)", "Para imprimir (P2)"] },
+        { label: "1er parcial — POO, patrones de diseño y arquitectura I", clase: "track-p1",
+          grupos: ["Fundamentos", "Diagramas UML", "Principios", "Patrones de Diseño",
+                   "Integración y comunicación", "Testing", "Práctica interactiva",
+                   "Parcial HIDRA (práctica)", "Finales resueltos", "Resumen imprimible"] },
+        { label: "Repaso rápido", clase: "track-general", grupos: ["Cheatsheets"] },
+      ];
+      const usados = {};
+      RECORRIDOS.forEach(function (t) { t.grupos.forEach(function (g) { usados[g] = true; }); });
+      const sueltos = grupos.filter(function (g) { return !usados[g]; });
+      if (sueltos.length) RECORRIDOS[RECORRIDOS.length - 1].grupos =
+        RECORRIDOS[RECORRIDOS.length - 1].grupos.concat(sueltos);
+
       el.innerHTML = `
         <div class="hero">
           <div class="kick">UTN.BA · FRBA · Plan 23</div>
@@ -62,57 +81,71 @@
              <b>examen escrito</b> (diagramar a mano, justificar, V/F, pseudocódigo) y parciales y finales
              resueltos paso a paso.</p>
           <div class="hero-stats">
-            <span>87 temas</span>
+            <span>${p.total} temas</span>
             <span>11 patrones</span>
             <span>43 casos del detector</span>
             <span>103 flashcards</span>
-            <span>2 resúmenes imprimibles</span>
-            <span>parciales y finales resueltos</span>
+            <span>exámenes reales resueltos</span>
+            <span>resúmenes imprimibles</span>
           </div>
         </div>
 
         <div class="aviso-escrito">
           <div class="emo">✍️</div>
-          <div><p><b>El parcial es ESCRITO.</b> Los ejemplos en Java están para que entiendas los conceptos (y por eso van
-          colapsados), pero la práctica del sitio apunta a lo que vas a hacer el día del examen:
+          <div><p><b>Los dos parciales son ESCRITOS.</b> Los ejemplos en Java están para entender los conceptos (y por
+          eso van colapsados), pero la práctica del sitio apunta a lo que se hace el día del examen:
           <b>diagramar a mano, justificar por escrito y responder teoría</b>. Cada patrón trae su guía de “cómo dibujarlo
           a mano” y su “justificación modelo”.</p></div>
         </div>
 
         <div class="big-progress">
           <div class="bp-head">
-            <b>Tu progreso</b>
+            <b>Progreso de esta sesión</b>
             <span>${p.hechos} de ${p.total} temas visitados · ${p.pct}%</span>
           </div>
           <div class="bp-bar"><i style="width:${p.pct}%"></i></div>
         </div>
 
-        <h2>¿Por dónde arranco?</h2>
+        <h2>¿Qué parcial estás viendo?</h2>
+        <p class="sub">El sitio cubre los dos parciales de la materia por separado. Elegí el tuyo para entrar directo
+           a su contenido.</p>
+        <div class="puertas">
+          <div class="puerta puerta-p2" data-go="p2-guia">
+            <div class="puerta-kick">2º parcial</div>
+            <h3>Modelado de datos y arquitectura</h3>
+            <p>Persistencia, formas normales, ORM, NoSQL, sesiones y clientes, escalabilidad, monolito/microservicios,
+               nube, integración y observabilidad.</p>
+            <div class="puerta-cta">Empezar por el plan de estudio →</div>
+          </div>
+          <div class="puerta puerta-p1" data-go="poo">
+            <div class="puerta-kick">1er parcial</div>
+            <h3>POO, UML y patrones de diseño</h3>
+            <p>Fundamentos de objetos, los 4 diagramas UML del programa, principios SOLID y los 11 patrones de diseño
+               con práctica para dibujarlos a mano.</p>
+            <div class="puerta-cta">Empezar por los fundamentos →</div>
+          </div>
+        </div>
+
         <div class="rutas">
-          <div class="ruta" data-go="p2-guia">
-            <div class="emo">🗄️</div>
-            <h3>Rindo el 2º parcial</h3>
-            <p>Modelado de datos, persistencia y arquitectura. Arrancá por el plan de estudio, que te dice en qué orden
-               ver cada tema y cuánto tiempo darle, y terminá imprimiendo el resumen.</p>
-            <div class="pasos">Plan de estudio → Formas normales → Desnormalización → DER → ORM → Arquitectura → Simulacro → Imprimible P2</div>
-          </div>
-          <div class="ruta" data-go="poo">
-            <div class="emo">🚀</div>
-            <h3>Voy desde cero</h3>
-            <p>No cursaste al día o querés entender de verdad. Empezá por los fundamentos y seguí el orden del menú: cada tema se apoya en el anterior.</p>
-            <div class="pasos">Fundamentos → Diagramas UML → Principios → Patrones → Integración → Testing → Práctica → Finales</div>
-          </div>
           <div class="ruta" data-go="cs-patrones">
             <div class="emo">🔁</div>
             <h3>Vengo a repasar</h3>
-            <p>Ya viste todo y querés fijar. Pasá por los cheatsheets, después metete de lleno en el detector de patrones y las flashcards.</p>
+            <p>Ya vi todo y quiero fijar. Cheatsheets primero, después el detector de patrones y las flashcards.</p>
             <div class="pasos">Cheatsheets → Detector → Flashcards</div>
           </div>
           <div class="ruta" data-go="resumen-imprimible">
-            <div class="emo">💧</div>
-            <h3>Parcial (5/8)</h3>
-            <p>Directo a lo que sirve: el resumen imprimible con todas las definiciones y soluciones, y los 3 modelos de parcial resueltos y descargables.</p>
-            <div class="pasos">Resumen imprimible → 3 modelos resueltos</div>
+            <div class="emo">📘</div>
+            <h3>Resumen del 1er parcial</h3>
+            <p>Todas las definiciones, patrones y justificaciones modelo del primer parcial en una sola página para
+               imprimir o guardar en PDF.</p>
+            <div class="pasos">Resumen imprimible (1er parcial)</div>
+          </div>
+          <div class="ruta" data-go="p2-fundamentos">
+            <div class="emo">📗</div>
+            <h3>Apunte del 2º parcial</h3>
+            <p>El material principal del segundo parcial: modelado de datos y arquitectura explicados desde cero, con
+               preguntas de autoevaluación y versión para imprimir.</p>
+            <div class="pasos">Apunte completo (2º parcial)</div>
           </div>
         </div>
 
@@ -131,15 +164,21 @@
         </div>
 
         <h2>Todo el contenido</h2>
-        ${grupos.map(function (g) {
-          return "<h3>" + g + "</h3><div class='idx-grid'>" +
-            mapa[g].map(function (s) {
-              return '<div class="idx-card" data-go="' + s.id + '">' +
-                "<b>" + (s.tag ? s.tag + " " : "") + s.title + "</b>" +
-                (s.resumen ? "<small>" + s.resumen + "</small>" : "") +
-                "</div>";
-            }).join("") +
-            "</div>";
+        <p class="sub">Organizado igual que el menú lateral. Tocá un título de grupo para desplegarlo.</p>
+        ${RECORRIDOS.map(function (track) {
+          const gruposTrack = track.grupos.filter(function (g) { return mapa[g]; });
+          if (!gruposTrack.length) return "";
+          return '<h3 class="track-head ' + track.clase + '">' + track.label + "</h3>" +
+            gruposTrack.map(function (g) {
+              return "<details class='idx-group'><summary>" + g + " <span class='idx-count'>" + mapa[g].length + "</span></summary><div class='idx-grid'>" +
+                mapa[g].map(function (s) {
+                  return '<div class="idx-card" data-go="' + s.id + '">' +
+                    "<b>" + (s.tag && s.title.indexOf(s.tag) !== 0 ? s.tag + " " : "") + s.title + "</b>" +
+                    (s.resumen ? "<small>" + s.resumen + "</small>" : "") +
+                    "</div>";
+                }).join("") +
+                "</div></details>";
+            }).join("");
         }).join("")}
 
         <h2>Cómo está armada cada página de patrón</h2>

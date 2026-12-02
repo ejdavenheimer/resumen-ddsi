@@ -11,7 +11,7 @@
     id: "p2-fundamentos",
     title: "📖 Apunte completo (empezá acá)",
     tag: "📖",
-    group: "Parcial 2 (práctica)",
+    group: "Apunte y guía (P2)",
     resumen: "El apunte principal: modelado de datos y arquitectura desde cero, con 26 preguntas de autoevaluación",
     keywords: ["fundamentos", "basico", "entender", "cliente servidor", "ip", "puerto", "dns", "http", "https", "request", "response", "api", "rest", "codigos de estado", "analogia", "entidad", "clave primaria", "clave foranea", "cardinalidad", "der", "formas normales", "1fn", "2fn", "3fn", "desnormalizacion", "snapshot", "orm", "hibernate", "impedance mismatch", "sql", "nosql", "persistencia", "escalar", "balanceador", "stateless", "jwt", "cache", "cdn", "cola", "broker", "idempotencia", "circuit breaker", "monolito", "microservicios", "gateway", "spa", "pwa", "seguridad", "hash", "tls", "metricas", "logs", "trazas", "slo", "atributos de calidad", "trade-off", "autoevaluacion"],
     render(el) {

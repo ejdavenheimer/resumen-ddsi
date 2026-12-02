@@ -1,6 +1,6 @@
 /* ============================================================
    P2 · Normalización: 1FN, 2FN, 3FN (+BCNF)
-   Tema tomado en el parcial del 17/11/2026 (evaluar un DER dado)
+   Tema recurrente en los parciales reales de 2026 (evaluar un DER dado)
    ============================================================ */
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
         <div class="page-head">
           <div class="page-kicker">Persistencia · 2º Parcial</div>
           <h1>Formas Normales</h1>
-          <p class="lead">En el parcial del 17/11 te daban un DER ya hecho y había que decir <b>si cumple las 3 formas normales, qué problema hay, en 2 renglones</b>. Esta página está armada para contestar exactamente eso.</p>
+          <p class="lead">En los parciales reales recientes dan un DER ya hecho y hay que decir <b>si cumple las 3 formas normales, qué problema hay, en 2 renglones</b>. Esta página está armada para contestar exactamente eso.</p>
         </div>
 
         <div class="callout key">

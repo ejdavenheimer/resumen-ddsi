@@ -9,7 +9,7 @@
     id: "p2-parcial-2026-martes",
     title: "⭐ Parcial 2026 · Martes (VoltaRed)",
     tag: "⭐",
-    group: "Parcial 2 (práctica)",
+    group: "Exámenes reales resueltos (P2)",
     resumen: "El parcial del turno martes resuelto: mismo esqueleto, dos puntos distintos",
     keywords: ["parcial 2026", "martes", "voltared", "estacion de carga", "cargador", "conector", "kwh", "der", "3fn", "sesion carga", "desnormalizacion", "saturacion", "pool de conexiones", "rollback", "jwt", "claims", "clave publica", "stateless"],
     render(el) {

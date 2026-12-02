@@ -53,6 +53,7 @@
               <li>Historial</li>
               <li>Vigencia</li>
               <li>Cómo armar un DER en 7 pasos</li>
+              <li>Cómo justificar una decisión</li>
             </ol>
           </div>
           <div>
@@ -384,6 +385,79 @@
         y atributos · 10 claves y cardinalidades · 10 supuestos y justificaciones. <b>Las justificaciones valen
         puntos propios</b>: un DER perfecto sin justificar pierde más que un DER aceptable bien justificado.</p>
         <p><b>Cuándo lo nombrás en el parcial:</b> no lo nombrás, lo <b>usás</b>. Es el guion.</p>
+
+        <h2>Cómo justificar una decisión, renglón por renglón</h2>
+        <p><b>Qué es:</b> una justificación no explica <b>qué</b> hiciste, explica <b>qué problema evita</b>. "Hago
+        tabla historial para mantener registro en el tiempo" dice qué hace la tabla; al corrector le interesa
+        <b>por qué la otra opción falla</b>.</p>
+        <p><b>Ejemplo:</b> un cerrajero que te cobra por cambiar una cerradura. Si te dice "cambié la cerradura", no
+        pagaste por eso: eso lo hace cualquiera. Le pagás por saber <b>qué pasaba si no la cambiaba</b> — que con la
+        llave vieja circulando, cualquiera entraba. La explicación que vale plata es siempre sobre el
+        <b>problema evitado</b>, nunca sobre la acción en sí.</p>
+        <p><b>La fórmula:</b></p>
+        <div class="callout key">
+          <p style="font-size:1.05em"><b>[Decisión] porque [lo que pide el enunciado]; si no, [qué se rompe].</b></p>
+        </div>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Mirá la decisión que tomaste en el DER (una entidad, un campo, un tipo de dato, una PK).</li>
+          <li>Preguntate <b>"¿qué pasaría si NO lo hiciera?"</b> Imaginá una operación concreta pasando por tu modelo
+          <b>sin</b> esa decisión, y mirá qué fila queda mal.</li>
+          <li>Lo que te contestes <b>es</b> la justificación. No hay que inventar nada más.</li>
+          <li>Atala a una frase del enunciado, si la hay. Si el enunciado no lo dice explícito, la regla general (1FN,
+          3FN, catálogo) también vale como "lo que pide".</li>
+        </ol>
+        <p class="mini"><b>Por qué cuesta en la práctica, aunque la fórmula sea simple:</b> la parte de "qué se
+        rompe" exige <b>simular mentalmente</b> una base de datos funcionando mal — no es memoria, es una pequeña
+        corrida mental. Bajo presión de reloj, el instinto es describir ("hago una tabla de...") porque es más
+        rápido que simular. Se entrena <b>haciendo la pregunta antes de dibujar</b>, no después: si te preguntás "¿qué
+        pasa si no lo hago?" <b>antes</b> de poner la entidad, la entidad sale de esa respuesta y ya no hay nada que
+        traducir al final.</p>
+
+        <h3>Los cinco "qué se rompe" que cubren casi todo</h3>
+        <p>No hace falta inventar una justificación distinta cada vez. En el 90% de los casos, lo que se rompe es uno
+        de estos cinco:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Si no lo hacés…</th><th>Se dispara con</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><b>Se pierde</b> (falta un historial)</td><td>"a lo largo del tiempo", "debe conocerse el estado que tuvo"</td><td>Una sola columna <code>estado</code> se pisa; al pasar de OCUPADO a LIBRE, el valor viejo desaparece para siempre.</td></tr>
+            <tr><td><b>Se repite y puede quedar distinto</b> (falta normalizar)</td><td>Columnas con el mismo prefijo, datos de un tercero repetidos</td><td><code>razon_social_remitente</code> en cada depósito: corregís uno y quedan 14 con el dato viejo.</td></tr>
+            <tr><td><b>No se puede representar</b> (falta una entidad o tabla intermedia)</td><td>"uno o más", "varios × varios"</td><td>Con una sola columna <code>franja</code>, un punto con dos franjas el mismo día no entra.</td></tr>
+            <tr><td><b>Se recalcula mal</b> (falta un snapshot)</td><td>"tal como se le informó", "auditable años después"</td><td>El comprobante referencia la tarifa por id; si la tarifa se corrige, el comprobante viejo cambia solo.</td></tr>
+            <tr><td><b>No se puede agregar sin tocar el esquema</b> (debería ser catálogo)</td><td>"de un catálogo", "tipo de"</td><td>Si el tipo de casillero es texto libre, agregar "XL" implica buscar y validar en código; como catálogo, es una fila nueva.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>El atajo mental:</b> cuando te trabes, no pienses "¿cómo justifico esto?" — pensá
+        "¿cuál de estos cinco verbos aplica acá?". Pasás de inventar una explicación desde cero a elegir de una lista
+        de cinco.</p>
+
+        <h3>Ejemplos resueltos con la fórmula (sobre PaqueRed)</h3>
+        <ul>
+          <li><b>HISTORIAL_ESTADO_CASILLERO con desde/hasta</b> — el enunciado pide el estado a lo largo del tiempo; una sola columna <code>estado</code> se sobrescribe y <b>se pierde</b> la historia.</li>
+          <li><b>TARIFA con <code>id_punto</code> nullable</b> — así <code>NULL</code> representa la tarifa general sin que haga falta una tabla aparte; si no, habría que <b>repetir</b> toda la lógica de franjas y precios en dos entidades distintas.</li>
+          <li><b>La tarifa del punto prevalece sobre la general</b> (se busca primero por punto y, si no hay, la de <code>NULL</code>) — así cada punto puede tener precio propio sin <b>duplicar</b> la tarifa general entera.</li>
+          <li><b>Precio solo en TARIFA</b>, no también en CASILLERO ni en PUNTO_RETIRO — si estuviera en más de un lugar, al cambiarlo habría que actualizar varios y <b>podrían quedar distintos</b>.</li>
+          <li><b>FRANJA_ACCESO con una fila por franja</b> — un día puede tener varias franjas; con columnas fijas (<code>franja1</code>, <code>franja2</code>) se <b>limita la cantidad</b> y además <b>no se puede representar</b> una cuarta franja sin tocar el esquema.</li>
+          <li><b>SERVICIO_COMPLEMENTARIO como catálogo + tabla intermedia</b> — es N:M (un servicio está en muchos puntos); sin la tabla intermedia, <b>no se puede representar</b> la relación.</li>
+          <li><b>MODULO con PK subrogada y N° de serie UNIQUE</b> — si el número de serie se corrige, con PK subrogada no hay que <b>propagar</b> el cambio a todas las FK que lo referencian.</li>
+          <li><b>TIPO_CASILLERO como catálogo</b> — las dimensiones y el peso máximo se escriben una vez por tipo; si no, se <b>repiten</b> en cada casillero y pueden quedar distintos.</li>
+          <li><b>Importes en DECIMAL, nunca FLOAT</b> — FLOAT redondea en binario y <b>genera diferencias</b> de centavos que no deberían existir en dinero.</li>
+          <li><b>vigente_hasta nullable</b> — <code>NULL</code> indica que la tarifa sigue vigente, sin <b>inventar</b> una fecha de fin falsa que después hay que mantener.</li>
+        </ul>
+
+        <h3>Las frases que funcionan (y las que nunca tenés que escribir)</h3>
+        <p>Cuando no sepas cómo arrancar la oración, usá alguna de estas:</p>
+        <ul>
+          <li>"…si no, <b>se pierde / se repite / se sobrescribe</b>…"</li>
+          <li>"…evita que <b>el mismo dato quede en dos lugares distintos</b>."</li>
+          <li>"…permite <b>agregar valores nuevos sin modificar el esquema</b>."</li>
+          <li>"…el enunciado pide [frase], y [la alternativa] <b>no lo cumple porque</b>…"</li>
+        </ul>
+        <p class="mini">Y las que <b>nunca</b> tenés que escribir, porque no explican nada: <b>"porque sí"</b>,
+        <b>"es lo lógico"</b>, <b>"es obvio"</b>, <b>"porque lo entendí así"</b>. Son justo las que la cátedra marca
+        como lo que resta puntos — ver la sección "Qué resta puntos" del parcial resuelto.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> en <b>cada</b> viñeta de justificación, siempre un renglón. Y
+        acordate: una justificación completa <b>es</b> el renglón — no hace falta más, y escribir de más no suma.</p>
 
         <h1 class="sec">Sección 2 · Las formas normales</h1>
         <p class="mini"><b>Para qué sirven:</b> son tres reglas que evitan guardar el mismo dato en dos lugares. Si el

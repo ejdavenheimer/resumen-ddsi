@@ -423,7 +423,7 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
             en una tabla <b>outbox</b>. O se confirman los dos o ninguno: imposible que quede un vuelo sin su
             reporte pendiente.</li>
             <li>Responde al instante. El dron queda libre.</li>
-            <li>Un publicador lee el outbox y publica en la cola.</li>
+            <li>Un <b>job programado</b> (tipo cron) lee el outbox y publica en la cola. Si hay <b>varios destinos</b> (organismo y pasarela), va <b>una cola por cada uno</b>, para que cada uno se reintente por separado y un reintento no repita el que ya salió.</li>
             <li>El worker consume y llama a la API del organismo.</li>
             <li>Si sale bien, <b>da el ACK</b> y el broker borra el mensaje.</li>
           </ol>
@@ -486,7 +486,8 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
             <tbody>
               <tr><td><b>Ficha de la base</b> (datos, horarios, habilitaciones)</td><td><b>Sí</b></td><td><b>1 a 24 h</b></td><td>"Cambia pocas veces por semana": muchísima lectura, casi nada de escritura.</td></tr>
               <tr><td><b>Tarifas vigentes</b></td><td><b>Sí</b></td><td><b>5 a 15 min + invalidación</b></td><td>Cambian una vez por mes pero "pueden corregirse en cualquier momento": el TTL acota, la invalidación elimina.</td></tr>
-              <tr><td><b>Drones disponibles por base</b></td><td><b>Sí, mínima</b></td><td><b>5 a 10 s</b></td><td>Cambia en segundos. Aun con 5 s se cortan decenas de miles de consultas por minuto. <b>Al reservar se revalida contra la fuente.</b></td></tr>
+              <tr><td><b>Drones disponibles por base</b></td><td><b>NO</b></td><td>—</td><td><b>Cambia en cuestión de segundos.</b> Refrescarla todo el tiempo es mucho procesamiento <b>sin ganancia real</b>, y con un TTL mayor el mapa mostraría como <b>disponible un dron ya en vuelo</b>. Se consulta siempre la <b>fuente de verdad</b>.</td></tr>
+              <tr><td><b>Validación de una reserva o un vuelo</b></td><td><b>NO</b></td><td>—</td><td>Siempre contra la fuente de verdad.</td></tr>
               <tr><td><b>Lista de bases del mapa</b> (id, nombre, coordenadas)</td><td><b>Sí</b></td><td><b>Horas, en CDN</b></td><td>Prácticamente estática y la pide todo el mundo: se sirve desde el borde.</td></tr>
               <tr><td><b>"Mis envíos"</b> y el código de seguimiento</td><td><b>NO</b></td><td>—</td><td><b>Dato del comercio y distinto por usuario</b>: no se gana nada (no se repite) y se arriesga una fuga. Respuesta marcada como privada y sin almacenamiento.</td></tr>
               <tr><td><b>Telemetría en vivo</b></td><td><b>NO</b></td><td>—</td><td>Cambia cada 5 s y es dato operativo de seguridad: una posición vieja es peor que ninguna.</td></tr>
@@ -555,7 +556,7 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
           microservicios</b>: es evitar que el volumen de telemetría tire abajo la operación transaccional.</p>
           <div class="callout key">
             <div class="callout-title">El trade-off, que es lo que cierra el punto</div>
-            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>time-to-market</b>, <b>resignando
+            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>eficiencia de desempeño</b>, <b>resignando
             escalado granular</b>: en temporada escalo todo aunque solo el Servicio II lo necesite. Lo acepto porque
             operar microservicios con este equipo cuesta más, y dejo los límites marcados. La excepción es la
             <b>ingesta de telemetría</b>, que separo desde el inicio por tener un perfil de carga incompatible con el

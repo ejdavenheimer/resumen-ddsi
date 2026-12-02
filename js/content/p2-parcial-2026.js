@@ -240,6 +240,17 @@
             puede cumplir 3FN. <b>Solución:</b> entidad <code>INTENTO_COBRO</code> (id, id_deposito FK, nro_intento,
             fecha, resultado), que además saca el límite de tres del esquema.</li>
           </ol>
+          <div class="callout key">
+            <div class="callout-title">Las otras observaciones que suman (la cátedra las lista)</div>
+            <ul>
+              <li><b><code>horas_guarda</code> es un dato derivado:</b> se calcula de <code>fecha_deposito</code> y <code>fecha_retiro</code>. Guardarlo es redundancia — salvo que se declare como desnormalización, o como parte del snapshot del punto 3.</li>
+              <li><b><code>EVENTO_CASILLERO</code> repite <code>id_casillero</code> e <code>id_punto</code>:</b> los dos son derivables desde <code>id_deposito</code>. Redundancia.</li>
+              <li><b><code>RESERVA</code> y <code>DEPOSITO</code> se referencian en los dos sentidos:</b> referencia circular, una de las dos sobra.</li>
+              <li><b>Tipos de dato mal elegidos:</b> fechas en <code>VARCHAR(30)</code> (impide comparar y ordenar) e importes en <code>FLOAT</code> (el redondeo binario genera diferencias en dinero: van en <code>DECIMAL(p,s)</code>).</li>
+            </ul>
+            <p class="mini">Las dos principales valen el punto; estas cuatro muestran que leíste el DER entero. Si te
+            alcanza el renglón, meté al menos la de los tipos de dato.</p>
+          </div>
           <p class="mini"><b>Cómo redactarlo en dos renglones, que es lo que piden:</b> "No. Razón social y rubro
           dependen de cuit_remitente, que no es clave — dependencia transitiva, va a una entidad COMERCIO. Además los
           tres cobro_intentoN son un grupo repetitivo que viola 1FN y deben ser la entidad INTENTO_COBRO."</p>
@@ -269,6 +280,9 @@
             actualizada por <b>eventos</b>, aceptando consistencia eventual.</li>
             <li>La integridad pasa a ser <b>responsabilidad de la aplicación</b>, no del motor.</li>
           </ul>
+          <p class="mini"><b>Y ojo:</b> lo mismo vale para las FK hacia <code>TRANSPORTISTA</code> (Servicio III) y hacia
+          <code>PUNTO_RETIRO</code> (Servicio I), que el enunciado no nombra pero están en el DER. Son <b>cinco</b>
+          referencias cruzadas, no tres.</p>
           <p class="mini"><b>Importante:</b> la FK de <code>EVENTO_CASILLERO</code> hacia <code>DEPOSITO</code>, y la
           de DEPOSITO hacia <code>RESERVA_CASILLERO</code>, <b>sí son correctas</b>: están dentro del Servicio II. No
           digas "ninguna FK es válida", porque es falso y se nota.</p>
@@ -427,8 +441,8 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
             transacción, escribe el aviso en una tabla <b>outbox</b>.</li>
             <li>Responde <b>al instante</b> al transportista: el locker abre y la operación termina. Ya no depende del
             proveedor.</li>
-            <li>Un publicador lee el outbox y <b>publica el mensaje</b> en la cola. (El outbox existe para que no pase
-            que se guarde el depósito y se pierda el aviso, o al revés.)</li>
+            <li>Un <b>job programado</b> (tipo cron, cada pocos segundos) lee el outbox y <b>publica el mensaje</b>. El outbox existe para que no pase que se guarde el depósito y se pierda el aviso, o al revés.</li>
+            <li><b>Una cola por canal</b>: <code>avisos.sms</code> y <code>avisos.email</code>, alimentadas desde un mismo <i>topic</i>. Así cada canal <b>se reintenta por separado</b>: si el SMS salió y el correo falló, el reintento <b>no reenvía el SMS</b>. Con una sola cola para los dos, cada reintento duplica el que ya había salido.</li>
             <li>El <b>worker</b> consume el mensaje y llama a la API REST del proveedor.</li>
             <li>Si sale bien, <b>da el ACK</b> y el broker borra el mensaje.</li>
           </ol>
@@ -500,7 +514,8 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
             <tbody>
               <tr><td><b>Ficha del punto</b> (datos, horarios, servicios, tipos de casillero)</td><td><b>Sí</b></td><td><b>1 a 24 h</b></td><td>Cambia "pocas veces por semana": es el caso ideal — muchísima lectura, casi nada de escritura. Un dato desactualizado unas horas no causa daño.</td></tr>
               <tr><td><b>Tarifas vigentes</b></td><td><b>Sí</b></td><td><b>5 a 15 min + invalidación explícita</b></td><td>Cambian una vez por mes, pero "pueden corregirse en cualquier momento": el TTL corto acota el daño y la invalidación lo elimina.</td></tr>
-              <tr><td><b>Casilleros libres por tipo</b></td><td><b>Sí, pero mínimo</b></td><td><b>5 a 10 s</b></td><td>Cambia en segundos. Con 5 s igual se cortan miles de consultas por minuto, y el usuario tolera ver un número con pocos segundos de atraso.</td></tr>
+              <tr><td><b>Casilleros libres por tipo</b></td><td><b>NO</b></td><td>—</td><td><b>Cambian en cuestión de segundos.</b> Para que la caché no muestre datos viejos habría que refrescarla todo el tiempo: mucho procesamiento (consultas a la BD más escrituras en la caché) <b>sin ganancia real</b>; y con un TTL mayor el mapa mostraría como <b>libre un casillero ya ocupado</b>. Se consulta siempre la <b>fuente de verdad</b>.</td></tr>
+              <tr><td><b>Validación de una reserva o un depósito</b></td><td><b>NO</b></td><td>—</td><td>Siempre contra la fuente de verdad: es una decisión operativa, no una lectura informativa.</td></tr>
               <tr><td><b>Lista de los 800 puntos del mapa</b> (id, nombre, coordenadas)</td><td><b>Sí</b></td><td><b>Horas, en CDN</b></td><td>Es prácticamente estática y la pide todo el mundo: se sirve desde el borde y ni toca el backend.</td></tr>
               <tr><td><b>"Mis retiros"</b> (datos personales + código de retiro)</td><td><b>NO</b></td><td>—</td><td><b>Dato personal y secreto, y distinto para cada usuario</b>: no se gana nada (no se repite entre usuarios) y se arriesga muchísimo. Se marca la respuesta como privada y sin almacenamiento, para que no quede en la CDN ni en proxies.</td></tr>
             </tbody>
@@ -608,8 +623,7 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
           aparte.</p>
           <div class="callout key">
             <div class="callout-title">El trade-off, que es lo que cierra el punto</div>
-            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>time-to-market</b> frente al tamaño del
-            equipo y el plazo, <b>resignando escalado granular</b>: en campañas escalo todo el monolito aunque solo el
+            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>eficiencia de desempeño</b> (sin latencia de red entre módulos), <b>resignando escalado granular</b>: en campañas escalo todo el monolito aunque solo el
             Servicio II lo necesite, lo que cuesta más infraestructura de la estrictamente necesaria. Lo acepto porque
             el costo de operar microservicios con 5 personas es mayor, y dejo los límites marcados para extraer
             primero el Servicio III."</p>
@@ -714,7 +728,7 @@ ALTER TABLE deposito ADD COLUMN horas_libres_aplicadas DECIMAL(6,2) NOT NULL;  -
             se usa.</li>
             <li><b>Portabilidad</b> — <i>capacidad de correr en distintos entornos sin rehacerla</i>. Un solo código
             para Android e iOS, frente a dos desarrollos separados en nativa.</li>
-            <li><b>Costo / time-to-market</b> — <i>esfuerzo y plazo de construcción</i>. Con 5 desarrolladores y 5
+            <li><b>Costo / eficiencia de desempeño</b> — <i>esfuerzo y plazo de construcción</i>. Con 5 desarrolladores y 5
             meses para <b>cuatro</b> clientes más tres módulos, mantener dos bases de código nativas no entra.</li>
           </ul>
           <p><b>Cómo funciona la sincronización, que es lo que suma:</b> cada operación offline se guarda localmente

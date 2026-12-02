@@ -389,8 +389,8 @@ ALTER TABLE sesion_carga ADD COLUMN descuento_plan_aplicado DECIMAL(5,2) NOT NUL
             escribe el cobro en una tabla <b>outbox</b>.</li>
             <li>Responde al instante: el conector se libera y la conductora se va. El cobro queda <b>pendiente</b>, con
             su estado visible en la app.</li>
-            <li>Un publicador lee el outbox y publica el mensaje en la cola. El outbox existe para que no pase que se
-            cierre la sesión y se pierda el cobro, o al revés.</li>
+            <li>Un <b>job programado</b> (tipo cron) lee el outbox y publica el mensaje. El outbox existe para que no pase que se cierre la sesión y se pierda el cobro, o al revés.</li>
+            <li>Si hubiera <b>varios canales o destinos</b>, va <b>una cola por canal</b>, para que cada uno se reintente por separado y un reintento no repita el que ya salió.</li>
             <li>El <b>worker</b> consume y llama a la API REST de la pasarela.</li>
             <li>Si sale bien, <b>da el ACK</b> y el broker borra el mensaje.</li>
           </ol>
@@ -447,7 +447,8 @@ ALTER TABLE sesion_carga ADD COLUMN descuento_plan_aplicado DECIMAL(5,2) NOT NUL
             <tbody>
               <tr><td><b>Ficha de la estación</b> (datos, horarios, servicios, tipos de conector)</td><td><b>Sí</b></td><td><b>1 a 24 h</b></td><td>"Cambia pocas veces por semana": muchísima lectura, casi nada de escritura. Unas horas de atraso no hacen daño.</td></tr>
               <tr><td><b>Tarifas vigentes</b></td><td><b>Sí</b></td><td><b>5 a 15 min + invalidación explícita</b></td><td>Cambian una vez por mes pero "pueden corregirse en cualquier momento": el TTL corto acota el daño, la invalidación lo elimina.</td></tr>
-              <tr><td><b>Disponibilidad de los conectores</b></td><td><b>Sí, mínima</b></td><td><b>5 a 10 s</b></td><td>Cambia en segundos. Aun con 5 s se cortan decenas de miles de consultas por minuto, y el usuario tolera ver un estado con pocos segundos de atraso. <b>Al llegar a la estación se revalida contra la fuente.</b></td></tr>
+              <tr><td><b>Disponibilidad de los conectores</b></td><td><b>NO</b></td><td>—</td><td><b>Cambia en cuestión de segundos.</b> Refrescarla todo el tiempo es mucho procesamiento <b>sin ganancia real</b>, y con un TTL mayor el mapa mostraría como <b>libre un conector ya ocupado</b>. Se consulta siempre la <b>fuente de verdad</b>.</td></tr>
+              <tr><td><b>Validación de una reserva o una sesión</b></td><td><b>NO</b></td><td>—</td><td>Siempre contra la fuente de verdad.</td></tr>
               <tr><td><b>Lista de las 1.200 estaciones</b> (id, nombre, coordenadas)</td><td><b>Sí</b></td><td><b>Horas, en CDN</b></td><td>Prácticamente estática y la pide todo el mundo: se sirve desde el borde y no toca el backend.</td></tr>
               <tr><td><b>"Mis cargas"</b> (datos personales del conductor)</td><td><b>NO</b></td><td>—</td><td><b>Dato personal y distinto por usuario</b>: no se gana nada porque no se repite entre usuarios, y se arriesga una fuga. Se marca la respuesta como privada y sin almacenamiento, para que no quede en CDN ni en proxies.</td></tr>
             </tbody>
@@ -532,8 +533,7 @@ ALTER TABLE sesion_carga ADD COLUMN descuento_plan_aplicado DECIMAL(5,2) NOT NUL
           propio y cifrado en reposo, aunque todavía no sea un proceso aparte.</p>
           <div class="callout key">
             <div class="callout-title">El trade-off, que es lo que cierra el punto</div>
-            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>time-to-market</b> frente al tamaño del
-            equipo y el plazo, <b>resignando escalado granular</b>: en los fines de semana largos escalo todo el
+            <p>"Elijo monolito modular priorizando <b>mantenibilidad</b> y <b>eficiencia de desempeño</b> (sin latencia de red entre módulos), <b>resignando escalado granular</b>: en los fines de semana largos escalo todo el
             monolito aunque solo el Servicio II lo necesite, lo que cuesta más infraestructura de la necesaria. Lo
             acepto porque operar microservicios con 6 personas en 4 meses cuesta más, y dejo los límites marcados para
             extraer primero el Servicio III."</p>

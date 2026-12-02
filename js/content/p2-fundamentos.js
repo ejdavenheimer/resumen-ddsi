@@ -77,6 +77,7 @@
             <h4>A4 · ORM y NoSQL</h4>
             <ol>
               <li>Persistencia (y DAO)</li>
+              <li>Qué se persiste y qué no</li>
               <li>ORM</li>
               <li>Impedance mismatch</li>
               <li>Herencia en Hibernate</li>
@@ -123,7 +124,9 @@
               <li>Sincrónico vs. asincrónico</li>
               <li>Cola y broker</li>
               <li>Pub/sub</li>
-              <li>Saga, Outbox y CDC</li>
+              <li>Saga</li>
+              <li>Coreografía vs. orquestación</li>
+              <li>Outbox y CDC</li>
               <li>Versionar la API</li>
               <li>Reintentos, idempotencia y DLQ</li>
               <li>Timeout y circuit breaker</li>
@@ -138,6 +141,7 @@
               <li>Monolito modular</li>
               <li>Microservicios</li>
               <li>SOA</li>
+              <li>Service Registry</li>
               <li>API Gateway</li>
             </ol>
           </div>
@@ -608,6 +612,35 @@
         que concentra el acceso a datos de una entidad: <code>CasilleroDAO</code> con <code>buscarPorId</code>,
         <code>guardar</code>, <code>borrar</code>. Sirve para que el resto del programa <b>no sepa</b> si atrás hay
         SQL, un archivo o una API: si cambiás el motor, tocás solo el DAO.</p>
+
+        <h2>Qué se persiste y qué no</h2>
+        <p><b>Qué es:</b> decidir cuáles de los objetos de tu modelo de dominio <b>van a la base</b> y cuáles viven
+        solo en memoria mientras el programa corre.</p>
+        <p><b>Ejemplo:</b> mudarte de casa. No llevás todo: llevás los muebles y la ropa (<b>lo que necesitás
+        recuperar</b>), tirás el ticket del supermercado de ayer (<b>se puede volver a calcular o ya no sirve</b>), y
+        la lista de qué caja va en qué camión la usás ese día y la tirás (<b>existe solo durante la operación</b>).
+        Guardar todo no es prolijo: es acumular.</p>
+        <p><b>La regla:</b> se persiste lo que hay que <b>recuperar después de apagar</b>, y lo que hay que poder
+        <b>auditar</b>. No se persiste lo que se puede <b>recalcular</b> ni lo que solo existe <b>durante</b> una
+        operación.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Se persiste</th><th>No se persiste</th></tr></thead>
+          <tbody>
+            <tr><td><b>Entidades</b>: tienen identidad y un ciclo de vida propio (Vuelo, Dron, Base)</td><td><b>Objetos de servicio sin estado</b>: calculadoras, validadores, estrategias — son <b>comportamiento</b>, no datos</td></tr>
+            <tr><td><b>Value objects</b>, pero <b>embebidos</b> en su entidad (Dirección como columnas del punto)</td><td><b>Derivados recalculables</b>: la edad si tenés la fecha de nacimiento, el subtotal si tenés las líneas</td></tr>
+            <tr><td><b>Historiales y estados en el tiempo</b>: el enunciado los pide explícitamente</td><td><b>Objetos de transporte</b> (DTO) y resultados intermedios de una operación</td></tr>
+            <tr><td><b>Snapshots</b> de valores que tienen que quedar congelados (el precio aplicado)</td><td><b>Datos cacheables</b>: viven en Redis, con TTL, no en la base</td></tr>
+            <tr><td><b>Lo que exige una norma o una auditoría</b>, aunque nunca se consulte</td><td><b>Lo que es dueño otro servicio</b>: se guarda el id, no la copia entera</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Las tres excepciones que conviene nombrar</b>, porque muestran criterio: (1) un derivado
+        <b>sí</b> se persiste cuando recalcularlo es caro y se consulta mucho — y entonces es una
+        <b>desnormalización por performance</b>, que hay que declarar; (2) un derivado <b>sí</b> se persiste cuando
+        su valor histórico debe quedar fijo — y entonces es una <b>desnormalización por consistencia</b>; (3) la
+        <b>jerarquía de clases</b> no se persiste tal cual: se mapea con una de las tres estrategias de herencia.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>es una pregunta fija del final.</b> La consigna de Persistencia
+        pide justificar tres cosas, siempre las mismas: <b>qué elementos del modelo es necesario persistir</b>, <b>cómo
+        resolvió los impedance mismatches</b> y <b>qué estructuras desnormalizó</b>. Esta es la primera.</p>
 
         <h2>ORM</h2>
         <p><b>Qué es:</b> una herramienta que traduce sola entre los <b>objetos</b> de tu programa y las <b>tablas</b>
@@ -1474,6 +1507,39 @@
         que toca varios ("reservar y cobrar", "confirmar pedido y descontar stock"). <b>Es el costo que hay que
         nombrar</b> al elegir microservicios: perdés la transacción.</p>
 
+        <h2>Coreografía vs. orquestación</h2>
+        <p><b>Qué es:</b> dos maneras de coordinar varios servicios. En la <b>orquestación</b> hay un jefe que va
+        diciendo qué hacer; en la <b>coreografía</b> no hay jefe y cada uno reacciona a lo que pasa.</p>
+        <p><b>Ejemplo:</b> una orquesta y una murga. En la <b>orquesta</b> el director marca cada entrada: el músico
+        mira al director, no a los demás. Es clarísimo quién manda y fácil de seguir — <b>pero si el director se
+        desmaya, se para todo</b>. En la <b>murga</b> nadie dirige: cada uno escucha el bombo y entra cuando le toca.
+        Sigue andando aunque falte alguien, pero <b>nadie tiene la foto completa</b> y es más difícil saber por qué
+        salió mal.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>Orquestación</th><th>Coreografía</th></tr></thead>
+          <tbody>
+            <tr><td>Cómo funciona</td><td>Un <b>orquestador</b> llama a cada servicio en orden y maneja los errores</td><td>Cada servicio <b>publica un evento</b> y los interesados reaccionan solos</td></tr>
+            <tr><td>Quién conoce el flujo</td><td>El orquestador, <b>en un solo lugar</b></td><td><b>Nadie</b>: está repartido entre todos</td></tr>
+            <tr><td>Acoplamiento</td><td>El orquestador conoce a todos los servicios</td><td><b>Mínimo</b>: no se conocen entre sí</td></tr>
+            <tr><td>Agregar un paso</td><td>Se modifica <b>el orquestador</b></td><td>Se suscribe un servicio nuevo, <b>sin tocar nada</b></td></tr>
+            <tr><td>Depurar</td><td><b>Fácil</b>: hay un log central del flujo</td><td><b>Difícil</b>: hay que juntar trazas de varios</td></tr>
+            <tr><td>Punto único de falla</td><td><b>Sí</b>, el orquestador</td><td><b>No</b></td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Qué cambia en la arquitectura si pasás de orquestación a coreografía</b> — que es como lo
+        preguntan: desaparece el componente orquestador y aparece un <b>broker de eventos</b> en el centro · las
+        llamadas HTTP sincrónicas se convierten en <b>eventos publicados</b> · la consistencia pasa a ser
+        <b>eventual</b> · <b>se vuelven obligatorias</b> las trazas distribuidas, porque sin un log central no hay
+        otra forma de reconstruir qué pasó · y las compensaciones de la Saga, que antes manejaba el orquestador,
+        ahora las dispara cada servicio al recibir un evento de fallo.</p>
+        <p><b>Cuándo usás cada una:</b> <b>orquestación</b> si el flujo es largo, tiene muchas condiciones o hay que
+        poder explicarlo y auditarlo (un alta con validaciones, un cobro con compensaciones).
+        <b>Coreografía</b> si son pocos pasos, independientes entre sí y querés sumar consumidores sin tocar nada
+        ("cuando se confirma el pedido, facturar, notificar y actualizar estadísticas").</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>sin modificar el servicio existente</b>" → coreografía ·
+        "<b>hay que poder seguir el estado del proceso</b>" → orquestación. Y aparece como pregunta directa en los
+        finales: "<b>qué cambios arquitectónicos se producirían al usar coreografía en lugar de orquestación</b>".</p>
+
         <h2>Outbox y CDC: que el dato y el mensaje no se separen</h2>
         <p><b>Qué es:</b> dos formas de garantizar que, si guardás algo en la base <b>y</b> tenés que avisarlo por un
         mensaje, <b>pasen las dos cosas o ninguna</b>.</p>
@@ -1657,6 +1723,31 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>integrar sistemas existentes de distintas áreas</b>",
         "<b>reutilizar servicios en varios productos</b>", "<b>ERP y sistemas legados</b>". Si el enunciado habla de
         <b>una</b> aplicación que tiene que escalar, la respuesta no es SOA.</p>
+
+        <h2>Service Registry (registro de servicios)</h2>
+        <p><b>Qué es:</b> una libreta donde cada instancia se <b>anota al arrancar</b>, para que las demás sepan
+        dónde encontrarla sin tener las direcciones escritas a mano.</p>
+        <p><b>Ejemplo:</b> la cartelera de un consultorio médico. Los médicos no tienen consultorio fijo: al llegar,
+        cada uno <b>se anota</b> en la cartelera con el número de sala donde está hoy. El paciente mira la cartelera,
+        no una lista impresa el año pasado. Si un médico falta, su línea desaparece y nadie lo manda a una sala
+        vacía.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Cada instancia, al arrancar, <b>se registra</b> con su dirección y puerto en el registro (Eureka, Consul).</li>
+          <li>Manda cada tanto una señal de vida; si deja de mandarla, el registro <b>la da de baja</b>.</li>
+          <li>El API Gateway —o el propio cliente— <b>consulta el registro</b> para saber qué instancias hay vivas.</li>
+          <li>Elige una y le manda el pedido. El <b>balanceo lo hace el gateway o el cliente</b>, no necesariamente un balanceador aparte.</li>
+        </ol>
+        <p><b>Pros:</b> las instancias se suman y se quitan <b>sin reconfigurar nada</b> <i>(escalabilidad)</i> · las
+        caídas se detectan solas <i>(disponibilidad)</i> · nadie tiene direcciones fijas escritas
+        <i>(mantenibilidad)</i>.</p>
+        <p><b>Contras:</b> es <b>otro componente</b> que puede caerse → se mitiga replicándolo y cacheando el
+        registro en cada cliente · agrega complejidad que un sistema chico no necesita.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> <b>si en el diagrama proponés microservicios, va el Service
+        Registry.</b> Es lo que la cátedra espera ver y casi nadie dibuja. Y el matiz que suma: con microservicios,
+        <b>si además dibujás un balanceador tenés que justificarlo</b>, porque el balanceo lo puede hacer el gateway
+        consultando el registro. El <b>balanceador delante de N instancias</b> es el dibujo del <b>monolito
+        modular</b>.</p>
 
         <h2>API Gateway</h2>
         <p><b>Qué es:</b> una <b>única puerta de entrada</b> delante de todos tus servicios.</p>
@@ -2266,6 +2357,8 @@
           <li><b>CDN</b>, si hay estáticos, imágenes o mapas.</li>
           <li><b>Balanceador</b>, con <code>HTTPS 443</code> y la mención de los <b>health checks</b>.</li>
           <li><b>API Gateway</b>, si hay más de un servicio: es donde se <b>valida el JWT</b>.</li>
+          <li><b>Service Registry</b> (Eureka, Consul) <b>si proponés microservicios</b>. Con monolito modular no va: ahí va el <b>balanceador delante de las N instancias</b>.</li>
+          <li><b>BFF</b> (un backend por tipo de cliente), opcional, si los clientes necesitan datos muy distintos.</li>
           <li><b>Instancias de aplicación</b>, con el <b>xN</b> escrito y la palabra <b>autoescalado</b> si hay picos.</li>
           <li><b>Caché</b> (Redis) como componente aparte, no como una nube al costado.</li>
           <li><b>Broker</b> y <b>worker</b>, si hay algo asincrónico. Más la <b>DLQ</b>.</li>
@@ -2279,6 +2372,28 @@
         punto que regalás.</p>
 
         <h1 class="sec">Sección 15 · Atributos de calidad: el idioma del parcial</h1>
+
+        <div class="callout warn">
+          <div class="callout-title">Leé esto antes que nada: qué NO es un atributo de calidad</div>
+          <p>La cátedra lo dejó por escrito al corregir el parcial 2026: <b>"NO se tomó como válido nada que no sea un
+          atributo de calidad de la ISO"</b>. Y nombró tres que <b>no</b> lo son y que todo el mundo usa:</p>
+          <ul>
+            <li><b>"Time to market"</b> o "tiempo de salida" → <b>NO es atributo de calidad.</b></li>
+            <li><b>El costo</b> → <b>NO es atributo de calidad.</b></li>
+            <li><b>"Es lo más moderno"</b> → obviamente no.</li>
+          </ul>
+          <p>El <b>tamaño del equipo</b> y el <b>plazo</b> tampoco lo son: son <b>datos del contexto</b>. Se
+          consideran y se mencionan, pero <b>no reemplazan</b> a los atributos. Si tu justificación de arquitectura
+          dice "elijo monolito porque somos 6 y tenemos 4 meses", <b>no justificaste con atributos de calidad</b> y
+          ese punto se va.</p>
+          <p><b>Cómo se dice bien:</b> "priorizo la <b>mantenibilidad</b> <i>(facilidad para modificar el sistema)</i>,
+          que con un equipo chico y un plazo corto es el atributo determinante, y la <b>eficiencia de desempeño</b>
+          <i>(sin latencia de red entre módulos)</i>, resignando <b>escalabilidad</b> y <b>disponibilidad</b>". El
+          equipo y el plazo aparecen como <b>evidencia</b>, no como el atributo.</p>
+          <p class="mini"><b>Y siempre definí el atributo entre paréntesis</b>, aunque te parezca obvio. El enunciado
+          dice "justifique con al menos tres atributos de calidad <b>(defínalos)</b>": la definición vale puntos
+          propios.</p>
+        </div>
 
         <h2>Qué es un atributo de calidad</h2>
         <p><b>Qué es:</b> una característica de <b>cómo</b> funciona el sistema, no de <b>qué</b> hace. "Registrar un
@@ -2315,10 +2430,14 @@
             <tr><td><b>Portabilidad</b></td><td>Si corre en distintos entornos</td><td>"equipos viejos", "Android y iPhone"</td><td>Cliente liviano, PWA, contenedores</td></tr>
             <tr><td><b>Consistencia</b></td><td>Si todos ven el mismo dato</td><td>"el stock no puede quedar mal"</td><td>Transacción en una sola base, normalizar; si cruza servicios, Saga</td></tr>
             <tr><td><b>Tolerancia a fallos</b></td><td>Si sigue andando cuando algo se rompe</td><td>"un servicio externo falla seguido"</td><td>Timeout, reintentos, circuit breaker, cola, DLQ</td></tr>
-            <tr><td><b>Costo</b></td><td>Plata y tiempo de equipo</td><td>"presupuesto limitado", "4 meses"</td><td>Monolito, nube con autoescalado, servicios administrados</td></tr>
+            <tr><td><b>Eficiencia de desempeño</b></td><td>Cuántos recursos consume para el trabajo que hace</td><td>"la base está al 80% de CPU", "sin latencia de red"</td><td>Caché, índices, monolito (llamadas en proceso), autoescalado</td></tr>
+            <tr><td><b>Reusabilidad</b></td><td>Si un componente sirve en otros sistemas</td><td>"podría reutilizarse en otros productos"</td><td>Servicio aparte con API propia y contrato estable</td></tr>
+            <tr><td><b>Fiabilidad</b></td><td>Que funcione correctamente durante el tiempo esperado</td><td>"no se puede perder ningún evento"</td><td>Cola durable, reintentos, idempotencia, DLQ</td></tr>
             <tr><td><b>Observabilidad</b></td><td>Si se puede saber qué pasa adentro</td><td>"detectar problemas", "diagnosticar"</td><td>Métricas (4 señales), logs centralizados, trazas, alertas</td></tr>
           </tbody>
         </table></div>
+
+        <p class="mini"><b>Sobre el costo y el plazo:</b> son <b>restricciones del proyecto</b>, no atributos. Van en la frase como el <b>precio</b> que pagás ("acepto el costo de duplicar la infraestructura"), nunca como la <b>razón</b> de la decisión. La razón siempre es un atributo.</p>
 
         <h2>Los seis compromisos que hay que saber de memoria</h2>
         <p><b>Qué es:</b> un <b>compromiso</b> (<i>trade-off</i>) es lo que resignás al mejorar otra cosa. No existe la

@@ -106,6 +106,15 @@
           <div class="bp-bar"><i style="width:${p.pct}%"></i></div>
         </div>
 
+        <div class="callout key no-print">
+          <div class="callout-title">🖨️ Qué imprimir para el recu</div>
+          <p>Imprimí los <b>dos apuntes completos</b> (no los "resúmenes imprimibles" viejos, les faltaban cosas):
+          <b>Apunte completo (1er parcial)</b> — Dominio y Arquitectura I — y <b>Apunte completo (2º parcial)</b> —
+          Datos y Arquitectura II. El recu toma las 4 secciones, así que hacen falta los dos. Sumale los modelos de
+          práctica resueltos (BiciMar, RenoRed, PaqueRed, VoltaRed) como ejercicios ya resueltos, pero esos son
+          práctica aparte, no reemplazan la teoría de los apuntes.</p>
+        </div>
+
         <h2>¿Qué parcial estás viendo?</h2>
         <p class="sub">El sitio cubre los dos parciales de la materia por separado. Elegí el tuyo para entrar directo
            a su contenido.</p>

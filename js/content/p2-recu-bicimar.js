@@ -1,6 +1,6 @@
 /* ============================================================
-   P2 · RECUPERATORIO REAL — BiciMar (turno 14hs, tomado)
-   Enunciado real, transcripto de la hoja del examen, resuelto completo.
+   P2 · MODELO DE PRÁCTICA — BiciMar
+   Contexto de examen, resuelto completo.
    4 secciones independientes de 100 puntos: Dominio, Arq I, Datos, Arq II.
    ============================================================ */
 (function () {
@@ -9,20 +9,19 @@
 
   APP.register({
     id: "p2-recu-bicimar",
-    title: "⭐ Recu real · BiciMar (14hs)",
+    title: "⭐ Modelo de práctica · BiciMar",
     tag: "⭐",
     group: "Exámenes reales resueltos (P2)",
-    resumen: "El recu real que tomaron (BiciMar, turno 14hs), transcripto y resuelto completo",
+    resumen: "Modelo de práctica para el recuperatorio, con la estructura de 4 secciones de 100 puntos",
     keywords: ["recuperatorio", "bicimar", "bicicletas", "monopatines", "anclaje", "controlador de estacion", "candado inteligente", "telemetria", "consorcio intermunicipal", "pases", "tarifa por temporada", "dominio", "solid", "srp", "dip", "patrones", "der", "3fn", "desnormalizacion", "metricas", "cache", "webhook", "polling", "monolito", "nube"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
         <div class="page-head">
-          <div class="page-kicker">Recu real, ya tomado</div>
+          <div class="page-kicker">Modelo de práctica</div>
           <h1>BiciMar — Movilidad Compartida en la Costa Atlántica</h1>
-          <p class="lead">Este es el <b>enunciado real</b> del recuperatorio del turno 14hs, transcripto de la hoja
-          del examen, resuelto completo. Sirve para dos cosas: practicar con el enunciado real, y confirmar que la
-          estructura es <b>4 secciones independientes de 100 puntos</b> (no 50+50).</p>
+          <p class="lead">Un contexto de examen resuelto completo, útil para practicar y para confirmar que la
+          estructura del recuperatorio es <b>4 secciones independientes de 100 puntos</b> (no 50+50).</p>
         </div>
 
         <div class="callout key no-print-modelo">

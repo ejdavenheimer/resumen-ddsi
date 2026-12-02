@@ -1,6 +1,6 @@
 /* ============================================================
    P2 · RECUPERATORIO — RenoRed (drones). Enunciado armado + resuelto.
-   Estructura real confirmada contra un recu tomado (BiciMar, 14hs):
+   Estructura confirmada contra un modelo de práctica real (BiciMar):
    4 SECCIONES INDEPENDIENTES de 100 puntos cada una (Dominio, Arq I,
    Datos, Arq II), mínimo 55 ("Regular") para aprobar CADA una.
    ============================================================ */
@@ -22,7 +22,7 @@
           <div class="page-kicker">Simulacro de recuperatorio</div>
           <h1>RenoRed — entregas con drones</h1>
           <p class="lead">Un contexto real de examen, con el enunciado <b>armado en el molde exacto</b> del
-          recuperatorio y resuelto. La estructura está <b>verificada contra un recu real</b> (BiciMar, turno 14hs):
+          recuperatorio y resuelto. La estructura está <b>verificada contra un modelo real</b> (BiciMar):
           <b>cuatro secciones de 100 puntos</b>, independientes entre sí.</p>
         </div>
 
@@ -111,7 +111,7 @@
           <div class="callout-title">¿Se parece a PaqueRed o a VoltaRed? A los dos — y trae algo nuevo</div>
           <p>El modelado de datos de los dos parciales de 2026 es el <b>mismo molde</b> (catálogos, tarifa con
           vigencia, grupo repetitivo de cobros, FK cruzada entre servicios). En arquitectura, en cambio, cada parcial
-          tuvo <b>una</b> variante distinta en dos puntos — y el recu real que se tomó combinó <b>las dos</b> en vez de
+          tuvo <b>una</b> variante distinta en dos puntos — y el modelo real combinó <b>las dos</b> en vez de
           elegir una, además de sumar una variante nueva de la tabla de métricas. Por eso el Punto 4 de esta página
           trae <b>las tres variantes</b> de la tabla de métricas, y el punto final pide <b>sesiones/token y tipo de
           cliente juntos</b>, no uno solo.</p>

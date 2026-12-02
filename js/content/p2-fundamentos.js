@@ -2187,8 +2187,8 @@
           <li>Que las cuatro señales se muevan <b>en el mismo sentido y al mismo tiempo</b> es la pista: un sistema que mejora de verdad no deja de recibir trabajo.</li>
           <li>Si no llegan los pedidos, la falla está <b>aguas arriba</b> del servicio: DNS, balanceador, un certificado vencido, un cambio de red o de firewall, o la app del cliente.</li>
         </ol>
-        <p><b>Por qué no suena ninguna alarma:</b> porque las alarmas clásicas se configuran sobre <b>umbrales
-        superiores</b> ("latencia &gt; 2 s", "errores &gt; 1%", "CPU &gt; 80%") y acá <b>todo está bajando</b>. Para
+        <p><b>Por qué no suena ninguna alarma:</b> porque las alarmas clásicas usan un <b>umbral estático
+        superior</b> ("latencia &gt; 2 s", "errores &gt; 1%", "CPU &gt; 80%") y acá <b>todo está bajando</b>. Para
         detectarlo hacen falta otras dos cosas:</p>
         <ul>
           <li>Una alarma de <b>umbral inferior</b> o, mejor, de <b>desvío respecto de la línea base</b>: comparar con el mismo día y hora de la semana anterior. Es detección de <b>anomalía</b>, no de umbral.</li>
@@ -2232,7 +2232,7 @@
               <tr><td>¿Es problema de demanda?</td><td>No: <b>no llega demanda</b></td><td>No: <b>la demanda es la misma</b></td></tr>
               <tr><td>Dónde está la falla</td><td><b>Aguas arriba</b>: red, DNS, balanceador, certificado, el cliente</td><td><b>Adentro</b>: el servicio o la base</td></tr>
               <tr><td>Qué señal lo delata</td><td><b>Tráfico</b></td><td><b>Saturación</b> (anticipa)</td></tr>
-              <tr><td>Por qué no sonó la alarma</td><td>Los umbrales son <b>superiores</b> y todo baja</td><td>Sí debería sonar, si hay alarma de saturación; si no la hay, solo se entera el usuario</td></tr>
+              <tr><td>Por qué no sonó la alarma</td><td>El umbral es <b>estático superior</b> y todo baja</td><td>Sí debería sonar, si hay alarma de saturación; si no la hay, solo se entera el usuario</td></tr>
               <tr><td>Primera acción</td><td>Prueba sintética desde afuera, revisar el borde</td><td><b>Rollback</b> del despliegue, después trazas</td></tr>
             </tbody>
           </table></div>
@@ -2257,6 +2257,25 @@
           <li>La alerta dice <b>qué está mal para el usuario</b>, no qué número se movió: "el 5% de los pagos está fallando" es útil; "el procesador está al 80%" no.</li>
           <li>Cada alerta tiene algo <b>para hacer</b>. Si no hay nada que hacer, no es una alerta: es un gráfico.</li>
         </ol>
+        <div class="callout key">
+          <div class="callout-title">Los tres tipos de umbral, que es donde más confunden</div>
+          <p>No todas las alarmas vigilan lo mismo. Hay tres variantes, y el parcial las nombra con estos términos
+          exactos:</p>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>Tipo</th><th>Qué vigila</th><th>Sirve para</th><th>No sirve para</th></tr></thead>
+            <tbody>
+              <tr><td><b>Umbral estático superior</b><br/>(el más común — el "umbral general")</td><td>Que la métrica <b>no supere</b> un número fijo: "errores &gt; 5%", "latencia &gt; 2 s", "CPU &gt; 80%"</td><td>Errores, latencia, saturación: todo lo que es malo cuando <b>sube</b></td><td>Detectar que <b>algo dejó de llegar</b>: si el tráfico cae, nada sube, así que nunca se dispara</td></tr>
+              <tr><td><b>Umbral estático inferior</b><br/>(el "umbral mínimo")</td><td>Que la métrica <b>no caiga por debajo</b> de un número fijo: "tráfico &lt; 100 sol/min en horario operativo"</td><td>Tráfico, pedidos por minuto: todo lo que es malo cuando <b>baja</b></td><td>Negocios con tráfico naturalmente variable (de madrugada un umbral fijo dispara falsas alarmas)</td></tr>
+              <tr><td><b>Detección de anomalía / tendencia</b><br/>(no es un número fijo)</td><td>Que la métrica <b>se desvíe de su propio comportamiento histórico</b>: "tráfico 50% por debajo del mismo horario la semana pasada"</td><td>Cualquier métrica con un patrón que varía por hora/día (tráfico de un e-commerce, por ejemplo)</td><td>Nada en particular; es más cara de implementar, por eso no es la default</td></tr>
+            </tbody>
+          </table></div>
+          <p class="mini"><b>Por qué importa la distinción:</b> casi todas las alarmas que armás por default son
+          <b>umbral estático superior</b>, y es la única que <b>no</b> detecta una caída de tráfico — porque una caída
+          nunca "supera" nada. Para el caso de "cayó el tráfico y nadie se entera" hacen falta las otras dos: un
+          <b>umbral mínimo</b> (rápido de poner, pero rígido) o, mejor, <b>detección de anomalía</b> contra la línea
+          base histórica (más robusto, porque un sábado y un lunes no tienen el mismo tráfico "normal").</p>
+        </div>
+
         <p><b>Pros:</b> te enterás antes que el usuario <i>(disponibilidad)</i> · baja el tiempo de reparación
         <i>(confiabilidad)</i>.</p>
         <p><b>Contras:</b> <b>la fatiga de alertas</b>: demasiadas y se ignoran todas → se mitiga con pocas alertas,

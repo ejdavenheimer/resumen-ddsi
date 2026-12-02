@@ -11,8 +11,8 @@
     title: "🔥 Recu · RenoRed (drones)",
     tag: "🔥",
     group: "Parcial 2 (práctica)",
-    resumen: "El contexto del recu, con el enunciado armado en el molde de la cátedra y resuelto",
-    keywords: ["recuperatorio", "renored", "dron", "drone", "base operativa", "telemetria", "controlador de base", "autoridad aeronautica", "offline", "series de tiempo", "der", "3fn", "desnormalizacion", "metricas", "cola", "idempotencia", "cache", "monolito", "despliegue"],
+    resumen: "El contexto del recu con los 4 pilares resueltos: datos, arquitectura II, dominio y arquitectura I",
+    keywords: ["recuperatorio", "renored", "dron", "drone", "base operativa", "telemetria", "controlador de base", "autoridad aeronautica", "offline", "series de tiempo", "dominio", "patrones", "state", "strategy", "adapter", "solid", "capas", "api rest", "secuencia", "der", "3fn", "desnormalizacion", "metricas", "cola", "idempotencia", "cache", "monolito", "despliegue"],
     render(el) {
       el.classList.add("modelo-print");
       el.innerHTML = `
@@ -20,8 +20,9 @@
           <div class="page-kicker">Recuperatorio · lo que rendís</div>
           <h1>RenoRed — entregas con drones</h1>
           <p class="lead">El contexto real del recu, con el enunciado <b>armado en el molde exacto</b> de los dos
-          parciales de 2026 y resuelto. Cubre los dos temas que vas a rendir: <b>Modelado de Datos</b> y
-          <b>Arquitectura Parte II</b>.</p>
+          parciales de 2026 y resuelto. Cubre los <b>cuatro pilares</b> que toma el recu: Modelado de Datos,
+          Arquitectura Parte II, <b>Modelo de Dominio</b> y <b>Arquitectura Parte I</b> — los dos primeros son los
+          que rendís vos, y van primero.</p>
         </div>
 
         <div class="callout key no-print-modelo">
@@ -674,6 +675,245 @@ ALTER TABLE vuelo ADD COLUMN descuento_plan_aplicado DECIMAL(5,2)  NOT NULL;
           <b>refresh token</b> guardado del lado del servidor y por lo tanto revocable. Y para el Controlador de Base
           hay un matiz: como puede estar horas sin conexión, necesita un token de <b>vida más larga</b> o
           credenciales de dispositivo, aceptando explícitamente ese riesgo mayor.</p>
+        </details>
+
+        <h1 class="sec">Punto 3 · Modelo de Dominio</h1>
+        <p class="mini"><b>No lo rendís vos</b>, pero va completo porque el recu lo toma y porque varias decisiones de
+        acá se defienden con lo mismo que usás en datos y arquitectura.</p>
+
+        <h2>Diagrama de clases</h2>
+        <div class="card">
+          <p>Modele el dominio de la operación de vuelo: autorización de despegue y aterrizaje, cálculo del importe
+          y reporte al organismo. Aplique y <b>justifique</b> los patrones que correspondan.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — clases y patrones</summary>
+          ${APP.uml(`classDiagram
+    class Vuelo {
+      -codigoSeguimiento
+      -despegue
+      -aterrizaje
+      -kmRecorridos
+      -EstadoVuelo estado
+      +autorizarDespegue()
+      +registrarAterrizaje()
+      +calcularImporte() Importe
+      +cambiarEstado(EstadoVuelo)
+    }
+    class EstadoVuelo {
+      <<interface>>
+      +autorizarDespegue(Vuelo)
+      +registrarAterrizaje(Vuelo)
+      +puedeCancelar() bool
+    }
+    class Planificado
+    class EnVuelo
+    class Entregado
+    class Abortado
+    class CalculoTarifa {
+      <<interface>>
+      +calcular(Vuelo) Importe
+    }
+    class TarifaPorZona
+    class TarifaNocturna
+    class TarifaPico
+    class Descuento {
+      <<interface>>
+      +aplicar(Importe) Importe
+    }
+    class DescuentoPorPlan
+    class RecargoPorClima
+    class ReporteOrganismo {
+      <<interface>>
+      +reportar(Vuelo)
+    }
+    class AdapterAutoridadAeronautica
+    class Dron {
+      -matricula
+      -autonomiaMinutos
+      -cargaMaximaKg
+      +puedeVolar(Vuelo) bool
+    }
+    class Bateria {
+      -ciclosUsados
+      +estaApta() bool
+    }
+    class ControladorBase {
+      +autorizar(Vuelo) bool
+      +encolarSiSinConexion(Evento)
+    }
+    EstadoVuelo <|.. Planificado
+    EstadoVuelo <|.. EnVuelo
+    EstadoVuelo <|.. Entregado
+    EstadoVuelo <|.. Abortado
+    Vuelo --> EstadoVuelo : state
+    CalculoTarifa <|.. TarifaPorZona
+    CalculoTarifa <|.. TarifaNocturna
+    CalculoTarifa <|.. TarifaPico
+    Vuelo --> CalculoTarifa : strategy
+    Descuento <|.. DescuentoPorPlan
+    Descuento <|.. RecargoPorClima
+    CalculoTarifa --> Descuento : decorator
+    ReporteOrganismo <|.. AdapterAutoridadAeronautica
+    Vuelo --> ReporteOrganismo
+    Dron "1" --> "1..*" Bateria
+    Vuelo --> Dron
+    ControladorBase --> Vuelo`, "Dominio del vuelo")}
+
+          <h3>Los patrones, con la justificación que se corrige</h3>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>Patrón</th><th>Dónde</th><th>Por qué, atado al enunciado</th></tr></thead>
+            <tbody>
+              <tr><td><b>State</b></td><td><code>EstadoVuelo</code></td><td>El vuelo <b>cambia de comportamiento</b> según su estado: planificado puede despegar, en vuelo solo puede aterrizar o abortar, entregado no puede nada. Sin State, esto es un <code>switch</code> gigante repetido en cada método. Lo mismo vale para el estado del <b>dron</b>.</td></tr>
+              <tr><td><b>Strategy</b></td><td><code>CalculoTarifa</code></td><td>El precio se calcula <b>distinto</b> según tipo de zona y franja horaria. Agregar una franja nueva es <b>agregar una clase</b>, no modificar el cálculo: eso es <b>abierto/cerrado</b>.</td></tr>
+              <tr><td><b>Decorator</b></td><td><code>Descuento</code> / <code>RecargoPorClima</code></td><td>Los ajustes sobre el importe se <b>combinan</b>: descuento por plan más recargo por clima más lo que venga. Con herencia harías una clase por combinación; con Decorator los envolvés en cadena.</td></tr>
+              <tr><td><b>Adapter</b></td><td><code>AdapterAutoridadAeronautica</code></td><td><b>El patrón estrella de este enunciado.</b> La API del organismo "no puede modificarse" y habla su propio formato. El Adapter traduce entre tu dominio y el de ellos, y el resto del sistema depende de la <b>interfaz</b> <code>ReporteOrganismo</code>, no del organismo. Si mañana cambia la API, tocás una clase.</td></tr>
+              <tr><td><b>Command</b></td><td>Órdenes al dron</td><td>Despegar, aterrizar y abortar como objetos permite <b>encolarlas</b> — que es exactamente lo que necesita el Controlador de Base cuando no hay conexión — y además registrarlas para auditoría.</td></tr>
+              <tr><td><b>Observer</b></td><td>Telemetría</td><td>Cada lectura dispara varios interesados (tablero, alertas, estadísticas) que <b>no se conocen entre sí</b>. Agregar un consumidor nuevo no toca al emisor.</td></tr>
+              <tr><td><b>Template Method</b></td><td>Proceso de autorización</td><td>Los pasos son siempre los mismos (verificar habilitación, batería, clima, espacio aéreo) pero alguno varía según el tipo de zona. El esqueleto queda fijo y se redefine el paso que cambia.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="mini"><b>Qué NO poner:</b> <b>Singleton</b> salvo que lo pidan — se descuenta más de lo que suma,
+          porque esconde dependencias y complica las pruebas. Y <b>Composite</b> solo si hay una jerarquía
+          todo-parte real (acá no la hay: base → dron → batería es composición simple, no recursiva).</p>
+
+          <h3>SOLID aplicado a este dominio</h3>
+          <ul>
+            <li><b>SRP:</b> <code>Vuelo</code> no calcula tarifas ni habla con el organismo. Delega. Una clase, una razón para cambiar.</li>
+            <li><b>OCP:</b> una franja horaria nueva o un descuento nuevo se agregan con una clase, <b>sin tocar</b> el código existente. Eso lo habilitan Strategy y Decorator.</li>
+            <li><b>LSP:</b> cualquier <code>EstadoVuelo</code> se puede usar donde se espera uno; ninguno rompe el contrato lanzando excepciones inesperadas.</li>
+            <li><b>ISP:</b> <code>ReporteOrganismo</code> expone solo <code>reportar()</code>, no la API entera del organismo.</li>
+            <li><b>DIP:</b> <code>Vuelo</code> depende de la <b>interfaz</b> <code>ReporteOrganismo</code>, no de <code>AdapterAutoridadAeronautica</code>. Por eso se puede probar sin el organismo real.</li>
+          </ul>
+          <p class="mini"><b>Entidad vs. value object:</b> <code>Vuelo</code> y <code>Dron</code> son <b>entidades</b>
+          (tienen identidad: dos vuelos con los mismos datos son vuelos distintos). <code>Importe</code>,
+          <code>Coordenada</code> y <code>Direccion</code> son <b>value objects</b>: se comparan por valor, son
+          inmutables y no llevan id. Por eso en el DER la dirección va <b>embebida</b> y no como tabla.</p>
+        </details>
+
+        <h1 class="sec">Punto 4 · Arquitectura Parte I</h1>
+        <p class="mini"><b>Tampoco lo rendís vos</b>, pero la ingesta de telemetría y el diseño de la API son los dos
+        puntos que más se repiten, y se apoyan en lo mismo que ya sabés.</p>
+
+        <h2>a) Capas y responsabilidades</h2>
+        <details class="qa">
+          <summary>Solución — la división en capas</summary>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>Capa</th><th>Qué va</th><th>Qué NO va</th></tr></thead>
+            <tbody>
+              <tr><td><b>Presentación</b></td><td>Web, app móvil, panel, y la interfaz del Controlador de Base</td><td>Reglas de negocio. Validar en el cliente es por comodidad; <b>se revalida en el servidor</b></td></tr>
+              <tr><td><b>Servicios / API</b></td><td>Endpoints REST, autenticación, validación de entrada, traducción a objetos del dominio</td><td>Cálculos de tarifa ni decisiones de autorización</td></tr>
+              <tr><td><b>Dominio</b></td><td><code>Vuelo</code>, <code>Dron</code>, estados, estrategias de tarifa. <b>El corazón</b></td><td>SQL, HTTP, nombres de tablas. No sabe que existe una base</td></tr>
+              <tr><td><b>Persistencia</b></td><td>Repositorios y DAO, el ORM, las consultas</td><td>Reglas de negocio metidas en un <code>SELECT</code></td></tr>
+              <tr><td><b>Integración</b></td><td>Adapters a la Autoridad Aeronáutica y a la pasarela de pagos</td><td>Que el dominio conozca el formato del tercero</td></tr>
+            </tbody>
+          </table></div>
+          <p><b>La regla:</b> las dependencias apuntan <b>hacia adentro</b>. El dominio no conoce a nadie; la
+          persistencia y la integración <b>implementan interfaces que define el dominio</b>. Eso es <b>inversión de
+          dependencias</b>, y es lo que permite cambiar de motor o de organismo tocando una sola capa.</p>
+        </details>
+
+        <h2>b) La API REST del Servicio I</h2>
+        <details class="qa">
+          <summary>Solución — endpoints</summary>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>Método</th><th>Ruta</th><th>Qué hace</th><th>Respuesta</th></tr></thead>
+            <tbody>
+              <tr><td>GET</td><td><code>/bases?zona=rural&amp;lat=&amp;lng=&amp;radio=</code></td><td>Lista bases, filtrada y paginada</td><td>200</td></tr>
+              <tr><td>GET</td><td><code>/bases/{id}</code></td><td>Ficha completa</td><td>200 · 404 si no existe</td></tr>
+              <tr><td>GET</td><td><code>/bases/{id}/drones?estado=disponible</code></td><td>Drones de la base</td><td>200</td></tr>
+              <tr><td>POST</td><td><code>/bases</code></td><td>Alta de base</td><td><b>201</b> + <code>Location</code></td></tr>
+              <tr><td>PUT</td><td><code>/drones/{id}</code></td><td>Reemplaza el dron completo</td><td>200 · 404</td></tr>
+              <tr><td>PATCH</td><td><code>/drones/{id}/estado</code></td><td>Cambia solo el estado</td><td>200 · <b>409</b> si la transición es inválida</td></tr>
+              <tr><td>DELETE</td><td><code>/bases/{id}</code></td><td>Baja lógica</td><td>204</td></tr>
+            </tbody>
+          </table></div>
+          <p><b>Las reglas que se corrigen:</b></p>
+          <ul>
+            <li><b>Sustantivos en plural, nunca verbos:</b> <code>/bases</code> sí, <code>/crearBase</code> no. El
+            verbo lo pone el <b>método HTTP</b>.</li>
+            <li><b>Jerarquía por la ruta</b> cuando el recurso es hijo: <code>/bases/5/drones</code>.</li>
+            <li><b>Filtros por query string</b>, no por ruta.</li>
+            <li><b>Los códigos correctos:</b> <b>200</b> ok · <b>201</b> creado, con <code>Location</code> ·
+            <b>204</b> hecho y sin contenido · <b>400</b> pedido mal formado · <b>401</b> no sé quién sos ·
+            <b>403</b> sé quién sos y no podés · <b>404</b> no existe · <b>409</b> conflicto de estado ·
+            <b>429</b> demasiados pedidos · <b>500</b> se rompió el servidor.</li>
+            <li><b>Idempotencia por método:</b> GET, PUT y DELETE son idempotentes (repetirlos da el mismo
+            resultado); <b>POST no lo es</b>, y por eso lleva <code>Idempotency-Key</code> cuando crea algo que no se
+            puede duplicar — como un vuelo reenviado por el Controlador de Base tras un corte.</li>
+            <li><b>Paginar</b> todo lo que pueda crecer. La telemetría <b>siempre</b> paginada y acotada por rango de
+            fechas.</li>
+          </ul>
+        </details>
+
+        <h2>c) La ingesta de telemetría</h2>
+        <div class="card">
+          <p>Cada dron reporta cada 5 segundos. Diseñe la ingesta y justifique si es sincrónica o asincrónica.</p>
+        </div>
+        <details class="qa">
+          <summary>Solución — el cálculo primero, la decisión después</summary>
+          <p><b>Empezá por el número</b>, porque es lo que justifica todo lo demás:</p>
+          <ul>
+            <li>1 dron = <b>12 lecturas por minuto</b> (una cada 5 s).</li>
+            <li>500 drones en vuelo = <b>6.000 por minuto</b> = <b>100 por segundo</b> = <b>8,6 millones por
+            día</b>.</li>
+            <li>En temporada, con el x15, el pico se va a <b>decenas de miles por minuto</b>.</li>
+          </ul>
+          <p><b>Asincrónica, sin ninguna duda.</b> Tres razones:</p>
+          <ol>
+            <li><b>Nadie espera la respuesta.</b> El dron no necesita que el central le confirme para seguir volando:
+            la condición de "no perder nada" la cumple la cola, no la respuesta inmediata.</li>
+            <li><b>Amortigua el pico.</b> La cola absorbe la ráfaga y los consumidores procesan al ritmo que puedan.
+            Sin cola, un pico tira abajo la base.</li>
+            <li><b>Desacopla.</b> Si el almacenamiento se cae, los mensajes <b>esperan</b> en lugar de perderse.</li>
+          </ol>
+          <p><b>El camino completo:</b> dron → <b>radio</b> → Controlador de Base (que <b>agrupa</b> las lecturas y
+          las manda por lote, no de a una, y las <b>encola localmente</b> si no hay red) → componente de
+          <b>ingesta</b> → <b>cola</b> → consumidores → <b>base de series de tiempo</b>.</p>
+          <p class="mini"><b>Las cuatro decisiones que hay que nombrar:</b> (1) <b>agrupar por lote</b> en la base,
+          porque 12 pedidos HTTP por minuto por dron es un desperdicio de red — mandá 1 cada minuto con 12 lecturas;
+          (2) <b>base de series de tiempo o columnar</b>, no relacional: son millones de registros de estructura
+          simple que solo se consultan por rango; (3) <b>retención</b>: detalle 30 días y después agregados por
+          minuto o por hora, porque guardar todo para siempre es impagable; (4) <b>la telemetría no se cachea</b>
+          — una posición vieja es peor que ninguna.</p>
+          <p class="mini"><b>Y la excepción que te pueden preguntar:</b> la <b>autorización de aterrizaje sí es
+          sincrónica</b>, pero <b>local</b>, contra el Controlador de Base. Es una decisión de seguridad que necesita
+          respuesta inmediata y no puede depender de la red. Distinguir "esto va asincrónico, esto no" es lo que se
+          evalúa.</p>
+        </details>
+
+        <h2>d) Diagrama de secuencia: un vuelo completo</h2>
+        <details class="qa">
+          <summary>Solución — secuencia</summary>
+          ${APP.uml(`sequenceDiagram
+    participant C as Comercio
+    participant API as Servicio II
+    participant CB as Controlador de Base
+    participant D as Dron
+    participant BR as Broker
+    participant AA as Autoridad Aeronautica
+    C->>API: POST /vuelos (envio)
+    API->>API: valida y reserva dron
+    API-->>C: 201 Created (codigo seguimiento)
+    API->>CB: orden de despegue
+    CB->>CB: verifica habilitacion, bateria, clima
+    Note over CB: decision LOCAL, no depende del central
+    CB->>D: autoriza despegue
+    loop cada 5 segundos
+      D->>CB: telemetria (radio)
+    end
+    CB->>API: lote de telemetria (si hay red)
+    Note over CB,API: sin red, encola local y reenvia despues
+    D->>CB: solicita aterrizaje
+    CB->>D: autoriza aterrizaje
+    CB->>API: vuelo finalizado (idempotente)
+    API->>API: congela tarifa aplicada
+    API->>BR: publica VueloFinalizado (outbox)
+    BR->>AA: reporte (worker, reintentos)
+    AA-->>BR: ACK`, "Secuencia de un vuelo")}
+          <p class="mini"><b>Lo que tiene que estar y casi nadie pone:</b> la nota de que la autorización es
+          <b>local</b> · el bucle de telemetría · la rama de "sin red, encola y reenvía" · que el reporte al organismo
+          sale por el <b>broker</b> y no sincrónico desde la API.</p>
         </details>
 
         <div class="callout key no-print-modelo">

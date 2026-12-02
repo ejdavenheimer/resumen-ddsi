@@ -25,7 +25,7 @@
                "Arquitecturas Distribuidas (P2)", "Exámenes reales resueltos (P2)",
                "Modelos de práctica (P2)", "Autoevaluación (P2)", "Para imprimir (P2)"] },
     { id: "p1", label: "1er parcial", clase: "track-p1",
-      grupos: ["Fundamentos", "Diagramas UML", "Principios", "Patrones de Diseño",
+      grupos: ["Apunte y guía (P1)", "Fundamentos", "Diagramas UML", "Principios", "Patrones de Diseño",
                "Integración y comunicación", "Testing", "Práctica interactiva",
                "Parcial HIDRA (práctica)", "Finales resueltos", "Resumen imprimible"] },
     { id: "general", label: "Repaso rápido", clase: "track-general",

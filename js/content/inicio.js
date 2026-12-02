@@ -61,7 +61,7 @@
                    "Arquitecturas Distribuidas (P2)", "Exámenes reales resueltos (P2)",
                    "Modelos de práctica (P2)", "Autoevaluación (P2)", "Para imprimir (P2)"] },
         { label: "1er parcial — POO, patrones de diseño y arquitectura I", clase: "track-p1",
-          grupos: ["Fundamentos", "Diagramas UML", "Principios", "Patrones de Diseño",
+          grupos: ["Apunte y guía (P1)", "Fundamentos", "Diagramas UML", "Principios", "Patrones de Diseño",
                    "Integración y comunicación", "Testing", "Práctica interactiva",
                    "Parcial HIDRA (práctica)", "Finales resueltos", "Resumen imprimible"] },
         { label: "Repaso rápido", clase: "track-general", grupos: ["Cheatsheets"] },
@@ -117,12 +117,12 @@
                nube, integración y observabilidad.</p>
             <div class="puerta-cta">Empezar por el plan de estudio →</div>
           </div>
-          <div class="puerta puerta-p1" data-go="poo">
+          <div class="puerta puerta-p1" data-go="p1-fundamentos">
             <div class="puerta-kick">1er parcial</div>
             <h3>POO, UML y patrones de diseño</h3>
             <p>Fundamentos de objetos, los 4 diagramas UML del programa, principios SOLID y los 11 patrones de diseño
                con práctica para dibujarlos a mano.</p>
-            <div class="puerta-cta">Empezar por los fundamentos →</div>
+            <div class="puerta-cta">Empezar por el apunte completo →</div>
           </div>
         </div>
 
@@ -133,12 +133,12 @@
             <p>Ya vi todo y quiero fijar. Cheatsheets primero, después el detector de patrones y las flashcards.</p>
             <div class="pasos">Cheatsheets → Detector → Flashcards</div>
           </div>
-          <div class="ruta" data-go="resumen-imprimible">
+          <div class="ruta" data-go="p1-fundamentos">
             <div class="emo">📘</div>
-            <h3>Resumen del 1er parcial</h3>
-            <p>Todas las definiciones, patrones y justificaciones modelo del primer parcial en una sola página para
-               imprimir o guardar en PDF.</p>
-            <div class="pasos">Resumen imprimible (1er parcial)</div>
+            <h3>Apunte del 1er parcial</h3>
+            <p>El material principal del primer parcial: modelo de dominio y arquitectura I explicados desde cero, con
+               preguntas de autoevaluación y versión para imprimir.</p>
+            <div class="pasos">Apunte completo (1er parcial)</div>
           </div>
           <div class="ruta" data-go="p2-fundamentos">
             <div class="emo">📗</div>

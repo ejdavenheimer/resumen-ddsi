@@ -7,7 +7,7 @@
 
   APP.register({
     id: "p2-parcial-2026",
-    title: "⭐ Parcial real 2026 resuelto",
+    title: "⭐ Parcial 2026 · Miércoles (PaqueRed)",
     tag: "⭐",
     group: "Parcial 2 (práctica)",
     resumen: "El segundo parcial 2026 (PaqueRed) resuelto punto por punto, con DER y diagramas",
@@ -17,7 +17,7 @@
       el.innerHTML = `
         <div class="page-head">
           <div class="page-kicker">El parcial de verdad</div>
-          <h1>Segundo parcial 2026 · PaqueRed, resuelto</h1>
+          <h1>Segundo parcial 2026 · Miércoles — PaqueRed, resuelto</h1>
           <p class="lead">Este es el <b>parcial real</b> del turno miércoles, completo y resuelto punto por punto.
           Es el material más valioso del sitio: no es una simulación, es <b>exactamente</b> lo que la cátedra toma y
           cómo lo redacta. Si resolvés este bien, sabés responder el próximo.</p>

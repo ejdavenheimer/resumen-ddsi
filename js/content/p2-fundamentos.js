@@ -104,6 +104,7 @@
               <li>Balanceador de carga</li>
               <li>Stateless vs. stateful</li>
               <li>Sesión vs. JWT</li>
+              <li>Qué lleva adentro un JWT</li>
               <li>Autoescalado</li>
             </ol>
           </div>
@@ -122,6 +123,8 @@
               <li>Sincrónico vs. asincrónico</li>
               <li>Cola y broker</li>
               <li>Pub/sub</li>
+              <li>Saga, Outbox y CDC</li>
+              <li>Versionar la API</li>
               <li>Reintentos, idempotencia y DLQ</li>
               <li>Timeout y circuit breaker</li>
               <li>Webhook y WebSocket</li>
@@ -134,6 +137,7 @@
               <li>Monolito</li>
               <li>Monolito modular</li>
               <li>Microservicios</li>
+              <li>SOA</li>
               <li>API Gateway</li>
             </ol>
           </div>
@@ -165,12 +169,30 @@
               <li>Trazas distribuidas</li>
               <li>Las cuatro señales doradas</li>
               <li>Cuando las métricas mejoran y está roto</li>
+              <li>Cuando el tráfico no se mueve</li>
               <li>Alertas</li>
               <li>SLI/SLO/SLA · RPO/RTO</li>
             </ol>
           </div>
           <div>
-            <h4>B13 · Atributos de calidad</h4>
+            <h4>B13 · Nube y despliegue</h4>
+            <ol>
+              <li>Contenedor y orquestador</li>
+              <li>IaaS, PaaS y SaaS</li>
+              <li>Desplegar sin cortar el servicio</li>
+            </ol>
+          </div>
+          <div>
+            <h4>B14 · Cómo se dibuja el diagrama</h4>
+            <ol>
+              <li>Componente, interfaz y conector</li>
+              <li>Nodo y artefacto</li>
+              <li>Cola y broker</li>
+              <li>Lista de control del diagrama</li>
+            </ol>
+          </div>
+          <div>
+            <h4>B15 · Atributos de calidad</h4>
             <ol>
               <li>Qué es un atributo de calidad</li>
               <li>Tabla de atributos y tácticas</li>
@@ -1097,6 +1119,55 @@
         <p><b>Ojo, conecta con:</b> el parcial de PetGuardian lo pregunta tal cual: "<b>¿cómo aplicaría tokens JWT y
         qué ventajas presenta frente a sesiones tradicionales de servidor?</b>".</p>
 
+        <h2>Qué lleva adentro un JWT y cómo se valida sin preguntar</h2>
+        <p><b>Qué es:</b> el detalle de <b>qué datos</b> se meten en el token y de <b>cómo hace cada servicio</b> para
+        creerle sin llamar por teléfono al servicio de usuarios en cada pedido.</p>
+        <p><b>Ejemplo:</b> el pasaporte. Adentro dice <b>quién sos</b>, <b>quién lo emitió</b>, <b>hasta cuándo
+        vale</b> y <b>para qué países sirve</b>. El oficial de migraciones de cualquier aeropuerto lo verifica
+        <b>mirando el holograma y el sello</b>: no llama por teléfono al país que lo emitió. Puede hacerlo porque
+        conoce <b>cómo se ve un sello auténtico</b> de ese país, no porque tenga línea directa.</p>
+        <p><b>Las tres partes del token:</b> <b>cabecera</b> (qué algoritmo de firma se usó) · <b>carga útil</b>
+        (<i>payload</i>: los datos, que se llaman <b>claims</b> o afirmaciones) · <b>firma</b>. Van pegadas con
+        puntos y codificadas, <b>no cifradas</b>.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Qué incluir</th><th>Claim</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td><b>Quién es</b></td><td><code>sub</code> (subject)</td><td>El id del usuario. <b>El id, no el nombre ni el mail.</b></td></tr>
+            <tr><td><b>Qué puede hacer</b></td><td><code>roles</code> / <code>scope</code></td><td>Los roles o permisos, para que cada servicio autorice sin consultar</td></tr>
+            <tr><td><b>Sobre qué puede</b></td><td><code>tenant</code> / <code>id_empresa</code></td><td>El <b>alcance</b>: si un operador de una empresa socia "solo ve sus estaciones", eso va acá</td></tr>
+            <tr><td><b>Cuándo vence</b></td><td><code>exp</code></td><td>Vencimiento corto: <b>5 a 15 minutos</b>. Es la única defensa contra un token robado</td></tr>
+            <tr><td><b>Desde cuándo</b></td><td><code>iat</code></td><td>Momento de emisión</td></tr>
+            <tr><td><b>Quién lo emitió</b></td><td><code>iss</code> (issuer)</td><td>Para rechazar tokens de otro emisor</td></tr>
+            <tr><td><b>Para quién</b></td><td><code>aud</code> (audience)</td><td>Para que un token de la app no sirva en el panel de administración</td></tr>
+            <tr><td><b>Identificador único</b></td><td><code>jti</code></td><td>Permite llevar una lista negra de tokens revocados</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Qué NO incluir, que también se evalúa:</b> contraseñas, documentos, tarjetas, el mail, nada
+        sensible — <b>el payload se lee sin ninguna clave</b>, está firmado pero no cifrado. Tampoco datos que cambien
+        seguido, porque el token va a seguir diciendo lo viejo hasta que venza. Y nada largo: viaja en una cabecera
+        <b>en cada pedido</b>.</p>
+        <p><b>Cómo lo validan los servicios sin consultar al servicio de usuarios:</b></p>
+        <ol>
+          <li>El servicio de usuarios firma el token con una <b>clave privada</b> que no comparte con nadie. Eso es <b>firma asimétrica</b>.</li>
+          <li>Publica <b>una sola vez</b> la <b>clave pública</b> correspondiente, en una dirección conocida.</li>
+          <li>Cada servicio <b>se baja esa clave pública al arrancar</b> y la guarda en memoria. Una vez, no por pedido.</li>
+          <li>En cada solicitud, el servicio <b>verifica la firma localmente</b> con esa clave pública, y además chequea <code>exp</code>, <code>iss</code> y <code>aud</code>. Si todo cierra, lee los roles del payload y autoriza. <b>Cero llamadas de red.</b></li>
+        </ol>
+        <p class="mini"><b>La alternativa más simple es firma simétrica</b>: una <b>clave secreta compartida</b> entre
+        todos los servicios. Funciona y es más fácil, pero <b>cualquier servicio que la tenga puede emitir tokens</b>,
+        no solo validarlos — si uno se ve comprometido, se pueden falsificar tokens de todo el sistema. Con asimétrica,
+        el que valida <b>solo puede validar</b>. Decir esta diferencia es lo que distingue la respuesta completa.</p>
+        <p><b>Pros:</b> cada servicio autoriza por su cuenta, así que el servicio de usuarios <b>no es cuello de
+        botella ni punto único de falla</b> <i>(escalabilidad, disponibilidad)</i> · no hay una llamada de red por
+        pedido <i>(performance)</i>.</p>
+        <p><b>Contras:</b> <b>no se puede revocar</b> un token ya emitido → se mitiga con vencimiento corto más un
+        <b>refresh token</b> de vida larga, guardado del lado del servidor y <b>sí revocable</b>, con el que se piden
+        tokens nuevos · si cambiás los permisos de alguien, tarda hasta un vencimiento en tener efecto → se acepta, o
+        se agrega una lista negra por <code>jti</code> para los casos urgentes.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>¿cómo manejaría las sesiones?</b>", "<b>servidores
+        stateless</b>", "<b>qué información incluiría el token</b>", "<b>sin consultar al servicio de usuarios en cada
+        solicitud</b>". Esa última frase es la que pide, textual, <b>firma asimétrica con clave pública</b>.</p>
+
         <h2>Autoescalado</h2>
         <p><b>Qué es:</b> que las instancias se prendan y se apaguen solas según cuánta gente haya.</p>
         <p><b>Ejemplo:</b> el supermercado que abre cajas cuando la fila pasa de cinco personas y las cierra cuando se
@@ -1379,6 +1450,81 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> <b>webhook</b> → "la pasarela de pagos nos tiene que avisar cuando
         se acredita". <b>WebSocket</b> → "chat", "seguimiento en vivo del repartidor", "el tablero se actualiza solo".</p>
 
+        <h2>Saga: una transacción que cruza servicios</h2>
+        <p><b>Qué es:</b> la forma de hacer que una operación que toca <b>varios servicios con bases distintas</b>
+        quede coherente, cuando ya no se puede usar una transacción de base de datos.</p>
+        <p><b>Ejemplo:</b> organizar un viaje reservando vuelo, hotel y auto en tres agencias distintas. No existe un
+        botón que confirme los tres de golpe: reservás uno, después otro, después otro. Y si el auto no estaba
+        disponible, <b>no podés "deshacer" mágicamente</b>: tenés que <b>llamar a cancelar</b> el hotel y el vuelo.
+        Esa cancelación es la <b>compensación</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>La operación se parte en <b>pasos locales</b>, cada uno con su propia transacción dentro de su servicio.</li>
+          <li>Cada paso, al terminar, <b>dispara el siguiente</b> — con un evento (coreografía) o con un coordinador que va mandando (orquestación).</li>
+          <li>Si un paso falla, se ejecutan las <b>compensaciones</b> de los pasos ya hechos, <b>en orden inverso</b>.</li>
+          <li>El resultado no es inmediato: hay un rato en que el sistema está <b>a medio camino</b>. Eso es <b>consistencia eventual</b>.</li>
+        </ol>
+        <p><b>Pros:</b> permite operaciones de negocio completas sin base compartida <i>(escalabilidad,
+        independencia)</i> · cada servicio sigue siendo dueño de sus datos.</p>
+        <p><b>Contras:</b> <b>no hay "deshacer" real</b>: la compensación es otra operación de negocio y a veces no
+        existe (no podés "des-enviar" un mail) → se mitiga diseñando pasos reversibles y dejando los irreversibles
+        para el final · hay estados intermedios visibles → se mitiga mostrando "en proceso" al usuario · es
+        <b>bastante más complejo</b> de entender y depurar.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando propongas microservicios y el enunciado tenga una operación
+        que toca varios ("reservar y cobrar", "confirmar pedido y descontar stock"). <b>Es el costo que hay que
+        nombrar</b> al elegir microservicios: perdés la transacción.</p>
+
+        <h2>Outbox y CDC: que el dato y el mensaje no se separen</h2>
+        <p><b>Qué es:</b> dos formas de garantizar que, si guardás algo en la base <b>y</b> tenés que avisarlo por un
+        mensaje, <b>pasen las dos cosas o ninguna</b>.</p>
+        <p><b>Ejemplo:</b> anotar un pedido en el cuaderno y gritarlo a la cocina. Son dos acciones separadas: si lo
+        anotás y te distraés antes de gritarlo, <b>la cocina nunca se entera</b>; si lo gritás y después no lo anotás,
+        no hay registro. La solución de <b>outbox</b> es tener en el mismo cuaderno una columna <b>"avisado: sí/no"</b>:
+        anotás pedido y pendiente de aviso <b>de un solo trazo</b>, y alguien recorre la columna avisando. Imposible
+        que uno exista sin el otro.</p>
+        <p><b>Cómo funciona el Outbox:</b></p>
+        <ol>
+          <li>En la <b>misma transacción</b> en que guardás el dato, insertás una fila en una tabla <code>outbox</code> con el mensaje a enviar.</li>
+          <li>O se confirman las dos cosas, o no se confirma ninguna: es <b>una sola transacción de base</b>.</li>
+          <li>Un proceso aparte lee las filas pendientes del outbox y <b>las publica</b> en el broker.</li>
+          <li>Al confirmar la publicación, marca la fila como enviada. Si el proceso se cae, la fila sigue pendiente y se reintenta.</li>
+        </ol>
+        <p class="mini"><b>CDC</b> (<i>change data capture</i>) es la variante automática: en vez de una tabla outbox,
+        una herramienta <b>lee el registro de cambios</b> de la base (el log de transacciones) y publica un evento por
+        cada modificación, <b>sin que la aplicación haga nada</b>. Sirve muchísimo para integrar un sistema viejo que
+        no podés modificar.</p>
+        <p><b>Pros:</b> elimina el caso "se guardó pero no se avisó" <i>(confiabilidad)</i> · no necesita
+        transacciones distribuidas, que son caras y frágiles <i>(simplicidad)</i>.</p>
+        <p><b>Contras:</b> el mensaje sale <b>un ratito después</b> del commit, no en el mismo instante → se acepta,
+        es consistencia eventual · hay que limpiar el outbox y monitorear que no se acumule.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> cuando describas el flujo de una cola y quieras mostrar que
+        pensaste el caso borde: "<b>publico con patrón Outbox para que no se pueda guardar la operación sin su
+        mensaje</b>". Es una línea y suma.</p>
+
+        <h2>Versionar la API y Expand &amp; Contract</h2>
+        <p><b>Qué es:</b> cómo cambiar una API <b>sin romper</b> a los que ya la están usando.</p>
+        <p><b>Ejemplo:</b> cambiar la cerradura de un edificio donde hay cincuenta vecinos con llave. No podés cambiarla
+        un martes y avisar después. Lo que se hace es poner una cerradura que acepte <b>las dos llaves</b>, repartir
+        las nuevas, esperar a que todos cambien, y <b>recién ahí</b> anular las viejas. Esas son las dos fases:
+        <b>expandir</b> y después <b>contraer</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li><b>Expand:</b> agregás lo nuevo <b>sin sacar</b> lo viejo. Un campo nuevo opcional, una ruta nueva. Los clientes viejos siguen andando igual.</li>
+          <li>Los clientes <b>migran a su ritmo</b> al formato nuevo.</li>
+          <li><b>Medís</b> quién sigue usando lo viejo (con métricas de uso por versión).</li>
+          <li><b>Contract:</b> cuando ya nadie lo usa, <b>recién ahí</b> borrás lo viejo.</li>
+        </ol>
+        <p class="mini"><b>Qué cambio rompe y qué no:</b> agregar un campo <b>opcional</b> o un endpoint nuevo
+        <b>no rompe</b>. Sacar un campo, renombrarlo, cambiarle el tipo o volverlo obligatorio <b>sí rompe</b>. Para
+        lo que rompe, se versiona: <code>/v1/estaciones</code> y <code>/v2/estaciones</code> conviviendo un tiempo.</p>
+        <p><b>Pros:</b> desplegás sin coordinar con todos los clientes a la vez <i>(modificabilidad, disponibilidad)</i>
+        · sirve igual para cambios de <b>esquema de base</b>, que es donde más se usa.</p>
+        <p><b>Contras:</b> convivís un tiempo con <b>dos versiones</b>, o sea más código y más pruebas → se mitiga
+        poniéndole fecha de baja a la vieja y midiendo el uso.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>sin interrumpir el servicio</b>", "<b>clientes externos que no
+        podemos modificar</b>", "<b>app móvil que el usuario puede no actualizar</b>", "<b>migración de datos en
+        producción</b>".</p>
+
         <h2>GraphQL vs. REST</h2>
         <p><b>Qué es:</b> dos formas de diseñar la API. En <b>REST</b> el servidor decide qué te manda; en
         <b>GraphQL</b> el cliente <b>pide exactamente los campos</b> que quiere.</p>
@@ -1479,6 +1625,38 @@
         ("un servicio recibe 8 veces más pedidos que el resto"), <b>necesidad de desplegar independientemente</b>.
         <b>No</b> lo propongas sólo porque es moderno: si el enunciado dice 6 personas y 4 meses, es la respuesta
         equivocada.</p>
+
+        <h2>SOA</h2>
+        <p><b>Qué es:</b> una arquitectura orientada a servicios: el sistema se parte en servicios <b>grandes</b>,
+        reutilizables por toda la empresa, que se comunican a través de <b>un bus central</b>.</p>
+        <p><b>Ejemplo:</b> una empresa con <b>áreas de servicio compartidas</b> — un departamento de Facturación que
+        le factura a toda la compañía, un Recursos Humanos para todos. Y una <b>mesa de entradas central</b> por donde
+        pasa todo trámite entre áreas: la mesa traduce formatos, registra y enruta. Es ordenado y evita que cada área
+        se arme su propia facturación, pero <b>si la mesa de entradas se traba, se traba la empresa entera</b>.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Se identifican <b>capacidades de negocio</b> grandes y se hace un servicio de cada una, pensado para que lo use <b>cualquiera</b>.</li>
+          <li>Los servicios no se llaman directo: todo pasa por un <b>bus</b> (ESB, <i>enterprise service bus</i>).</li>
+          <li>El bus <b>traduce formatos</b>, enruta, registra y aplica reglas. Por eso se dice que tiene lógica adentro.</li>
+          <li>Suelen <b>compartir la base de datos</b>, a diferencia de los microservicios.</li>
+        </ol>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>SOA</th><th>Microservicios</th></tr></thead>
+          <tbody>
+            <tr><td>Tamaño</td><td>Servicios <b>grandes</b>, por capacidad de la empresa</td><td>Servicios <b>chicos</b>, por contexto acotado</td></tr>
+            <tr><td>Comunicación</td><td>Por un <b>bus central con lógica</b></td><td><b>Directa</b> o por mensajes; la inteligencia está en los servicios</td></tr>
+            <tr><td>Datos</td><td>Suelen <b>compartir</b> base</td><td><b>Una base por servicio</b>, sin excepción</td></tr>
+            <tr><td>Alcance</td><td>Integrar sistemas de <b>toda la empresa</b></td><td>Escalar y desplegar <b>una aplicación</b></td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Pros:</b> evita que cada área reimplemente lo mismo <i>(reutilización)</i> · el bus conecta sistemas
+        viejos con nuevos <i>(interoperabilidad)</i> · la gobernanza queda centralizada.</p>
+        <p><b>Contras:</b> <b>el bus es punto único de falla y cuello de botella</b> → se mitiga con alta
+        disponibilidad, pero el acople queda · al compartir base, un cambio de esquema afecta a varios → se mitiga con
+        versionado · los despliegues se coordinan entre equipos <i>(modificabilidad)</i>.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>integrar sistemas existentes de distintas áreas</b>",
+        "<b>reutilizar servicios en varios productos</b>", "<b>ERP y sistemas legados</b>". Si el enunciado habla de
+        <b>una</b> aplicación que tiene que escalar, la respuesta no es SOA.</p>
 
         <h2>API Gateway</h2>
         <p><b>Qué es:</b> una <b>única puerta de entrada</b> delante de todos tus servicios.</p>
@@ -1856,6 +2034,50 @@
         <p><b>Ojo, conecta con:</b> es el punto 2.1 del parcial 2026, 8 puntos: el tráfico cae de 380 a 8
         solicitudes por minuto (98%) mientras la latencia baja de 0,6 s a 0,2 s y los errores llegan a cero.</p>
 
+        <h2>Cuando el tráfico no se mueve y todo lo demás empeora</h2>
+        <p><b>Qué es:</b> el caso contrario al anterior. Llega <b>la misma cantidad de pedidos de siempre</b> pero la
+        latencia, los errores y la saturación suben. Eso descarta la demanda: <b>el problema es interno</b>.</p>
+        <p><b>Ejemplo:</b> el mismo restaurante, con la misma cantidad de mesas de todos los sábados, y de golpe los
+        platos tardan el triple y vuelven de la mesa. No es que vino más gente: vino <b>la misma</b>. Entonces pasó
+        algo adentro — se rompió una hornalla, entró un cocinero nuevo, cambiaron la receta. Y si preguntás qué
+        cambió y te dicen "a las seis y media estrenamos el menú nuevo", ya sabés por dónde empezar.</p>
+        <p><b>Cómo se razona, señal por señal:</b></p>
+        <ol>
+          <li><b>Tráfico plano</b> (415 → 405 solicitudes por minuto, incluso baja un poco). <b>Esto responde la pregunta de si es un problema de demanda: no lo es.</b> El sistema recibe la misma carga que cuando andaba bien y responde peor, así que la causa está adentro.</li>
+          <li><b>Saturación en ascenso</b>: es la que <b>anticipa</b>. Pasa de 54-55% a 61% cuando latencia y errores todavía se ven normales, y después se dispara a 88% y 97%. Cuando el recurso saturado es el <b>pool de conexiones a la base</b>, al 97% casi no quedan conexiones libres: los pedidos hacen cola <b>esperando una conexión</b>, no esperando a la base.</li>
+          <li><b>Latencia en ascenso</b>: es <b>consecuencia</b> de la saturación, no causa. Aparece después.</li>
+          <li><b>Errores en ascenso</b>: son la última etapa. Cuando la espera supera el timeout, el pedido se cae: por eso los 5xx suben <b>al final</b>, no al principio.</li>
+        </ol>
+        <p class="mini"><b>El orden importa y es lo que se corrige:</b> primero satura el recurso, después sube la
+        latencia, al final aparecen los errores. Por eso la <b>saturación es la señal predictiva</b> — es la única que
+        avisa cuando todavía se puede hacer algo — y por eso la alarma conviene ponerla ahí, no en los errores.</p>
+        <p><b>Lo que hay que mirar apenas descartás la demanda:</b></p>
+        <ul>
+          <li><b>¿Qué cambió?</b> Un <b>despliegue</b> poco antes es la causa número uno. Si a las 18:45 salió una versión nueva y a las 19:00 empezó todo, la correlación es tan fuerte que la primera acción es <b>volver a la versión anterior</b> (<i>rollback</i>) y recién después investigar con calma.</li>
+          <li><b>Qué suele traer una versión que satura el pool:</b> una consulta <b>sin índice</b> que ahora tarda y retiene la conexión · el <b>problema N+1</b> del ORM, que dispara cientos de consultas donde antes había una · conexiones que <b>no se devuelven</b> al pool (una fuga) · transacciones abiertas más tiempo del necesario.</li>
+          <li><b>Cómo se confirma:</b> con <b>trazas distribuidas</b>, para ver qué tramo se comió el tiempo, y con las consultas lentas de la base.</li>
+        </ul>
+        <div class="callout key">
+          <div class="callout-title">Los dos casos, uno al lado del otro</div>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th></th><th>Tráfico <b>cae</b></th><th>Tráfico <b>plano</b></th></tr></thead>
+            <tbody>
+              <tr><td>Latencia y errores</td><td><b>Mejoran</b> (y es mentira)</td><td><b>Empeoran</b></td></tr>
+              <tr><td>¿Es problema de demanda?</td><td>No: <b>no llega demanda</b></td><td>No: <b>la demanda es la misma</b></td></tr>
+              <tr><td>Dónde está la falla</td><td><b>Aguas arriba</b>: red, DNS, balanceador, certificado, el cliente</td><td><b>Adentro</b>: el servicio o la base</td></tr>
+              <tr><td>Qué señal lo delata</td><td><b>Tráfico</b></td><td><b>Saturación</b> (anticipa)</td></tr>
+              <tr><td>Por qué no sonó la alarma</td><td>Los umbrales son <b>superiores</b> y todo baja</td><td>Sí debería sonar, si hay alarma de saturación; si no la hay, solo se entera el usuario</td></tr>
+              <tr><td>Primera acción</td><td>Prueba sintética desde afuera, revisar el borde</td><td><b>Rollback</b> del despliegue, después trazas</td></tr>
+            </tbody>
+          </table></div>
+          <p class="mini">Es el <b>mismo punto</b> en los dos parciales de 2026, con la tabla invertida. Lo que
+          evalúan es si leés <b>el tráfico primero</b> para decidir si la causa es externa o interna.</p>
+        </div>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>interprete la evolución de cada señal</b>", "<b>¿se trata de un
+        problema de demanda?</b>", "<b>¿cuál de las señales anticipó el problema?</b>".</p>
+        <p><b>Ojo, conecta con:</b> es el punto 2.1 del parcial de <b>martes 2026</b> (VoltaRed), 8 puntos, con el
+        despliegue de las 18:45 puesto en el enunciado como pista.</p>
+
         <h2>Alertas</h2>
         <p><b>Qué es:</b> que el sistema <b>te avise</b> cuando algo se va de rango, sin que nadie esté mirando el
         tablero.</p>
@@ -1903,7 +2125,160 @@
         <p><b>Cuándo lo nombrás en el parcial:</b> "<b>disponibilidad del 99,9%</b>", "<b>acuerdo de nivel de
         servicio</b>", "<b>plan de recuperación ante desastres</b>", "<b>copias de respaldo</b>".</p>
 
-        <h1 class="sec">Sección 13 · Atributos de calidad: el idioma del parcial</h1>
+        <h1 class="sec">Sección 13 · Nube, contenedores y despliegue</h1>
+
+        <h2>Contenedor y orquestador</h2>
+        <p><b>Qué es:</b> un <b>contenedor</b> es tu programa empaquetado con todo lo que necesita para correr. Un
+        <b>orquestador</b> es el que decide cuántas copias levantar y dónde.</p>
+        <p><b>Ejemplo:</b> la vianda y el que arma el catering. La <b>vianda</b> trae la comida, los cubiertos y la
+        servilleta: la abrís en cualquier lado y funciona igual, sin depender de que la oficina tenga microondas. Eso
+        es el contenedor: termina con el "en mi máquina andaba". El <b>orquestador</b> es el encargado del catering:
+        cuenta cuánta gente hay, pide más viandas si falta, reemplaza la que se cayó al piso y reparte.</p>
+        <p><b>Cómo funciona:</b></p>
+        <ol>
+          <li>Escribís una receta (un <code>Dockerfile</code>) que dice qué lleva adentro: el sistema base, las bibliotecas, tu código.</li>
+          <li>Se construye una <b>imagen</b>, que es el paquete inmutable y versionado. La misma imagen corre en tu máquina, en pruebas y en producción.</li>
+          <li>El orquestador (Kubernetes es el más común) levanta <b>N copias</b> de esa imagen, las reparte entre máquinas y les pone un balanceador adelante.</li>
+          <li>Si una se muere, <b>la reemplaza sola</b>; si sube la carga, levanta más. Eso es el autoescalado.</li>
+        </ol>
+        <p><b>Pros:</b> lo mismo corre igual en todos lados <i>(portabilidad)</i> · levantar una instancia tarda
+        segundos, no minutos <i>(escalabilidad)</i> · se reemplaza lo caído sin intervención <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> Kubernetes es <b>complejo de operar</b> y necesita gente que lo sepa → se mitiga usando un
+        servicio administrado de la nube · hay que pensar dónde viven los datos, porque <b>el contenedor es
+        descartable</b> y lo que escriba adentro se pierde → se mitiga con bases y almacenamiento externos.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> en el diagrama de despliegue, como el <b>nodo</b> donde corre cada
+        instancia. Y siempre que digas "autoescalado".</p>
+
+        <h2>IaaS, PaaS y SaaS</h2>
+        <p><b>Qué es:</b> tres niveles de cuánto te resuelve el proveedor de nube y cuánto manejás vos.</p>
+        <p><b>Ejemplo:</b> tres formas de comer una pizza. <b>IaaS</b>: te venden harina, queso y el horno — hacés
+        todo, controlás todo, y si sale mal es tuyo. <b>PaaS</b>: te venden la masa pre-amasada y la ponés al horno
+        con lo que quieras — te ahorrás la parte aburrida y elegís el relleno. <b>SaaS</b>: pedís la pizza hecha —
+        no cocinás nada, pero comés lo que hay en la carta.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>Qué te dan</th><th>Qué manejás vos</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><b>IaaS</b><br/>infraestructura</td><td>Máquinas virtuales, red, disco</td><td><b>Todo</b>: sistema operativo, parches, servidor de aplicación, tu código</td><td>Una máquina virtual en la nube</td></tr>
+            <tr><td><b>PaaS</b><br/>plataforma</td><td>Un lugar donde subir tu código y listo</td><td><b>Solo tu código</b> y la configuración</td><td>Base de datos administrada, servicio de contenedores administrado</td></tr>
+            <tr><td><b>SaaS</b><br/>software</td><td>La aplicación terminada</td><td><b>Nada técnico</b>: solo la usás y la configurás</td><td>El correo corporativo, la pasarela de pagos</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Los dos términos que acompañan:</b> <b>elasticidad</b> es que los recursos crecen y
+        decrecen solos con la demanda; <b>pago por uso</b> es que pagás lo que consumiste y no una capacidad fija. Son
+        los dos argumentos de costo cuando el enunciado dice "picos pocas veces al año": en un centro de datos propio
+        pagás todo el año la capacidad del pico.</p>
+        <p><b>Pros de la nube:</b> no se compra hardware por adelantado <i>(costo)</i> · elasticidad para los picos
+        <i>(escalabilidad)</i> · servicios administrados que el equipo chico no tendría que operar <i>(mantenibilidad)</i>
+        · respaldos y varias zonas geográficas <i>(disponibilidad)</i>.</p>
+        <p><b>Contras:</b> <b>dependencia del proveedor</b>, difícil de revertir → se mitiga con contenedores y
+        tecnologías estándar · el costo se dispara si nadie lo mira → se mitiga con alertas de gasto · datos
+        sensibles fuera de la organización → se mitiga con cifrado y eligiendo la región.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>picos pocas veces al año</b>", "<b>no queremos comprar
+        servidores</b>", "<b>equipo chico sin personal de infraestructura</b>", "<b>Hot Sale</b>".</p>
+
+        <h2>Cómo se despliega sin cortar el servicio</h2>
+        <p><b>Qué es:</b> las formas de poner una versión nueva en producción sin apagar nada y pudiendo volver
+        atrás.</p>
+        <p><b>Ejemplo:</b> cambiar el menú de un restaurante. Lo prudente no es cambiar las 40 mesas de golpe: le
+        ofrecés el menú nuevo a <b>dos mesas</b>, mirás si vuelven los platos, y si todo bien lo extendés. Si la gente
+        lo devuelve, volvés al menú de siempre y perdiste dos mesas, no la noche.</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>Estrategia</th><th>Cómo es</th><th>Ventaja</th></tr></thead>
+          <tbody>
+            <tr><td><b>Progresivo</b> (<i>rolling</i>)</td><td>Se van reemplazando las instancias de a una</td><td>Sin corte, es lo que hace el orquestador por defecto</td></tr>
+            <tr><td><b>Azul-verde</b></td><td>Dos entornos completos; se cambia el tráfico de golpe de uno al otro</td><td>La vuelta atrás es <b>instantánea</b>: se apunta al entorno viejo</td></tr>
+            <tr><td><b>Canario</b></td><td>La versión nueva recibe primero el 5% del tráfico, después 25%, después todo</td><td>Si rompe, <b>afecta a poca gente</b> y se detecta con las métricas</td></tr>
+          </tbody>
+        </table></div>
+        <p class="mini"><b>Lo que hay que saber decir:</b> toda estrategia de despliegue sirve si podés <b>volver
+        atrás</b> (<i>rollback</i>) rápido y si estás <b>mirando las métricas</b> durante y después. Por eso, cuando
+        en un parcial las métricas se degradan justo después de un despliegue, la primera acción es <b>rollback</b> y
+        no investigar: investigás después, con el servicio sano. Y si el cambio toca la base de datos, se aplica
+        <b>Expand &amp; Contract</b>, porque los datos no vuelven atrás solos.</p>
+        <p><b>Cuándo lo nombrás en el parcial:</b> "<b>sin interrumpir el servicio</b>", "<b>se desplegó una versión
+        nueva</b>", "<b>cómo liberaría los cambios</b>".</p>
+
+        <h1 class="sec">Sección 14 · Cómo se dibuja el diagrama</h1>
+        <p class="mini"><b>Por qué una sección entera:</b> en los dos parciales de 2026 el diagrama de componentes y
+        despliegue vale <b>6 puntos</b>, y es lo que más se entrega incompleto. No se corrige el dibujo lindo: se
+        corrige que estén <b>los elementos</b> y que los conectores estén <b>rotulados</b>.</p>
+
+        <h2>Componente, interfaz y conector</h2>
+        <p><b>Qué es:</b> un <b>componente</b> es una pieza de software que se despliega y se reemplaza como unidad;
+        la <b>interfaz</b> es por dónde se lo usa; el <b>conector</b> es la línea que los une, con el protocolo
+        escrito encima.</p>
+        <p><b>Ejemplo:</b> los electrodomésticos de una casa. Cada aparato es un <b>componente</b>: podés cambiar la
+        heladera sin tocar el lavarropas. El <b>enchufe</b> es la interfaz: lo que el aparato <b>ofrece</b> o
+        <b>necesita</b>. Y el cable con su voltaje es el <b>conector con su protocolo</b>: si no coinciden, no
+        enchufa.</p>
+        <div class="grid-2">
+          <div>${APP.svgComponente("Servicio de Sesiones")}</div>
+          <div>${APP.svgBallSocket("API Gateway", "Servicio I", "IFichaEstacion")}</div>
+        </div>
+        <p><b>Cómo se dibuja:</b></p>
+        <ol>
+          <li>Cada componente es un <b>rectángulo</b> con su nombre y, arriba, el <b>estereotipo</b> entre comillas
+          francesas: <code>«servicio»</code>, <code>«broker»</code>, <code>«cache»</code>, <code>«externo»</code>,
+          <code>«base de datos»</code>. El estereotipo dice <b>qué clase de cosa</b> es.</li>
+          <li>La interfaz que un componente <b>ofrece</b> se dibuja como una <b>bolita</b> con su nombre
+          (<code>IFichaEstacion</code>); la que otro <b>necesita</b>, como un <b>semicírculo</b> que la abraza. Eso es
+          la notación <b>bola y zócalo</b> (<i>ball and socket</i>).</li>
+          <li>Si no te da el tiempo, una <b>flecha</b> del que usa al que es usado alcanza — pero <b>con el protocolo
+          escrito</b>.</li>
+          <li><b>Rotulá todos los conectores</b>: <code>HTTPS 443</code>, <code>AMQP 5672</code>, <code>JDBC</code>,
+          <code>REST/JSON</code>. Es lo que más se descuenta y lo más rápido de poner.</li>
+        </ol>
+
+        <h2>Nodo y artefacto (el diagrama de despliegue)</h2>
+        <p><b>Qué es:</b> un <b>nodo</b> es dónde corre algo — una máquina, un contenedor, un dispositivo. Un
+        <b>artefacto</b> es la cosa concreta que se despliega adentro.</p>
+        <p><b>Ejemplo:</b> el edificio y las oficinas. El <b>nodo</b> es el edificio con su dirección; el
+        <b>artefacto</b> es la empresa que alquila el piso 3. La misma empresa puede mudarse a otro edificio, y el
+        mismo edificio puede alojar otra empresa.</p>
+        <div class="grid-2">
+          <div>${APP.svgNodo("servidor", "Nodo de aplicación", "sesiones.jar")}</div>
+          <div>${APP.svgNodo("dispositivo", "Celular del conductor", "app.apk")}</div>
+        </div>
+        <p class="mini"><b>La diferencia entre los dos diagramas, que a veces preguntan:</b> el de <b>componentes</b>
+        responde "<b>de qué partes está hecho</b> y cómo se hablan"; el de <b>despliegue</b> responde "<b>en qué
+        máquinas corre</b> cada parte". Cuando el parcial pide "componentes y despliegue" en un solo dibujo —que es
+        lo que pidió en 2026— se dibujan los nodos como cajas grandes y los componentes adentro.</p>
+
+        <h2>Cola y broker</h2>
+        <p><b>Qué es:</b> cómo se dibuja la comunicación asincrónica, que es la que más se dibuja mal.</p>
+        <div>${APP.svgCola("cola.cobros", "Servicio de Sesiones", "Worker de cobros")}</div>
+        <p><b>Las tres reglas:</b></p>
+        <ol>
+          <li>El broker es un <b>componente propio</b>, con estereotipo <code>«broker» RabbitMQ</code>. No es una
+          flecha ni una nube: es una caja.</li>
+          <li><b>Las flechas NO van del productor al consumidor.</b> Van del productor <b>al broker</b> y del broker
+          <b>al consumidor</b>. Ese es justamente el punto: <b>no se conocen entre sí</b>, los dos conocen al broker.
+          Dibujar la flecha directa es decir que están acoplados, que es lo contrario de lo que querés mostrar.</li>
+          <li>El protocolo del conector es <b>AMQP (5672)</b>. Y si ponés la <b>DLQ</b> colgando del broker con línea
+          punteada, mostrás que pensaste el caso de error.</li>
+        </ol>
+
+        <h2>La lista de control del diagrama</h2>
+        <p><b>Qué es:</b> lo que tiene que estar sí o sí. Dibujalo siempre en este orden y no te vas a olvidar
+        nada.</p>
+        <ol>
+          <li><b>Clientes</b>, arriba: web, app móvil, panel. Con su tipo entre comillas (<code>«SPA»</code>, <code>«híbrida»</code>).</li>
+          <li><b>CDN</b>, si hay estáticos, imágenes o mapas.</li>
+          <li><b>Balanceador</b>, con <code>HTTPS 443</code> y la mención de los <b>health checks</b>.</li>
+          <li><b>API Gateway</b>, si hay más de un servicio: es donde se <b>valida el JWT</b>.</li>
+          <li><b>Instancias de aplicación</b>, con el <b>xN</b> escrito y la palabra <b>autoescalado</b> si hay picos.</li>
+          <li><b>Caché</b> (Redis) como componente aparte, no como una nube al costado.</li>
+          <li><b>Broker</b> y <b>worker</b>, si hay algo asincrónico. Más la <b>DLQ</b>.</li>
+          <li><b>Bases de datos</b>, <b>una por servicio</b>, con la <b>réplica de lectura</b> donde haya reportes.</li>
+          <li><b>Object storage</b>, si hay archivos, fotos o adjuntos.</li>
+          <li><b>Sistemas externos</b> con estereotipo <code>«externo»</code>: pasarela de pagos, proveedor de avisos.</li>
+          <li><b>Todos los conectores rotulados</b> con protocolo y puerto.</li>
+        </ol>
+        <p class="mini"><b>Si te queda un minuto:</b> poné una leyenda chiquita al costado explicando los
+        estereotipos. Y revisá que <b>no haya ninguna flecha sin rótulo</b>, porque cada una sin rotular es medio
+        punto que regalás.</p>
+
+        <h1 class="sec">Sección 15 · Atributos de calidad: el idioma del parcial</h1>
 
         <h2>Qué es un atributo de calidad</h2>
         <p><b>Qué es:</b> una característica de <b>cómo</b> funciona el sistema, no de <b>qué</b> hace. "Registrar un
@@ -2047,7 +2422,7 @@
             <li>Los tres componentes escalan bien y la latencia sigue alta. ¿Cuál es el <b>primer</b> paso y por qué no es agregar servidores?</li>
           </ol>
 
-          <h2>13 · Atributos de calidad</h2>
+          <h2>15 · Atributos de calidad</h2>
           <ol start="25">
             <li>¿Qué diferencia hay entre un requisito funcional y un atributo de calidad? ¿Por qué la arquitectura se justifica con los segundos?</li>
             <li>Nombrá tres compromisos (<i>trade-offs</i>) con la forma "si querés X resignás Y".</li>
@@ -2131,7 +2506,7 @@
             <li><b>Trazas distribuidas.</b> Si los tres componentes escalan bien, el problema no es capacidad de cómputo: es un <b>tramo</b> específico del recorrido, casi siempre un recurso compartido que no escala con ellos —la base de datos, una consulta sin índice, una llamada sincrónica a un tercero—. Agregar servidores no sirve porque <b>multiplica la presión sobre ese mismo cuello de botella</b>. Primero se mide dónde se va el tiempo (traza con identificador único propagado en las cabeceras), y recién después se decide si es índice, caché, réplica de lectura o pasar la llamada a asincrónica.</li>
           </ol>
 
-          <h2>13 · Atributos de calidad</h2>
+          <h2>15 · Atributos de calidad</h2>
           <ol start="25">
             <li>El <b>requisito funcional</b> es <b>qué</b> hace el sistema ("registrar un envío"); el <b>atributo de calidad</b> es <b>cómo</b> lo hace ("en menos de 2 s con 500 usuarios simultáneos"). La arquitectura se justifica con los segundos porque <b>cualquier</b> arquitectura cumple los funcionales —hasta un solo archivo gigante registra un envío—, así que lo único que distingue una decisión de otra es el atributo que favorece y el que resigna.</li>
             <li>(1) Si querés <b>performance</b> con caché, resignás <b>consistencia</b>: durante el TTL mostrás datos viejos. (2) Si querés <b>escalabilidad</b> granular con microservicios, resignás <b>simplicidad</b> y pagás costo operativo: red, trazas, consistencia eventual. (3) Si querés <b>disponibilidad</b> con redundancia, resignás <b>costo</b>: cada nueve extra multiplica el gasto. (Y de yapa: si querés <b>salir rápido</b> con un monolito, resignás escalabilidad granular más adelante.)</li>
